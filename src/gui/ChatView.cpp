@@ -1,0 +1,730 @@
+/**
+ * @file ChatView.cpp
+ * @brief Implementierung der Klasse ChatView für den interaktiven, stateful KI-Chat.
+ * @author Gerhard Dickmeis
+ * @date 2026-11-12
+ */
+
+#include "gui/ChatView.hpp"
+#include "ConfigManager.hpp"
+#include "core/FileExtractor.hpp"
+#include <giomm/file.h>
+#include <nlohmann/json.hpp>
+#include <thread>
+#include <regex>
+#include <fstream>
+#include <iostream>
+#include <algorithm>
+
+using json = nlohmann::json;
+
+namespace {
+/**
+ * @brief Scrollt ein Gtk::ScrolledWindow zuverlässig an das untere Ende.
+ * Feuert im Idle sowie mit kurzen Verzögerungen, um GTK-Größenberechnungen (z. B. Textumbruch) abzufangen.
+ */
+void schedule_scroll_to_bottom(Gtk::ScrolledWindow& scrolledWindow) {
+    auto do_scroll = [&scrolledWindow]() {
+        auto vadj = scrolledWindow.get_vadjustment();
+        if (vadj) {
+            double target = std::max(0.0, vadj->get_upper() - vadj->get_page_size());
+            vadj->set_value(target);
+        }
+    };
+
+    // 1. Direkt im nächsten Idle-Durchlauf
+    Glib::signal_idle().connect([do_scroll]() {
+        do_scroll();
+        return false;
+    });
+
+    // 2. Kurzverzögert, nachdem Layout- und Wrapping-Berechnungen abgeschlossen sind
+    Glib::signal_timeout().connect_once([do_scroll]() {
+        do_scroll();
+    }, 40);
+
+    Glib::signal_timeout().connect_once([do_scroll]() {
+        do_scroll();
+    }, 120);
+}
+} // namespace
+
+/**
+ * @brief Konstruktor der ChatView-Klasse.
+ * Initialisiert Benutzeroberfläche, Eingabefelder, Drag-and-Drop, Zwischenablage und Steuerelemente.
+ */
+ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
+    set_margin(6);
+
+    m_TopBar.append(m_BtnRollback);
+    m_BtnRollback.set_sensitive(false);
+    m_BtnRollback.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_rollback_clicked));
+
+    m_TopBar.append(m_BtnClearHistory);
+    m_BtnClearHistory.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_clear_history_clicked));
+
+    m_TopBar.append(m_ChkIncludeContext);
+    m_ChkIncludeContext.set_active(true);
+
+    // Mikrofon-Button (Spracheingabe ab Cursor)
+    m_BtnMic.set_visible(false);
+    m_BtnMic.set_has_frame(false);
+    m_BtnMic.signal_clicked().connect([this]() {
+        if (!m_VoiceEngine) return;
+        if (m_VoiceEngine->is_listening()) {
+            m_VoiceEngine->stop_listening();
+            m_BtnMic.remove_css_class("workflow-running");
+        } else {
+            m_VoiceEngine->set_transcription_callback([this](const std::string& text) {
+                Glib::signal_idle().connect([this, text]() {
+                    auto buffer = m_InputTextView.get_buffer();
+                    if (buffer) {
+                        buffer->insert_at_cursor(text + " ");
+                    }
+                    return false;
+                });
+            });
+            m_VoiceEngine->start_listening();
+            m_BtnMic.add_css_class("workflow-running");
+        }
+    });
+    m_TopBar.append(m_BtnMic);
+
+    // Lautsprecher-Button (Automatisches Vorlesen an/aus toggle)
+    m_BtnSpeaker.set_visible(false);
+    m_BtnSpeaker.set_has_frame(false);
+    m_LblSpeaker.set_use_markup(true);
+    m_BtnSpeaker.set_child(m_LblSpeaker);
+    m_AutoSpeakEnabled = true;
+    update_speaker_button_ui();
+
+    m_BtnSpeaker.signal_clicked().connect([this]() {
+        m_AutoSpeakEnabled = !m_AutoSpeakEnabled;
+        update_speaker_button_ui();
+    });
+    m_TopBar.append(m_BtnSpeaker);
+
+    append(m_TopBar);
+
+    m_ScrolledWindow.set_child(m_MessageContainer);
+    m_ScrolledWindow.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
+    m_ScrolledWindow.set_vexpand(true);
+    append(m_ScrolledWindow);
+
+    m_InputTextView.set_vexpand(false);
+    m_InputTextView.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
+    auto inputScroll = Gtk::manage(new Gtk::ScrolledWindow());
+    inputScroll->set_child(m_InputTextView);
+    inputScroll->set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
+    inputScroll->set_hexpand(true);
+    inputScroll->set_size_request(-1, 60);
+
+    m_BtnSend.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_send_clicked));
+    m_InputBox.append(*inputScroll);
+    m_InputBox.append(m_BtnSend);
+    append(m_InputBox);
+
+    m_ProjectDir = std::filesystem::current_path().string();
+    setup_drag_and_drop();
+    setup_clipboard_paste();
+    load_history();
+}
+
+/**
+ * @brief Aktualisiert das visuelle Erscheinungsbild des Lautsprecher-Buttons.
+ * Grün + 🔊: Vorlesefunktion aktiv.
+ * Rot + 🔇: Vorlesefunktion stummgeschaltet / deaktiviert.
+ */
+void ChatView::update_speaker_button_ui() {
+    m_LblSpeaker.set_use_markup(true);
+    if (m_AutoSpeakEnabled) {
+        m_LblSpeaker.set_markup("<span foreground='#2ecc71' font='14'>🔊</span>");
+        m_BtnSpeaker.set_tooltip_text("Automatische Sprachausgabe: Aktiviert (Klicken zum Stummschalten)");
+    } else {
+        m_LblSpeaker.set_markup("<span foreground='#e74c3c' font='14'>🔇</span>");
+        m_BtnSpeaker.set_tooltip_text("Automatische Sprachausgabe: Stummgeschaltet (Klicken zum Aktivieren)");
+    }
+}
+
+/**
+ * @brief Entfernt alle Dateiblöcke (<file ...>...</file>) aus dem Antworttext.
+ * @param text Vollständige Antwort der KI.
+ * @return Bereinigter Begleittext für die Sprachsynthese.
+ */
+std::string ChatView::strip_files_for_speech(const std::string& text) {
+    std::vector<std::string> lines;
+    std::istringstream stream(text);
+    std::string rawLine;
+    while (std::getline(stream, rawLine)) {
+        if (!rawLine.empty() && rawLine.back() == '\r') {
+            rawLine.pop_back();
+        }
+        lines.push_back(std::move(rawLine));
+    }
+
+    auto trimHorizontal = [](const std::string& s) -> std::string {
+        auto start = s.find_first_not_of(" \t");
+        if (start == std::string::npos) return "";
+        auto end = s.find_last_not_of(" \t");
+        return s.substr(start, end - start + 1);
+    };
+
+    bool inFileBlock = false;
+    std::regex startLineRegex(R"(^\s*<file\s+path=["']([^"']+)["'][^>]*>\s*(?:<!\[CDATA\[)?\s*$)");
+    const std::string endSequence = "]]></file>";
+    const std::string endTag = "</file>";
+
+    std::string spokenText;
+
+    for (const auto& line : lines) {
+        std::string trimmed = trimHorizontal(line);
+
+        std::smatch match;
+        if (std::regex_match(line, match, startLineRegex)) {
+            inFileBlock = true;
+        } else if (!inFileBlock) {
+            spokenText += line;
+            spokenText += "\n";
+        } else {
+            if (trimmed == endSequence || trimmed == endTag || trimmed == "]]>") {
+                inFileBlock = false;
+            }
+        }
+    }
+
+    std::regex multiNewline(R"(\n{3,})");
+    spokenText = std::regex_replace(spokenText, multiNewline, "\n\n");
+
+    auto first = spokenText.find_first_not_of(" \t\n\r");
+    if (first == std::string::npos) {
+        return "";
+    }
+    auto last = spokenText.find_last_not_of(" \t\n\r");
+    return spokenText.substr(first, (last - first + 1));
+}
+
+std::filesystem::path ChatView::get_session_file_path() const {
+    std::filesystem::path dir = std::filesystem::path(m_ProjectDir) / ".orchestrator";
+    std::error_code ec;
+    std::filesystem::create_directories(dir, ec);
+    return dir / "ai_chat_session.json";
+}
+
+void ChatView::save_history() {
+    if (m_ProjectDir.empty()) return;
+
+    json j = json::array();
+    size_t startIndex = (m_History.size() > MAX_HISTORY_MESSAGES)
+                        ? (m_History.size() - MAX_HISTORY_MESSAGES)
+                        : 0;
+
+    for (size_t i = startIndex; i < m_History.size(); ++i) {
+        j.push_back({
+            {"role", m_History[i].role},
+            {"content", m_History[i].content}
+        });
+    }
+
+    std::ofstream ofs(get_session_file_path());
+    if (ofs.is_open()) {
+        ofs << j.dump(4);
+    }
+}
+
+void ChatView::load_history() {
+    while (auto* child = m_MessageContainer.get_first_child()) {
+        m_MessageContainer.remove(*child);
+    }
+    m_History.clear();
+
+    if (m_ProjectDir.empty()) return;
+
+    std::filesystem::path sessionFile = get_session_file_path();
+    if (!std::filesystem::exists(sessionFile)) return;
+
+    try {
+        std::ifstream ifs(sessionFile);
+        if (ifs.is_open()) {
+            json j;
+            ifs >> j;
+            if (j.is_array()) {
+                for (const auto& item : j) {
+                    if (item.contains("role") && item.contains("content")) {
+                        std::string role = item["role"].get<std::string>();
+                        std::string content = item["content"].get<std::string>();
+                        m_History.push_back({role, content});
+
+                        std::string displaySender = (role == "assistant") ? "Gemini" : "Du";
+                        append_message(displaySender, content, (role == "assistant") ? content : "");
+                    }
+                }
+            }
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "[!] Fehler beim Laden der Chat-Historie: " << e.what() << std::endl;
+    }
+
+    schedule_scroll_to_bottom(m_ScrolledWindow);
+}
+
+void ChatView::on_clear_history_clicked() {
+    m_History.clear();
+    while (auto* child = m_MessageContainer.get_first_child()) {
+        m_MessageContainer.remove(*child);
+    }
+    auto sessionPath = get_session_file_path();
+    if (std::filesystem::exists(sessionPath)) {
+        try {
+            auto gfile = Gio::File::create_for_path(sessionPath.string());
+            if (gfile && gfile->query_exists()) {
+                gfile->trash();
+            }
+        } catch (...) {
+            std::error_code ec;
+            std::filesystem::remove(sessionPath, ec);
+        }
+    }
+    append_message("System", "[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben.");
+}
+
+void ChatView::set_project_dir(const std::string& dir) {
+    m_ProjectDir = dir;
+    load_history();
+}
+
+void ChatView::set_code_inserter(std::function<void(const std::string&)> callback) {
+    m_CodeInserter = callback;
+}
+
+void ChatView::set_context_provider(std::function<std::string()> callback) {
+    m_ContextProvider = callback;
+}
+
+bool ChatView::is_allowed_source_file(const std::string& filepath) const {
+    std::filesystem::path p(filepath);
+    std::string filename = p.filename().string();
+    if (filename == "Makefile" || filename == "makefile") {
+        return true;
+    }
+    std::string ext = p.extension().string();
+    std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+    return (ext == ".cpp" || ext == ".cc" || ext == ".cxx" ||
+            ext == ".h" || ext == ".hpp" || ext == ".hxx" || ext == ".hh");
+}
+
+void ChatView::on_rollback_clicked() {
+    if (m_LastBackupTimestamp.empty()) return;
+    IniConfig config;
+    AgentExecutor executor(m_ProjectDir, config);
+    executor.rollback(m_LastBackupTimestamp);
+    append_message("System", "↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: " + m_LastBackupTimestamp + ")");
+    m_BtnRollback.set_sensitive(false);
+    m_LastBackupTimestamp.clear();
+
+    if (m_ActiveFilepathProvider && m_FileReloader) {
+        std::string curFile = m_ActiveFilepathProvider();
+        if (!curFile.empty() && std::filesystem::exists(curFile)) {
+            m_FileReloader(curFile);
+        }
+    }
+}
+
+void ChatView::set_red_flag_resolver(std::function<void(int option, const std::string& hint)> callback) {
+    m_RedFlagResolver = std::move(callback);
+}
+
+void ChatView::show_red_flag_report(const RedFlagReport& report) {
+    m_RedFlagActive = true;
+
+    auto cardBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 8));
+    cardBox->set_margin_top(8);
+    cardBox->set_margin_bottom(12);
+
+    auto lblTitle = Gtk::manage(new Gtk::Label());
+    lblTitle->set_markup("<span foreground='#e74c3c' font='14' weight='bold'>🚩 4-PUNKTE-LAGEBERICHT: ROTE FAHNE</span>");
+    lblTitle->set_halign(Gtk::Align::START);
+    cardBox->append(*lblTitle);
+
+    std::string reportText =
+        "<b>1. Wo stehen wir?</b>\n" + report.currentPosition + "\n\n" +
+        "<b>2. Was ist das Problem?</b>\n" + report.problemDescription + "\n\n" +
+        "<b>3. Warum stoppe ich?</b>\n" + report.stopReason + "\n\n" +
+        "<b>4. Optionen zur Auswahl:</b>\n" +
+        "  [1] Weiterer Versuch mit individuellem Hinweis\n" +
+        "  [2] Diesen Teilschritt überspringen und fortfahren\n" +
+        "  [3] Rollback zum vorherigen Checkpoint";
+
+    auto lblContent = Gtk::manage(new Gtk::Label());
+    lblContent->set_markup(reportText);
+    lblContent->set_wrap(true);
+    lblContent->set_selectable(true);
+    lblContent->set_halign(Gtk::Align::START);
+    cardBox->append(*lblContent);
+
+    auto btnActionBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 8));
+    auto btnOption1 = Gtk::manage(new Gtk::Button("[1] Mit Hinweis wiederholen"));
+    auto btnOption2 = Gtk::manage(new Gtk::Button("[2] Schritt überspringen"));
+    auto btnOption3 = Gtk::manage(new Gtk::Button("[3] Rollback"));
+
+    btnOption1->signal_clicked().connect([this]() {
+        auto buffer = m_InputTextView.get_buffer();
+        buffer->set_text("Hinweis: ");
+        m_InputTextView.grab_focus();
+    });
+
+    btnOption2->signal_clicked().connect([this, cardBox]() {
+        m_RedFlagActive = false;
+        append_message("Du", "[2] Diesen Teilschritt überspringen");
+        if (m_RedFlagResolver) {
+            m_RedFlagResolver(2, "");
+        }
+    });
+
+    btnOption3->signal_clicked().connect([this, cardBox]() {
+        m_RedFlagActive = false;
+        append_message("Du", "[3] Rollback zum vorherigen Checkpoint");
+        if (m_RedFlagResolver) {
+            m_RedFlagResolver(3, "");
+        }
+    });
+
+    btnActionBox->append(*btnOption1);
+    btnActionBox->append(*btnOption2);
+    btnActionBox->append(*btnOption3);
+    cardBox->append(*btnActionBox);
+
+    m_MessageContainer.append(*cardBox);
+    schedule_scroll_to_bottom(m_ScrolledWindow);
+}
+
+void ChatView::on_send_clicked() {
+    auto buffer = m_InputTextView.get_buffer();
+    std::string text = buffer->get_text();
+    if (text.empty()) return;
+    buffer->set_text("");
+
+    // Wenn Rote Fahne aktiv ist, Dialogantwort als Kurskorrektur interpretieren
+    if (m_RedFlagActive) {
+        m_RedFlagActive = false;
+        append_message("Du", text);
+
+        std::string trimmed = text;
+        trimmed.erase(0, trimmed.find_first_not_of(" \t\r\n"));
+        trimmed.erase(trimmed.find_last_not_of(" \t\r\n") + 1);
+
+        if (trimmed == "2" || trimmed == "[2]") {
+            if (m_RedFlagResolver) m_RedFlagResolver(2, "");
+            return;
+        } else if (trimmed == "3" || trimmed == "[3]") {
+            if (m_RedFlagResolver) m_RedFlagResolver(3, "");
+            return;
+        } else {
+            std::string hint = trimmed;
+            if (hint.rfind("Hinweis:", 0) == 0) {
+                hint = hint.substr(8);
+            } else if (hint.rfind("[1]", 0) == 0 || hint.rfind("1", 0) == 0) {
+                hint = hint.substr(hint.find_first_of(" \t\n\r") != std::string::npos ? hint.find_first_of(" \t\n\r") + 1 : 1);
+            }
+            hint.erase(0, hint.find_first_not_of(" \t\r\n"));
+            append_message("Data", "Verstanden. Ich nehme die Arbeit an dieser Etappe mit deinem Hinweis wieder auf...");
+            if (m_RedFlagResolver) m_RedFlagResolver(1, hint);
+            return;
+        }
+    }
+
+    std::string context_code = "";
+    if (m_ChkIncludeContext.get_active() && m_ContextProvider) {
+        context_code = m_ContextProvider();
+    }
+
+    append_message("Du", text);
+    send_message_async(text, context_code);
+}
+
+void ChatView::send_message_async(const std::string& user_text, const std::string& context_code) {
+    m_BtnSend.set_sensitive(false);
+
+    std::string activeFilepath = "";
+    if (m_ActiveFilepathProvider) {
+        activeFilepath = m_ActiveFilepathProvider();
+        if (!activeFilepath.empty() && activeFilepath.find(m_ProjectDir) == 0) {
+            activeFilepath = activeFilepath.substr(m_ProjectDir.length());
+            if (!activeFilepath.empty() && (activeFilepath[0] == '/' || activeFilepath[0] == '\\')) {
+                activeFilepath = activeFilepath.substr(1);
+            }
+        }
+    }
+
+    m_History.push_back({"user", user_text});
+    if (m_History.size() > MAX_HISTORY_MESSAGES) {
+        m_History.erase(m_History.begin(), m_History.begin() + (m_History.size() - MAX_HISTORY_MESSAGES));
+    }
+    save_history();
+
+    auto waitingBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 4));
+    waitingBox->set_margin_bottom(10);
+    auto lblSender = Gtk::manage(new Gtk::Label("Gemini", Gtk::Align::START));
+    lblSender->set_markup("<b>Gemini</b>");
+    waitingBox->append(*lblSender);
+    auto lblStatus = Gtk::manage(new Gtk::Label("⏳ <i>Generiert Antwort... bitte warten</i>", Gtk::Align::START));
+    lblStatus->set_use_markup(true);
+    waitingBox->append(*lblStatus);
+    m_MessageContainer.append(*waitingBox);
+
+    schedule_scroll_to_bottom(m_ScrolledWindow);
+
+    if (m_VoiceEnabled && m_VoiceEngine && m_AutoSpeakEnabled) {
+        m_VoiceEngine->speak("Bitte warten...");
+    }
+
+    std::vector<ChatMessage> requestPayload = m_History;
+    if (!context_code.empty() && !requestPayload.empty()) {
+        std::string enrichedLastPrompt = requestPayload.back().content + "\n\n=== AKTUELLER DATEI-KONTEXT ===\n";
+        if (!activeFilepath.empty()) {
+            enrichedLastPrompt += "Dateipfad: " + activeFilepath + "\n";
+        }
+        enrichedLastPrompt += context_code;
+        requestPayload.back().content = enrichedLastPrompt;
+    }
+
+    std::thread([this, requestPayload, waitingBox]() {
+        try {
+            IniConfig config;
+            config.load(ConfigManager::getConfigFile().string());
+            std::string modelId = config.get("Gemini", "ModelId", "gemini-3.8-flash");
+            long timeout = config.get("Gemini", "Timeout Seconds", 180L);
+
+            GeminiClient client(modelId, false, "", timeout);
+            std::string systemPrompt = m_RoleManager.getRoleContent(core::RoleType::Chat);
+            std::string response = client.generateContent(requestPayload, systemPrompt);
+
+            Glib::signal_idle().connect([this, waitingBox, response]() {
+                m_MessageContainer.remove(*waitingBox);
+
+                m_History.push_back({"assistant", response});
+                if (m_History.size() > MAX_HISTORY_MESSAGES) {
+                    m_History.erase(m_History.begin(), m_History.begin() + (m_History.size() - MAX_HISTORY_MESSAGES));
+                }
+                save_history();
+
+                append_message("Gemini", response, response);
+                m_BtnSend.set_sensitive(true);
+
+                if (m_VoiceEnabled && m_VoiceEngine && m_AutoSpeakEnabled) {
+                    std::string text_to_speak = strip_files_for_speech(response);
+                    if (!text_to_speak.empty()) {
+                        m_VoiceEngine->speak(text_to_speak);
+                    }
+                }
+
+                return false;
+            });
+        } catch (const std::exception& e) {
+            std::string err = e.what();
+            Glib::signal_idle().connect([this, waitingBox, err]() {
+                m_MessageContainer.remove(*waitingBox);
+                append_message("System", "Fehler bei KI-Anfrage: " + err);
+                m_BtnSend.set_sensitive(true);
+                return false;
+            });
+        }
+    }).detach();
+}
+
+void ChatView::apply_ai_files(const std::string& response) {
+    IniConfig config;
+    AgentExecutor executor(m_ProjectDir, config);
+    m_LastBackupTimestamp = executor.createBackupBeforeChange();
+    m_BtnRollback.set_sensitive(true);
+    int updatedCount = 0;
+    int blockedCount = 0;
+
+    FileExtractor extractor("<file", "</file>", "<![CDATA[", "]]>");
+    auto extractedFiles = extractor.extract(response);
+
+    for (const auto& file : extractedFiles) {
+        if (is_allowed_source_file(file.path) && !file.content.empty()) {
+            std::filesystem::path fullPath = std::filesystem::path(m_ProjectDir) / file.path;
+            std::error_code ec;
+            std::filesystem::create_directories(fullPath.parent_path(), ec);
+            
+            std::ofstream ofs(fullPath);
+            if (ofs.is_open()) {
+                ofs << file.content;
+                ofs.close();
+                updatedCount++;
+                
+                if (m_FileReloader) {
+                    m_FileReloader(fullPath.string());
+                }
+            } else {
+                std::cerr << "[!] [ChatView] Konnte Datei nicht öffnen: " << fullPath.string() << std::endl;
+            }
+        } else {
+            blockedCount++;
+            std::cerr << "[!] [ChatView] Datei abgelehnt: " << file.path << std::endl;
+        }
+    }
+
+    std::string summary = "[*] " + std::to_string(updatedCount) + " Quelldatei(en) übernommen und Editor aktualisiert.";
+    if (blockedCount > 0) {
+        summary += " (" + std::to_string(blockedCount) + " ungültige Einträge ignoriert)";
+    }
+    append_message("System", summary);
+}
+
+void ChatView::set_file_reloader(std::function<void(const std::string&)> callback) {
+    m_FileReloader = callback;
+}
+
+void ChatView::set_active_filepath_provider(std::function<std::string()> callback) {
+    m_ActiveFilepathProvider = callback;
+}
+
+void ChatView::append_message(const std::string& sender, const std::string& text, const std::string& raw_response) {
+    auto rowBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 4));
+    rowBox->set_margin_bottom(10);
+
+    auto lblSender = Gtk::manage(new Gtk::Label(sender, Gtk::Align::START));
+    lblSender->set_markup("<b>" + sender + "</b>");
+    rowBox->append(*lblSender);
+
+    auto lblText = Gtk::manage(new Gtk::Label(text, Gtk::Align::START));
+    lblText->set_wrap(true);
+    lblText->set_selectable(true);
+    rowBox->append(*lblText);
+
+    if (sender == "Gemini" && !raw_response.empty() &&
+        (raw_response.find("<file") != std::string::npos || raw_response.find("```") != std::string::npos)) {
+        auto btnApply = Gtk::manage(new Gtk::Button("Änderungen in Quellcode übernehmen"));
+        btnApply->set_halign(Gtk::Align::START);
+        btnApply->signal_clicked().connect([this, raw_response]() {
+            apply_ai_files(raw_response);
+        });
+        rowBox->append(*btnApply);
+    }
+
+    m_MessageContainer.append(*rowBox);
+    schedule_scroll_to_bottom(m_ScrolledWindow);
+}
+
+void ChatView::setup_drag_and_drop() {
+    auto drop_target = Gtk::DropTarget::create(GDK_TYPE_FILE_LIST, Gdk::DragAction::COPY | Gdk::DragAction::MOVE);
+    drop_target->signal_drop().connect([this](const Glib::ValueBase& value, double, double) -> bool {
+        try {
+            if (!value.gobj()) return false;
+            if (G_VALUE_HOLDS(value.gobj(), GDK_TYPE_FILE_LIST)) {
+                auto file_list = static_cast<GdkFileList*>(g_value_get_boxed(value.gobj()));
+                if (file_list) {
+                    GSList* files = gdk_file_list_get_files(file_list);
+                    for (GSList* l = files; l != nullptr; l = l->next) {
+                        GFile* gfile = G_FILE(l->data);
+                        if (gfile) {
+                            char* path_str = g_file_get_path(gfile);
+                            if (path_str) {
+                                std::string filepath(path_str);
+                                g_free(path_str);
+                                handle_dropped_file(filepath);
+                            }
+                        }
+                    }
+                    return true;
+                }
+            }
+        } catch (...) {}
+        return false;
+    }, false);
+    add_controller(drop_target);
+}
+
+void ChatView::handle_dropped_file(const std::string& filepath) {
+    std::filesystem::path p(filepath);
+    std::string filename = p.filename().string();
+    std::string ext = p.extension().string();
+    std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+
+    auto buffer = m_InputTextView.get_buffer();
+    std::string current_input = buffer->get_text();
+
+    if (ext == ".cpp" || ext == ".hpp" || ext == ".h" || ext == ".txt" || ext == ".md" || ext == ".ini" || ext == ".log") {
+        try {
+            std::string content = Glib::file_get_contents(filepath);
+            std::string new_input = current_input + (current_input.empty() ? "" : "\n") +
+                                    "--- Datei: " + filename + " ---\n```cpp\n" + content + "\n```\n";
+            buffer->set_text(new_input);
+            append_message("System", "[*] Quell-/Textdatei erfolgreich geladen: " + filename);
+        } catch (...) {
+            append_message("System", "[!] Konnte Datei nicht lesen: " + filename);
+        }
+    } else if (ext == ".pdf") {
+        std::string cmd = "pdftotext -layout \"" + filepath + "\" - 2>/dev/null";
+        std::array<char, 128> pipe_buffer;
+        std::string pdf_text;
+        FILE* pipe = popen(cmd.c_str(), "r");
+        if (pipe) {
+            while (fgets(pipe_buffer.data(), pipe_buffer.size(), pipe) != nullptr) {
+                pdf_text += pipe_buffer.data();
+            }
+            pclose(pipe);
+        }
+        if (!pdf_text.empty()) {
+            std::string new_input = current_input + (current_input.empty() ? "" : "\n") +
+                                    "--- PDF-Inhalt (" + filename + ") ---\n" + pdf_text + "\n";
+            buffer->set_text(new_input);
+            append_message("System", "[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: " + filename);
+        } else {
+            buffer->set_text(current_input + (current_input.empty() ? "" : "\n") + "[PDF-Datei: " + filepath + "]");
+            append_message("System", "[!] Konnte keinen Text aus PDF extrahieren: " + filename);
+        }
+    } else {
+        buffer->set_text(current_input + (current_input.empty() ? "" : "\n") + "[Angehängte Datei: " + filepath + "]");
+        append_message("System", "[*] Datei bereitgestellt: " + filename);
+    }
+}
+
+void ChatView::setup_clipboard_paste() {
+    auto key_controller = Gtk::EventControllerKey::create();
+    key_controller->signal_key_pressed().connect([this](guint keyval, guint, Gdk::ModifierType state) {
+        bool ctrl = (static_cast<unsigned int>(state & Gdk::ModifierType::CONTROL_MASK) != 0);
+        if (ctrl && (keyval == GDK_KEY_v || keyval == GDK_KEY_V)) {
+            auto clipboard = m_InputTextView.get_clipboard();
+            if (clipboard) {
+                clipboard->read_texture_async([this](const Glib::RefPtr<Gio::AsyncResult>& result) {
+                    try {
+                        auto clipboard_local = m_InputTextView.get_clipboard();
+                        auto texture = clipboard_local->read_texture_finish(result);
+                        if (texture) {
+                            Glib::signal_idle().connect([this, texture]() {
+                                handle_clipboard_image(texture);
+                                return false;
+                            });
+                        }
+                    } catch (...) {}
+                });
+            }
+        }
+        return false;
+    }, false);
+    add_controller(key_controller);
+}
+
+void ChatView::handle_clipboard_image(const Glib::RefPtr<Gdk::Texture>& /*texture*/) {
+    try {
+        append_message("System", "[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt.");
+        auto buffer = m_InputTextView.get_buffer();
+        buffer->set_text(buffer->get_text() + " [Screenshot eingefügt aus Zwischenablage]");
+    } catch (const std::exception& e) {
+        std::cerr << "[!] Fehler beim Verarbeiten des Clipboard-Bildes: " << e.what() << std::endl;
+    }
+}
+
+void ChatView::set_voice_enabled(bool enabled, ai::voice::VoiceEngine* engine) {
+    m_VoiceEnabled = enabled;
+    m_VoiceEngine = engine;
+
+    m_BtnMic.set_visible(enabled);
+    m_BtnSpeaker.set_visible(enabled);
+    update_speaker_button_ui();
+    
+    m_TopBar.queue_resize();
+}

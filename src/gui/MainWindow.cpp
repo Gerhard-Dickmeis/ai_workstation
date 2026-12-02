@@ -1,0 +1,1177 @@
+/**
+ * @file MainWindow.cpp
+ * @brief Implementierung der Klasse MainWindow als Mediator für UI-Komponenten mit Git-, Rote-Fahne- und Undo-Unterstützung.
+ * @author Gerhard
+ */
+
+#include "gui/MainWindow.hpp"
+#include "gui/dialogs/SettingsDialog.hpp"
+#include "gui/dialogs/AudioDeviceDialog.hpp"
+#include "gui/dialogs/LogAnalyzerDialog.hpp"
+#include "gui/dialogs/LicenseDialog.hpp"
+#include "gui/dialogs/UndoDialog.hpp"
+#include "gui/dialogs/BaselineDialog.hpp"
+#include "core/Orchestrator.hpp"
+#include "core/AgentExecutor.hpp"
+#include "ConfigManager.hpp"
+#include "IniConfig.hpp"
+#include "BuildInfo.hpp"
+#include <iostream>
+#include <filesystem>
+#include <fstream>
+#include <algorithm>
+#include <thread>
+
+MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bool>(true)) {
+    set_title("AI Engineering Workstation");
+
+    // Zentralen LogManager einrichten und Standard-Streams (cout/cerr) auf das Logfenster umleiten
+    core::LogManager::getInstance().setLogCallback([this](const std::string& msg) {
+        logMessage(msg);
+    });
+    core::LogManager::getInstance().enableStreamRedirection();
+
+    // Logger für ProjectManager und WorkflowController einrichten
+    m_ProjectManager.setLogCallback([this](const std::string& msg) {
+        logMessage(msg);
+    });
+
+    m_WorkflowController = std::make_unique<core::WorkflowController>(
+        m_ProjectManager,
+        [this](const std::string& msg) { logMessage(msg); },
+        [this](bool running) { updateWorkflowButtons(running); }
+    );
+
+    auto iniPath = ConfigManager::getConfigFile();
+    IniConfig config;
+    config.load(iniPath.string());
+
+    bool configChanged = false;
+
+    // Standard-Workflows initialisieren
+    if (config.get("Commands", "WorkflowLoop", "").empty()) { config.set("Commands", "WorkflowLoop", "./ai_orchestrator loop"); configChanged = true; }
+    if (config.get("Commands", "WorkflowArchitect", "").empty()) { config.set("Commands", "WorkflowArchitect", "./ai_orchestrator manager"); configChanged = true; }
+    if (config.get("Commands", "WorkflowDeveloper", "").empty()) { config.set("Commands", "WorkflowDeveloper", "./ai_orchestrator developer"); configChanged = true; }
+    if (config.get("Commands", "WorkflowTester", "").empty()) { config.set("Commands", "WorkflowTester", "./ai_orchestrator tester"); configChanged = true; }
+    if (config.get("Commands", "WorkflowDocumenter", "").empty()) { config.set("Commands", "WorkflowDocumenter", "./ai_orchestrator doc"); configChanged = true; }
+
+    // Tool-Kommandos
+    if (config.get("Commands", "ToolMakeClean", "").empty()) { config.set("Commands", "ToolMakeClean", "make clean"); configChanged = true; }
+    if (config.get("Commands", "ToolMake", "").empty()) { config.set("Commands", "ToolMake", "make"); configChanged = true; }
+    if (config.get("Commands", "ToolMakeDbg", "").empty()) { config.set("Commands", "ToolMakeDbg", "make dbg"); configChanged = true; }
+    if (config.get("Commands", "ToolRun", "").empty()) { config.set("Commands", "ToolRun", "make run"); configChanged = true; }
+    if (config.get("Commands", "ToolRunDbg", "").empty()) { config.set("Commands", "ToolRunDbg", "make run-dbg"); configChanged = true; }
+
+    // Artefakte
+    if (config.get("Commands", "ArtManager", "").empty()) { config.set("Commands", "ArtManager", "docs/manager_concept.md"); configChanged = true; }
+    if (config.get("Commands", "ArtDeveloper", "").empty()) { config.set("Commands", "ArtDeveloper", "docs/developer_concept.md"); configChanged = true; }
+    if (config.get("Commands", "ArtTest", "").empty()) { config.set("Commands", "ArtTest", "docs/test_concept.md"); configChanged = true; }
+    if (config.get("Commands", "ArtDoc", "").empty()) { config.set("Commands", "ArtDoc", "docs/documentation.pdf"); configChanged = true; }
+    if (config.get("Commands", "ArtTask", "").empty()) { config.set("Commands", "ArtTask", "docs/newtask.txt"); configChanged = true; }
+    if (config.get("Commands", "ArtRequirements", "").empty()) { config.set("Commands", "ArtRequirements", "docs/requirements.txt"); configChanged = true; }
+    if (config.get("Commands", "UseInternalOrchestrator", "").empty()) { config.set("Commands", "UseInternalOrchestrator", "true"); configChanged = true; }
+
+    // Gemini-Defaults
+    if (config.get("Gemini", "ModelId", "").empty()) { config.set("Gemini", "ModelId", "gemini-3.8-flash"); configChanged = true; }
+    if (config.get("Gemini", "Timeout Seconds", "").empty()) { config.set("Gemini", "Timeout Seconds", 180); configChanged = true; }
+
+    // Llama-Defaults (Lokales LLM via Ollama)
+    if (config.get("Llama", "ModelId", "").empty()) { config.set("Llama", "ModelId", "llama3"); configChanged = true; }
+    if (config.get("Llama", "Endpoint", "").empty()) { config.set("Llama", "Endpoint", "http://localhost:11434/v1"); configChanged = true; }
+    if (config.get("Llama", "Timeout Seconds", "").empty()) { config.set("Llama", "Timeout Seconds", 180); configChanged = true; }
+
+    // Sprachsystem-Defaults
+    if (config.get("Voice", "Enabled", "").empty()) { config.set("Voice", "Enabled", false); configChanged = true; }
+    if (config.get("Voice", "WhisperModel", "").empty()) { config.set("Voice", "WhisperModel", "models/ggml-base.bin"); configChanged = true; }
+    if (config.get("Voice", "PiperModel", "").empty()) { config.set("Voice", "PiperModel", "models/de_DE-thorsten-medium.onnx"); configChanged = true; }
+    if (config.get("Voice", "AudioOutputDevice", "").empty()) { config.set("Voice", "AudioOutputDevice", "plughw:2,0"); configChanged = true; }
+
+    if (configChanged) {
+        config.save(iniPath.string());
+    }
+
+    m_VoiceSystemEnabled = config.get("Voice", "Enabled", false);
+
+    int width = config.get("Window", "Width", 1280);
+    if (width < 200) width = 1280;
+    int height = config.get("Window", "Height", 800);
+    if (height < 200) height = 800;
+
+    int left_pos = config.get("Layout", "LeftSplitter", 280);
+    int right_pos = config.get("Layout", "RightSplitter", 900);
+    int chat_splitter_pos = config.get("Layout", "ChatSplitter", 750);
+
+    std::string current_project = m_ProjectManager.initializeDefaultProject();
+    m_GitController.setRepoPath(current_project);
+    m_GitPanel.set_repo_path(current_project);
+    m_FileExplorer.set_root_path(current_project);
+    m_EditorView.set_project_root(current_project);
+    m_ChatView.set_project_dir(current_project);
+
+    set_default_size(width, height);
+
+    // Callbacks für den ActionManager definieren
+    gui::ActionCallbacks callbacks;
+    callbacks.on_file_open = [this]() { on_file_open(); };
+    callbacks.on_file_save = [this]() {
+        m_EditorView.save_current_file();
+        logMessage("[*] Datei gespeichert.\n");
+        m_FileExplorer.refresh_tree();
+        m_GitPanel.refresh();
+        updateGitBranchStatus();
+    };
+    callbacks.on_file_save_as = [this]() { on_file_save_as(); };
+    callbacks.on_file_print = [this]() { on_menu_file_print(); };
+    callbacks.on_file_preview = [this]() { m_EditorView.preview_document(); };
+    callbacks.on_file_close = [this]() { m_EditorView.close_current_tab(); };
+    callbacks.on_file_find = [this]() { m_EditorView.show_search_bar(false); };
+    callbacks.on_file_replace = [this]() { m_EditorView.show_search_bar(true); };
+    callbacks.on_file_quit = [this]() { close(); };
+
+    callbacks.on_project_new = [this]() { on_project_new(); };
+    callbacks.on_project_switch = [this]() { on_project_switch(); };
+    callbacks.on_project_requirements = [this]() { on_project_edit_requirements(); };
+
+    callbacks.on_art_manager = [this]() { on_artifact_open("ArtManager", "docs/manager_concept.md"); };
+    callbacks.on_art_developer = [this]() { on_artifact_open("ArtDeveloper", "docs/developer_concept.md"); };
+    callbacks.on_art_test = [this]() { on_artifact_open("ArtTest", "docs/test_concept.md"); };
+    callbacks.on_art_doc = [this]() { on_artifact_open("ArtDoc", "docs/documentation.pdf"); };
+
+    callbacks.on_wf_orchestrator = [this]() {
+        m_ActiveWorkflowButton = &m_BtnOrchestrator;
+        m_WorkflowController->toggleOrchestrator();
+    };
+    callbacks.on_wf_loop = [this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnLoop;
+        m_WorkflowController->runWorkflowAgent("Loop", config.get("Commands", "WorkflowLoop", "./ai_orchestrator loop"));
+    };
+    callbacks.on_wf_architect = [this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnManager;
+        m_WorkflowController->runWorkflowAgent("Architect", config.get("Commands", "WorkflowArchitect", "./ai_orchestrator manager"));
+    };
+    callbacks.on_wf_developer = [this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnDeveloper;
+        m_WorkflowController->runWorkflowAgent("Developer", config.get("Commands", "WorkflowDeveloper", "./ai_orchestrator developer"));
+    };
+    callbacks.on_wf_tester = [this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnTester;
+        m_WorkflowController->runWorkflowAgent("Tester", config.get("Commands", "WorkflowTester", "./ai_orchestrator tester"));
+    };
+    callbacks.on_wf_documenter = [this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnDoc;
+        m_WorkflowController->runWorkflowAgent("Documenter", config.get("Commands", "WorkflowDocumenter", "./ai_orchestrator doc"));
+    };
+
+    callbacks.on_tool_undo = [this]() { on_tool_undo(); };
+    callbacks.on_tool_baseline = [this]() { on_tool_baseline(); };
+    callbacks.on_tool_shell = [this]() { m_WorkflowController->runShell(); };
+    callbacks.on_tool_make_clean = [this]() { m_WorkflowController->runMakeClean(); };
+    callbacks.on_tool_make = [this]() { m_WorkflowController->runMake(); };
+    callbacks.on_tool_make_dbg = [this]() { m_WorkflowController->runMakeDbg(); };
+    callbacks.on_tool_run = [this]() { m_WorkflowController->runRun(); };
+    callbacks.on_tool_run_dbg = [this]() { m_WorkflowController->runRunDbg(); };
+
+    callbacks.on_tool_log_analyzer = [this]() {
+        auto dialog = new gui::dialogs::LogAnalyzerDialog(*this, [this]() {
+            auto buf = m_LogTextView.get_buffer();
+            return buf ? buf->get_text() : "";
+        });
+        dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
+        dialog->present();
+    };
+
+    callbacks.on_tool_toggle_voice = [this](bool state) {
+        m_VoiceSystemEnabled = state;
+        m_BtnMic.set_visible(m_VoiceSystemEnabled);
+        m_BtnSpeaker.set_visible(m_VoiceSystemEnabled);
+
+        IniConfig cfg;
+        auto path = ConfigManager::getConfigFile();
+        cfg.load(path.string());
+        cfg.set("Voice", "Enabled", m_VoiceSystemEnabled);
+        cfg.save(path.string());
+
+        if (m_VoiceSystemEnabled && m_VoiceEngine) {
+            m_VoiceEngine->initialize();
+        }
+        m_ChatView.set_voice_enabled(m_VoiceSystemEnabled, m_VoiceEngine.get());
+    };
+
+    callbacks.on_tool_select_audio_device = [this]() { on_select_audio_device(); };
+    callbacks.on_voice_read = [this]() { on_voice_read_selection(); };
+    callbacks.on_voice_dictate = [this]() { on_voice_dictate_at_cursor(); };
+
+    // Git Callbacks anbinden
+    callbacks.on_git_init = [this]() {
+        m_GitPanel.init_repo();
+    };
+    callbacks.on_git_status = [this]() {
+        m_LeftNotebook.set_current_page(1);
+        m_GitPanel.refresh();
+        updateGitBranchStatus();
+    };
+    callbacks.on_git_stage_all = [this]() {
+        m_GitPanel.stage_all();
+    };
+    callbacks.on_git_unstage_all = [this]() {
+        m_GitPanel.unstage_all();
+    };
+    callbacks.on_git_generate_msg = [this]() {
+        m_LeftNotebook.set_current_page(1);
+        m_GitPanel.generate_ai_commit_message();
+    };
+    callbacks.on_git_commit = [this]() {
+        m_LeftNotebook.set_current_page(1);
+        m_GitPanel.commit();
+    };
+    callbacks.on_git_push = [this]() {
+        m_GitPanel.push();
+    };
+    callbacks.on_git_pull = [this]() {
+        m_GitPanel.pull();
+    };
+    callbacks.on_git_fetch = [this]() {
+        m_GitPanel.fetch();
+    };
+
+    callbacks.on_help_about = [this]() {
+        std::string about_text =
+            "AI Engineering Workstation\n"
+            "Autor: Gerhard Dickmeis\n\n"
+            "Modulare C++/GTKmm 4 Entwicklungsumgebung für KI-Agenten und interaktive Sitzungen.\n\n" +
+            BuildInfo::getSummary();
+        auto dialog = Gtk::AlertDialog::create(about_text);
+        dialog->show(*this);
+    };
+
+    callbacks.on_help_license = [this]() {
+        auto dialog = new gui::dialogs::LicenseDialog(*this);
+        dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
+        dialog->present();
+    };
+
+    callbacks.on_help_settings = [this]() {
+        auto dialog = new gui::dialogs::SettingsDialog(*this, [this]() {
+            logMessage("[*] Einstellungen und Orchestrator-Modus in projekt.ini aktualisiert.\n");
+        });
+        dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
+        dialog->present();
+    };
+
+    m_ActionManager = std::make_unique<gui::ActionManager>(*this, callbacks, m_VoiceSystemEnabled);
+
+    setupUI();
+    updateToolSensitivities();
+    updateGitBranchStatus();
+
+    std::string whisper_model = config.get("Voice", "WhisperModel", "models/ggml-base.bin");
+    std::string piper_model = config.get("Voice", "PiperModel", "models/de_DE-thorsten-medium.onnx");
+
+    m_VoiceEngine = std::make_unique<ai::voice::VoiceEngine>(whisper_model, piper_model);
+    if (m_VoiceSystemEnabled) {
+        m_VoiceEngine->initialize();
+    }
+
+    m_VoiceEngine->set_status_callback([this](const std::string& status) {
+        logMessage("[Voice] " + status + "\n");
+    });
+
+    m_ChatView.set_voice_enabled(m_VoiceSystemEnabled, m_VoiceEngine.get());
+    m_ChatView.set_red_flag_resolver([this](int option, const std::string& hint) {
+        logMessage("[*] Rote-Fahne-Auflösung übermittelt: Option " + std::to_string(option) +
+                   (hint.empty() ? "" : " | Hinweis: " + hint) + "\n");
+        m_WorkflowController->resumeOrchestratorAsync(option, hint);
+    });
+
+    Glib::signal_idle().connect([this, left_pos, right_pos, chat_splitter_pos]() {
+        m_HorizontalPaned.set_position(left_pos);
+        m_RightPaned.set_position(right_pos);
+        m_EditorChatPaned.set_position(chat_splitter_pos);
+        m_Initializing = false;
+        return false;
+    });
+
+    m_HorizontalPaned.property_position().signal_changed().connect([this]() {
+        if (m_Initializing) return;
+        auto path = ConfigManager::getConfigFile();
+        IniConfig cfg;
+        cfg.load(path.string());
+        cfg.set("Layout", "LeftSplitter", m_HorizontalPaned.get_position());
+        cfg.save(path.string());
+    });
+
+    m_RightPaned.property_position().signal_changed().connect([this]() {
+        if (m_Initializing) return;
+        auto path = ConfigManager::getConfigFile();
+        IniConfig cfg;
+        cfg.load(path.string());
+        cfg.set("Layout", "RightSplitter", m_RightPaned.get_position());
+        cfg.save(path.string());
+    });
+
+    m_EditorChatPaned.property_position().signal_changed().connect([this]() {
+        if (m_Initializing) return;
+        auto path = ConfigManager::getConfigFile();
+        IniConfig cfg;
+        cfg.load(path.string());
+        cfg.set("Layout", "ChatSplitter", m_EditorChatPaned.get_position());
+        cfg.save(path.string());
+    });
+
+    m_StatusConnection = Glib::signal_timeout().connect(
+        sigc::mem_fun(*this, &MainWindow::checkOrchestratorStatus), 500);
+
+    m_FileExplorer.set_on_content_changed([this]() {
+        updateToolSensitivities();
+        m_GitPanel.refresh();
+        updateGitBranchStatus();
+    });
+}
+
+MainWindow::~MainWindow() {
+    *m_AliveFlag = false;
+
+    if (m_StatusConnection) {
+        m_StatusConnection.disconnect();
+    }
+
+    core::LogManager::getInstance().disableStreamRedirection();
+    core::LogManager::getInstance().clearLogCallback();
+}
+
+void MainWindow::logMessage(const std::string& message) {
+    auto alive = m_AliveFlag;
+    Glib::signal_idle().connect([this, alive, message]() {
+        if (!alive || !*alive) {
+            return false;
+        }
+        auto buffer = m_LogTextView.get_buffer();
+        if (buffer) {
+            buffer->insert(buffer->end(), message);
+        }
+        return false;
+    });
+}
+
+bool MainWindow::on_close_request() {
+    auto iniPath = ConfigManager::getConfigFile();
+    IniConfig config;
+    config.load(iniPath.string());
+
+    auto cleanValue = [](int val) {
+        std::string s = std::to_string(val);
+        s.erase(std::remove(s.begin(), s.end(), '.'), s.end());
+        return s;
+    };
+
+    config.set("Window", "Width", cleanValue(get_width()));
+    config.set("Window", "Height", cleanValue(get_height()));
+    config.set("Layout", "LeftSplitter", cleanValue(m_HorizontalPaned.get_position()));
+    config.set("Layout", "RightSplitter", cleanValue(m_RightPaned.get_position()));
+    config.set("Layout", "ChatSplitter", cleanValue(m_EditorChatPaned.get_position()));
+    config.save(iniPath.string());
+
+    if (m_EditorView.has_unsaved_tabs()) {
+        m_EditorView.handle_window_close([this](bool should_close) {
+            if (should_close) {
+                set_default_size(get_width(), get_height());
+                Glib::signal_idle().connect([this]() {
+                    close();
+                    return false;
+                });
+            }
+        });
+        return true;
+    }
+    return false;
+}
+
+void MainWindow::setupUI() {
+    m_MainBox.set_orientation(Gtk::Orientation::VERTICAL);
+    set_child(m_MainBox);
+
+    m_MenuBar = Gtk::manage(new Gtk::PopoverMenuBar(m_ActionManager->getMenuModel()));
+    m_MainBox.append(*m_MenuBar);
+
+    m_Toolbar.set_margin_start(8);
+    m_Toolbar.set_margin_end(8);
+    m_Toolbar.set_margin_top(6);
+    m_Toolbar.set_margin_bottom(6);
+
+    auto css_provider = Gtk::CssProvider::create();
+    css_provider->load_from_data(
+        ".workflow-running {"
+        "  background-color: #2ecc71;"
+        "  color: #1b365d;"
+        "  font-weight: bold;"
+        "  border: 1px solid #27ae60;"
+        "}\n"
+        ".red-flag-button {"
+        "  background-color: #d35400;"
+        "  color: #ffffff;"
+        "  font-weight: bold;"
+        "  border: 1px solid #ba4a00;"
+        "}\n"
+        ".git-branch-btn {"
+        "  font-family: Monospace, sans-serif;"
+        "  font-size: 11px;"
+        "  padding: 2px 8px;"
+        "}\n"
+        ".git-dirty {"
+        "  color: #e5a50a;"
+        "  font-weight: bold;"
+        "}\n"
+        ".git-clean {"
+        "  color: #2ecc71;"
+        "}"
+    );
+    if (auto display = Gdk::Display::get_default()) {
+        Gtk::StyleContext::add_provider_for_display(
+            display, css_provider, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
+        );
+    }
+
+    m_Toolbar.append(m_BtnOrchestrator);
+    m_Toolbar.append(m_BtnManager);
+    m_Toolbar.append(m_BtnDeveloper);
+    m_Toolbar.append(m_BtnTester);
+    m_Toolbar.append(m_BtnDoc);
+    m_Toolbar.append(m_BtnLoop);
+
+    m_BtnRedFlag.set_visible(false);
+    m_BtnRedFlag.signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::on_red_flag_clicked));
+    m_Toolbar.append(m_BtnRedFlag);
+
+    m_BtnToggleChat.set_active(false);
+    m_BtnToggleChat.signal_toggled().connect(sigc::mem_fun(*this, &MainWindow::on_toggle_chat));
+    m_Toolbar.append(m_BtnToggleChat);
+
+    // Git Branch Statusanzeige in der Werkzeugleiste
+    m_BtnGitBranch.add_css_class("git-branch-btn");
+    m_BtnGitBranch.signal_clicked().connect([this]() {
+        m_LeftNotebook.set_current_page(1);
+        m_GitPanel.refresh();
+        updateGitBranchStatus();
+        m_FileExplorer.refresh_tree();
+        auto st = m_GitController.getStatus();
+        if (st.is_repo) {
+            std::string msg = "[Git] Repository: " + m_GitController.getRepoPath() +
+                              "\n      Branch: " + st.current_branch +
+                              (st.upstream_branch.empty() ? "" : " (Upstream: " + st.upstream_branch + ")") +
+                              ", Geänderte Dateien: " + std::to_string(st.files.size()) + "\n";
+            logMessage(msg);
+        } else {
+            logMessage("[Git] Aktuelles Verzeichnis ist kein Git-Repository.\n");
+        }
+    });
+    m_Toolbar.append(m_BtnGitBranch);
+
+    m_BtnMic.set_visible(m_VoiceSystemEnabled);
+    m_BtnMic.set_has_frame(false);
+    m_BtnMic.signal_clicked().connect([this]() {
+        if (!m_VoiceEngine) return;
+        if (m_VoiceEngine->is_listening()) {
+            m_VoiceEngine->stop_listening();
+            m_BtnMic.remove_css_class("workflow-running");
+            logMessage("[Voice] Diktat beendet.\n");
+        } else {
+            auto tab = m_EditorView.get_current_tab();
+            if (!tab || !tab->text_buffer) {
+                logMessage("[Voice] Kein aktiver Editor-Tab für Diktat.\n");
+                return;
+            }
+
+            m_VoiceEngine->set_transcription_callback([this, tab](const std::string& text) {
+                Glib::signal_idle().connect([this, tab, text]() {
+                    std::string lowerText = text;
+                    std::transform(lowerText.begin(), lowerText.end(), lowerText.begin(), ::tolower);
+                    if (lowerText.find("bericht") != std::string::npos || lowerText.find("rote fahne") != std::string::npos) {
+                        on_red_flag_clicked();
+                        return false;
+                    }
+
+                    auto cur_tab = m_EditorView.get_current_tab();
+                    if (cur_tab && cur_tab == tab && cur_tab->text_buffer) {
+                        cur_tab->text_buffer->insert_at_cursor(text + " ");
+                    }
+                    return false;
+                });
+            });
+
+            m_VoiceEngine->start_listening();
+            m_BtnMic.add_css_class("workflow-running");
+            logMessage("[Voice] Diktat im Editor gestartet...\n");
+        }
+    });
+    m_Toolbar.append(m_BtnMic);
+
+    m_BtnSpeaker.set_visible(m_VoiceSystemEnabled);
+    m_BtnSpeaker.set_has_frame(false);
+    m_BtnSpeaker.signal_clicked().connect([this]() {
+        on_voice_read_selection();
+    });
+    m_Toolbar.append(m_BtnSpeaker);
+
+    m_MainBox.append(m_Toolbar);
+
+    m_MainBox.append(m_RightPaned);
+    m_RightPaned.set_orientation(Gtk::Orientation::VERTICAL);
+    m_RightPaned.set_vexpand(true);
+    m_RightPaned.set_hexpand(true);
+
+    m_RightPaned.set_start_child(m_HorizontalPaned);
+    m_HorizontalPaned.set_vexpand(true);
+    m_HorizontalPaned.set_hexpand(true);
+
+    // Linke Leiste: Notebook mit Projekt-Dateibaum und Git-Panel
+    m_LeftNotebook.set_vexpand(true);
+    m_LeftNotebook.set_hexpand(true);
+
+    m_FileExplorer.set_vexpand(true);
+    m_LeftNotebook.append_page(m_FileExplorer, "Dateien");
+
+    m_GitPanel.set_vexpand(true);
+    m_LeftNotebook.append_page(m_GitPanel, "Git");
+
+    m_FileExplorer.set_on_file_selected([this](const std::string& filepath) {
+        open_file_with_appropriate_viewer(filepath);
+    });
+
+    m_FileExplorer.set_on_diff_requested([this](const std::string& filepath) {
+        show_git_diff_for_file(filepath, false);
+    });
+
+    m_GitPanel.signal_file_selected().connect([this](const std::string& filepath, bool staged) {
+        show_git_diff_for_file(filepath, staged);
+    });
+
+    m_GitPanel.signal_git_changed().connect([this]() {
+        // Asynchrones Neuladen der Ansichten und geöffneten Dokumente im Editor via connect_once
+        Glib::signal_idle().connect_once([this]() {
+            m_FileExplorer.refresh_tree();
+            updateGitBranchStatus();
+
+            auto current_tab = m_EditorView.get_current_tab();
+            std::string active_path = current_tab ? current_tab->filepath : "";
+
+            auto open_buffers = m_EditorView.get_open_buffers();
+            for (const auto& [filepath, _] : open_buffers) {
+                if (std::filesystem::exists(filepath)) {
+                    m_EditorView.open_file(filepath);
+                }
+            }
+
+            if (!active_path.empty() && std::filesystem::exists(active_path)) {
+                m_EditorView.open_file(active_path);
+            }
+        });
+    });
+
+    m_BtnOrchestrator.signal_clicked().connect([this]() {
+        m_ActiveWorkflowButton = &m_BtnOrchestrator;
+        m_WorkflowController->toggleOrchestrator();
+    });
+    m_BtnLoop.signal_clicked().connect([this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnLoop;
+        m_WorkflowController->runWorkflowAgent("Loop", config.get("Commands", "WorkflowLoop", "./ai_orchestrator loop"));
+    });
+    m_BtnManager.signal_clicked().connect([this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnManager;
+        m_WorkflowController->runWorkflowAgent("Architect", config.get("Commands", "WorkflowArchitect", "./ai_orchestrator manager"));
+    });
+    m_BtnDeveloper.signal_clicked().connect([this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnDeveloper;
+        m_WorkflowController->runWorkflowAgent("Developer", config.get("Commands", "WorkflowDeveloper", "./ai_orchestrator developer"));
+    });
+    m_BtnTester.signal_clicked().connect([this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnTester;
+        m_WorkflowController->runWorkflowAgent("Tester", config.get("Commands", "WorkflowTester", "./ai_orchestrator tester"));
+    });
+    m_BtnDoc.signal_clicked().connect([this]() {
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig config;
+        config.load(iniPath.string());        
+        m_ActiveWorkflowButton = &m_BtnDoc;
+        m_WorkflowController->runWorkflowAgent("Documenter", config.get("Commands", "WorkflowDocumenter", "./ai_orchestrator doc"));
+    });
+
+    m_HorizontalPaned.set_start_child(m_LeftNotebook);
+
+    m_EditorChatPaned.set_start_child(m_EditorView);
+    m_EditorChatPaned.set_end_child(m_ChatView);
+    m_EditorChatPaned.set_vexpand(true);
+    m_EditorChatPaned.set_hexpand(true);
+    m_ChatView.set_visible(false);
+
+    m_ChatView.set_context_provider([this]() -> std::string {
+        auto tab = m_EditorView.get_current_tab();
+        return (tab && tab->text_buffer) ? tab->text_buffer->get_text() : "";
+    });
+
+    m_ChatView.set_active_filepath_provider([this]() -> std::string {
+        auto tab = m_EditorView.get_current_tab();
+        return tab ? tab->filepath : "";
+    });
+
+    m_ChatView.set_file_reloader([this](const std::string& filepath) {
+        m_EditorView.open_file(filepath);
+        logMessage("[*] Editor für Datei neu geladen: " + filepath + "\n");
+        m_FileExplorer.refresh_tree();
+        m_GitPanel.refresh();
+        updateGitBranchStatus();
+    });
+
+    m_ChatView.set_code_inserter([this](const std::string& code) {
+        auto tab = m_EditorView.get_current_tab();
+        if (tab && tab->text_buffer) {
+            tab->text_buffer->insert_at_cursor(code);
+            logMessage("[*] KI-Code-Vorschlag in aktiven Editor übernommen.\n");
+        }
+    });
+
+    m_EditorFrame.set_child(m_EditorChatPaned);
+    m_EditorFrame.set_hexpand(true);
+    m_EditorFrame.set_vexpand(true);
+    m_HorizontalPaned.set_end_child(m_EditorFrame);
+
+    m_LogTextView.set_editable(false);
+    m_LogTextView.set_monospace(true);
+    m_LogScrolledWindow.set_child(m_LogTextView);
+    m_LogScrolledWindow.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
+    m_LogFrame.set_child(m_LogScrolledWindow);
+    m_LogFrame.set_size_request(-1, 150);
+    m_RightPaned.set_end_child(m_LogFrame);
+
+    auto logBuffer = m_LogTextView.get_buffer();
+    logBuffer->set_text("[*] AI Engineering Workstation erfolgreich gestartet.\n[*] Warte auf Aktionen...\n");
+
+    logBuffer->signal_changed().connect([this]() {
+        Glib::signal_idle().connect([this]() {
+            auto vadj = m_LogScrolledWindow.get_vadjustment();
+            if (vadj) {
+                vadj->set_value(vadj->get_upper());
+            }
+            return false;
+        });
+    });
+
+    m_EditorView.signal_tabs_changed().connect(sigc::mem_fun(*this, &MainWindow::updateMenuSensitivites));
+    updateMenuSensitivites(false);
+}
+
+void MainWindow::updateGitBranchStatus() {
+    std::string currentProject = m_ProjectManager.getCurrentProjectPath();
+    m_GitController.setRepoPath(currentProject);
+
+    if (!m_GitController.isGitRepo()) {
+        m_BtnGitBranch.set_label("⎇ Kein Git");
+        m_BtnGitBranch.set_tooltip_text("Projektverzeichnis ist kein Git-Repository");
+        m_BtnGitBranch.set_sensitive(false);
+        m_BtnGitBranch.remove_css_class("git-dirty");
+        m_BtnGitBranch.remove_css_class("git-clean");
+        if (m_ActionManager) {
+            m_ActionManager->updateGitSensitivities(false, false, false);
+        }
+        return;
+    }
+
+    m_BtnGitBranch.set_sensitive(true);
+    auto status = m_GitController.getStatus();
+
+    std::string branchName = status.current_branch.empty() ? "HEAD" : status.current_branch;
+    std::string labelText = "⎇ " + branchName;
+
+    if (status.ahead > 0 || status.behind > 0) {
+        labelText += " [";
+        if (status.ahead > 0) labelText += "↑" + std::to_string(status.ahead);
+        if (status.behind > 0) {
+            if (status.ahead > 0) labelText += " ";
+            labelText += "↓" + std::to_string(status.behind);
+        }
+        labelText += "]";
+    }
+
+    if (!status.is_clean()) {
+        labelText += " * (" + std::to_string(status.files.size()) + ")";
+        m_BtnGitBranch.add_css_class("git-dirty");
+        m_BtnGitBranch.remove_css_class("git-clean");
+    } else {
+        m_BtnGitBranch.remove_css_class("git-dirty");
+        m_BtnGitBranch.add_css_class("git-clean");
+    }
+
+    m_BtnGitBranch.set_label(labelText);
+
+    std::string tooltip = "Git-Repository: " + currentProject + "\nBranch: " + branchName;
+    if (!status.upstream_branch.empty()) {
+        tooltip += "\nUpstream: " + status.upstream_branch;
+    }
+    if (status.ahead > 0 || status.behind > 0) {
+        tooltip += "\nAhead: " + std::to_string(status.ahead) + ", Behind: " + std::to_string(status.behind);
+    }
+    tooltip += "\nStatus: " + std::string(status.is_clean() ? "Sauber" : std::to_string(status.files.size()) + " modifizierte/ungetrackte Datei(en)");
+    tooltip += "\n(Klicken zum Öffnen des Git-Panels)";
+    m_BtnGitBranch.set_tooltip_text(tooltip);
+
+    bool hasStaged = false;
+    for (const auto& f : status.files) {
+        if (f.staged) {
+            hasStaged = true;
+            break;
+        }
+    }
+
+    if (m_ActionManager) {
+        m_ActionManager->updateGitSensitivities(true, hasStaged, !status.is_clean());
+    }
+}
+
+void MainWindow::on_toggle_chat() {
+    bool active = m_BtnToggleChat.get_active();
+    m_ChatView.set_visible(active);
+    logMessage(active ? "[*] KI-Chat-Fenster geöffnet.\n" : "[*] KI-Chat-Fenster geschlossen.\n");
+}
+
+void MainWindow::on_red_flag_clicked() {
+    std::string projectDir = m_ProjectManager.getCurrentProjectPath();
+    if (!Orchestrator::hasActiveRedFlag(projectDir)) {
+        return;
+    }
+
+    auto report = Orchestrator::loadRedFlagReport(projectDir);
+
+    m_BtnToggleChat.set_active(true);
+    m_ChatView.set_visible(true);
+    m_ChatView.show_red_flag_report(report);
+
+    if (m_VoiceSystemEnabled && m_VoiceEngine) {
+        std::string speech = "Data meldet eine rote Fahne in Schritt " + std::to_string(report.stepId) +
+                             ". " + report.stopReason + ". Bitte wähle eine Option im Chat.";
+        m_VoiceEngine->speak(speech);
+    }
+}
+
+void MainWindow::on_file_open() {
+    auto dialog = Gtk::FileDialog::create();
+    dialog->set_title("Datei öffnen");
+    try {
+        auto current_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
+        dialog->set_initial_folder(current_dir);
+    } catch (...) {}
+
+    dialog->open(*this, [this, dialog](const Glib::RefPtr<Gio::AsyncResult>& result) {
+        try {
+            auto file = dialog->open_finish(result);
+            if (file) {
+                open_file_with_appropriate_viewer(file->get_path());
+            }
+        } catch (...) {}
+    });
+}
+
+void MainWindow::on_tool_undo() {
+    std::string projectDir = m_ProjectManager.getCurrentProjectPath();
+    auto dialog = new gui::dialogs::UndoDialog(*this, projectDir, [this](const std::string& selected_ts, size_t trashed_count) {
+        logMessage("[*] Rollback auf Sicherungspunkt " + selected_ts + " erfolgreich ausgeführt. " +
+                   std::to_string(trashed_count) + " neuere Sicherung(en) in den Papierkorb verschoben.\n");
+        m_FileExplorer.refresh_tree();
+        m_GitPanel.refresh();
+        updateToolSensitivities();
+        updateGitBranchStatus();
+
+        auto open_buffers = m_EditorView.get_open_buffers();
+        for (const auto& [filepath, _] : open_buffers) {
+            if (std::filesystem::exists(filepath)) {
+                m_EditorView.open_file(filepath);
+            }
+        }
+    });
+    dialog->signal_close_request().connect([dialog]() {
+        delete dialog;
+        return false;
+    }, false);
+    dialog->present();
+}
+
+void MainWindow::on_tool_baseline() {
+    auto dialog = new gui::dialogs::BaselineDialog(*this, [this](const std::string& baseline_name) {
+        std::string projectDir = m_ProjectManager.getCurrentProjectPath();
+        IniConfig config;
+        AgentExecutor executor(projectDir, config);
+        std::string identifier = executor.createBaseline(baseline_name);
+        logMessage("[*] Baseline '" + baseline_name + "' erfolgreich erstellt (Rollback-Segment: " + identifier + ").\n");
+    });
+    dialog->signal_close_request().connect([dialog]() {
+        delete dialog;
+        return false;
+    }, false);
+    dialog->present();
+}
+
+void MainWindow::on_select_audio_device() {
+    auto dialog = new gui::dialogs::AudioDeviceDialog(*this, [this](const std::string&, const std::string& display_name) {
+        logMessage("[Voice] Ausgabegerät gewechselt auf: " + display_name + "\n");
+    });
+    dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
+    dialog->present();
+}
+
+void MainWindow::updateMenuSensitivites(bool hasTabs) {
+    if (m_ActionManager) {
+        m_ActionManager->updateMenuSensitivities(hasTabs);
+    }
+}
+
+void MainWindow::updateToolSensitivities() {
+    std::filesystem::path mf1 = std::filesystem::current_path() / "Makefile";
+    std::filesystem::path mf2 = std::filesystem::current_path() / "makefile";
+    bool has_makefile = std::filesystem::exists(mf1) || std::filesystem::exists(mf2);
+
+    bool has_dbg_target = false;
+    bool has_run_target = false;
+    bool has_rundbg_target = false;
+
+    if (has_makefile) {
+        std::filesystem::path mf_path = std::filesystem::exists(mf1) ? mf1 : mf2;
+        std::ifstream file(mf_path);
+        std::string line;
+        while (std::getline(file, line)) {
+            if (line.rfind("dbg:", 0) == 0 || line.find("\ndbg:") != std::string::npos) has_dbg_target = true;
+            if (line.rfind("run:", 0) == 0 || line.find("\nrun:") != std::string::npos) has_run_target = true;
+            if (line.rfind("run-dbg:", 0) == 0 || line.find("\nrun-dbg:") != std::string::npos) has_rundbg_target = true;
+        }
+    }
+
+    if (m_ActionManager) {
+        m_ActionManager->updateToolSensitivities(has_makefile, has_dbg_target, has_run_target, has_rundbg_target);
+    }
+}
+
+void MainWindow::open_file_with_appropriate_viewer(const std::string& filepath) {
+    bool is_external = false;
+
+    if (filepath.length() >= 4) {
+        std::string ext4 = filepath.substr(filepath.length() - 4);
+        if (ext4 == ".pdf" || ext4 == ".PDF" || ext4 == ".doc" || ext4 == ".DOC" ||
+            ext4 == ".png" || ext4 == ".PNG" || ext4 == ".jpg" || ext4 == ".JPG" ||
+            ext4 == ".zip" || ext4 == ".tar") {
+            is_external = true;
+        }
+    }
+    if (filepath.length() >= 5) {
+        std::string ext5 = filepath.substr(filepath.length() - 5);
+        if (ext5 == ".docx" || ext5 == ".DOCX") {
+            is_external = true;
+        }
+    }
+
+    if (is_external) {
+        logMessage("[*] Starte externen Viewer für: " + filepath + "\n");
+        std::string cmd = "xdg-open \"" + filepath + "\" &";
+        std::system(cmd.c_str());
+    } else {
+        if (std::filesystem::exists(filepath)) {
+            m_EditorView.open_file(filepath);
+            logMessage("[*] Datei im Editor geöffnet: " + filepath + "\n");
+        } else {
+            logMessage("[!] Datei existiert nicht: " + filepath + "\n");
+        }
+    }
+}
+
+void MainWindow::show_git_diff_for_file(const std::string& filepath, bool staged) {
+    std::string repoPath = m_ProjectManager.getCurrentProjectPath();
+    m_GitController.setRepoPath(repoPath);
+
+    if (!m_GitController.isGitRepo()) {
+        logMessage("[Git] Verzeichnis ist kein Git-Repository: " + repoPath + "\n");
+        return;
+    }
+
+    std::string relPath = filepath;
+    try {
+        if (std::filesystem::path(filepath).is_absolute()) {
+            relPath = std::filesystem::relative(filepath, repoPath).string();
+        }
+    } catch (...) {
+        relPath = filepath;
+    }
+
+    if (relPath.rfind("..", 0) == 0) {
+        logMessage("[Git] Datei liegt außerhalb des Repositories: " + filepath + "\n");
+        return;
+    }
+
+    std::string diffText = m_GitController.getRawDiff(relPath, staged);
+    if (diffText.empty() && !staged) {
+        diffText = m_GitController.getRawDiff(relPath, true);
+    }
+
+    if (diffText.empty()) {
+        diffText = "--- Keine ungespeicherten oder gestagten Änderungen für '" + relPath + "' ---\n";
+    }
+
+    logMessage("[Git] Diff angezeigt für: " + relPath + "\n");
+    m_EditorView.show_diff(relPath, diffText);
+}
+
+void MainWindow::on_project_new() {
+    m_EditorView.close_all_tabs_with_prompt([this](bool should_close) {
+        if (!should_close) return;
+
+        auto dialog = Gtk::FileDialog::create();
+        dialog->set_title("Projektverzeichnis auswählen oder erstellen");
+
+        try {
+            auto current_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
+            dialog->set_initial_folder(current_dir);
+        } catch (...) {}
+
+        dialog->select_folder(*this, [this, dialog](const Glib::RefPtr<Gio::AsyncResult>& result) {
+            try {
+                auto folder = dialog->select_folder_finish(result);
+                if (folder) {
+                    std::string projectPath = folder->get_path();
+                    if (m_ProjectManager.switchProject(projectPath)) {
+                        m_GitController.setRepoPath(projectPath);
+                        m_GitPanel.set_repo_path(projectPath);
+                        m_FileExplorer.set_root_path(projectPath);
+                        m_EditorView.set_project_root(projectPath);
+                        m_ChatView.set_project_dir(projectPath);
+                        m_ChatView.set_voice_enabled(m_VoiceSystemEnabled, m_VoiceEngine.get());
+                        updateToolSensitivities();
+                        updateGitBranchStatus();
+
+                        m_EditorView.open_file(m_ProjectManager.getRequirementsPath());
+                    }
+                }
+            } catch (const Glib::Error& err) {
+                logMessage("[!] Projektauswahl abgebrochen: " + std::string(err.what()) + "\n");
+            }
+        });
+    });
+}
+
+void MainWindow::on_project_switch() {
+    m_EditorView.close_all_tabs_with_prompt([this](bool should_close) {
+        if (!should_close) return;
+
+        auto dialog = Gtk::FileDialog::create();
+        dialog->set_title("Bestehendes Projektverzeichnis auswählen");
+
+        try {
+            auto current_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
+            dialog->set_initial_folder(current_dir);
+        } catch (...) {}
+
+        dialog->select_folder(*this, [this, dialog](const Glib::RefPtr<Gio::AsyncResult>& result) {
+            try {
+                auto folder = dialog->select_folder_finish(result);
+                if (folder) {
+                    std::string projectPath = folder->get_path();
+                    if (m_ProjectManager.switchProject(projectPath)) {
+                        m_GitController.setRepoPath(projectPath);
+                        m_GitPanel.set_repo_path(projectPath);
+                        m_FileExplorer.set_root_path(projectPath);
+                        m_EditorView.set_project_root(projectPath);
+                        m_ChatView.set_project_dir(projectPath);
+                        updateToolSensitivities();
+                        updateGitBranchStatus();
+                    }
+                }
+            } catch (const Glib::Error& err) {
+                logMessage("[!] Projektwechsel abgebrochen: " + std::string(err.what()) + "\n");
+            }
+        });
+    });
+}
+
+void MainWindow::on_project_edit_requirements() {
+    std::string reqPath = m_ProjectManager.getRequirementsPath();
+    if (!std::filesystem::exists(reqPath)) {
+        m_ProjectManager.initProjectStructure();
+    }
+    logMessage("[*] Öffne Anforderungsdatei: " + reqPath + "\n");
+    m_EditorView.open_file(reqPath);
+}
+
+void MainWindow::on_artifact_open(const std::string& artkey, const std::string& defaultPath) {
+    std::string filepath = m_ProjectManager.getArtifactPath(artkey, defaultPath);
+    open_file_with_appropriate_viewer(filepath);
+}
+
+bool MainWindow::checkOrchestratorStatus() {
+    bool isRunning = m_WorkflowController->isRunning();
+    updateWorkflowButtons(isRunning);
+
+    bool redFlag = Orchestrator::hasActiveRedFlag(m_ProjectManager.getCurrentProjectPath());
+    m_BtnRedFlag.set_visible(redFlag);
+    if (redFlag) {
+        m_BtnRedFlag.add_css_class("red-flag-button");
+    } else {
+        m_BtnRedFlag.remove_css_class("red-flag-button");
+    }
+
+    if (++m_GitCheckCounter % 4 == 0) {
+        updateGitBranchStatus();
+    }
+
+    return true;
+}
+
+void MainWindow::updateWorkflowButtons(bool isRunning) {
+    m_BtnOrchestrator.set_sensitive(!isRunning);
+    m_BtnManager.set_sensitive(!isRunning);
+    m_BtnDeveloper.set_sensitive(!isRunning);
+    m_BtnTester.set_sensitive(!isRunning);
+    m_BtnDoc.set_sensitive(!isRunning);
+    m_BtnLoop.set_sensitive(!isRunning);
+
+    if (m_ActionManager) {
+        m_ActionManager->updateWorkflowSensitivities(isRunning);
+    }
+
+    m_BtnOrchestrator.remove_css_class("workflow-running");
+    m_BtnManager.remove_css_class("workflow-running");
+    m_BtnDeveloper.remove_css_class("workflow-running");
+    m_BtnTester.remove_css_class("workflow-running");
+    m_BtnDoc.remove_css_class("workflow-running");
+    m_BtnLoop.remove_css_class("workflow-running");
+
+    if (isRunning) {
+        if (m_ActiveWorkflowButton) {
+            m_ActiveWorkflowButton->add_css_class("workflow-running");
+        }
+    } else {
+        m_ActiveWorkflowButton = nullptr;
+    }
+}
+
+void MainWindow::on_file_save_as() {
+    auto current_tab = m_EditorView.get_current_tab();
+    if (!current_tab) {
+        logMessage("[!] Keine aktive Datei zum Speichern gefunden.\n");
+        return;
+    }
+
+    auto dialog = Gtk::FileDialog::create();
+    dialog->set_title("Datei speichern unter...");
+    try {
+        auto current_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
+        dialog->set_initial_folder(current_dir);
+    } catch (...) {}
+
+    dialog->save(*this, [this, dialog, current_tab](const Glib::RefPtr<Gio::AsyncResult>& result) {
+        try {
+            auto file = dialog->save_finish(result);
+            if (file) {
+                std::string filePath = file->get_path();
+                if (current_tab->text_buffer) {
+                    std::string content = current_tab->text_buffer->get_text();
+                    std::ofstream outFile(filePath);
+                    if (outFile.is_open()) {
+                        outFile << content;
+                        outFile.close();
+                        m_EditorView.save_as_current_file(filePath);
+                        logMessage("[*] Datei erfolgreich gespeichert unter: " + filePath + "\n");
+                        m_FileExplorer.refresh_tree();
+                        m_GitPanel.refresh();
+                        updateGitBranchStatus();
+                    } else {
+                        logMessage("[!] Fehler beim Schreiben der Datei: " + filePath + "\n");
+                    }
+                }
+            }
+        } catch (const Glib::Error& err) {
+            logMessage("[!] Speichern unter abgebrochen: " + std::string(err.what()) + "\n");
+        }
+    });
+}
+
+void MainWindow::on_menu_file_print() {
+    m_EditorView.print_document();
+}
+
+void MainWindow::on_voice_read_selection() {
+    auto tab = m_EditorView.get_current_tab();
+    if (!tab || !tab->text_buffer) {
+        logMessage("[Voice] Kein aktiver Editor-Tab zum Vorlesen.\n");
+        return;
+    }
+
+    if (!m_VoiceEngine) {
+        return;
+    }
+
+    auto text_buffer = tab->text_buffer;
+    Gtk::TextIter start, end;
+    std::string text_to_speak;
+
+    if (text_buffer->get_selection_bounds(start, end)) {
+        text_to_speak = text_buffer->get_text(start, end, false);
+    } else {
+        auto cursor_iter = text_buffer->get_iter_at_mark(text_buffer->get_insert());
+        auto end_iter = text_buffer->end();
+        text_to_speak = text_buffer->get_text(cursor_iter, end_iter, false);
+    }
+
+    if (!text_to_speak.empty()) {
+        std::thread([this, text_to_speak]() {
+            m_VoiceEngine->speak(text_to_speak);
+        }).detach();
+    }
+}
+
+void MainWindow::on_voice_dictate_at_cursor() {
+    auto tab = m_EditorView.get_current_tab();
+    if (!tab || !tab->text_buffer) {
+        logMessage("[Voice] Kein aktiver Editor-Tab für Diktat.\n");
+        return;
+    }
+
+    if (!m_VoiceEngine) {
+        logMessage("[Voice] VoiceEngine nicht initialisiert.\n");
+        return;
+    }
+
+    logMessage("[Voice] Diktat im Editor gestartet... Sprich jetzt.\n");
+
+    m_VoiceEngine->set_transcription_callback([this, tab](const std::string& text) {
+        Glib::signal_idle().connect([this, tab, text]() {
+            auto cur_tab = m_EditorView.get_current_tab();
+            if (cur_tab && cur_tab == tab && cur_tab->text_buffer) {
+                cur_tab->text_buffer->insert_at_cursor(text + " ");
+            }
+            return false;
+        });
+    });
+
+    m_VoiceEngine->start_listening();
+}
