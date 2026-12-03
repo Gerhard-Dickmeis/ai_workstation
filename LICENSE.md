@@ -23,7 +23,7 @@ gesetzlich zulässigen Umfang vollständig ausgeschlossen.
 MIT LICENSE (CANONICAL TEXT)
 ================================================================================
 
-Copyright (c) 2026 Gerhard
+Copyright (c) 2026 Gerhard Dickmeis
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
