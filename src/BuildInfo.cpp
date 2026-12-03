@@ -1,11 +1,7 @@
 /**
  * @file BuildInfo.cpp
  * @brief Implementierung der statischen Metadaten-Abfragemethoden der BuildInfo-Klasse.
-<<<<<<< ours
- * @author Gerhard Branch  Master
-=======
- * @author Gerhard Git Branch Develop
->>>>>>> theirs
+ * @author Gerhard
  */
 
 #include "BuildInfo.hpp"
@@ -118,6 +114,8 @@ std::string BuildInfo::getSummary() {
     std::ostringstream oss;
     oss << getAppName() << " v" << getVersion() << " (" << getBuildType() << ")\n"
         << "Build:     " << getBuildTimestamp() << "\n"
+        << "Branch:    " << getGitBranch() << "\n"
+        << "Commit:    " << getGitCommit() << "\n"
         << "Compiler:  " << getCompiler();
     return oss.str();
 }
