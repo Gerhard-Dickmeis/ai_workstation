@@ -52,6 +52,19 @@ Eine Portierung auf andere Betriebssysteme als Linux ist momentan nicht vorgeseh
    ```bash
    make
    ```
+   
+3. Wer eine funktionierende Konfiguration sucht,
+   dem empfehle ixh sich die Dateien im config Ordner direkt nach ~/username/.config/ai_workstation zu kopieren.
+   Dort habe ich eine funktionierende Konfiguration hinterlegt, die ich auch für die Arbeit mit der Workstation
+   verwende. Das ist insbesondere hilfreich wenn es um die Einstellungen des eingebauten KI-Orchestrator geht.
+   Die Workstation baut diese Dateien beim ersten Start selber auf, aber es kann sein das die generierte Konfiguration
+   leicht abweicht, speziell bei den Rollen könnte je nach verwendeter KI Anpassungsbedarf sein.
+
+   ```bash
+   cd [pfad der heruntergeladenen sourcen]/config
+   cp -rf * ~/.config/ai_workstation
+   ```
+
 
 ## Verwendung
 

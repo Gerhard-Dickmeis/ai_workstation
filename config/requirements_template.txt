@@ -1,0 +1,24 @@
+# AI Engineering Workstation - Projektanforderungen & Spezifikation
+
+Projektname: {project_name}
+Version: 1.0
+Status: Initiiert
+
+## 1. Projektbeschreibung & Zielsetzung
+[Beschreibe hier präzise, was das Projekt leisten soll und was die Kernziele sind.]
+
+## 2. Technische Rahmenbedingungen & Stack
+- Programmiersprache / Framework: C++17 / GTKmm 4 / Fedora Linux
+- Build-System: Ein standardisiertes Makefile mit folgenden zwingenden Targets:
+  * `all` (Standard-Build)
+  * `clean` (Aufräumen)
+  * `dbg` (Debug-Build mit `-g3 -O0`)
+  * `run` (Direktes Ausführen der Anwendung)
+  * `run-dbg` (Starten im Debugger, z.B. `gdb --args`)
+- Architekturvorgaben: Model-View-Controller (MVC)
+
+## 3. Funktionale Anforderungen (Backlog für Agenten)
+- [ ] Anforderung 1: 
+
+## 4. Akzeptanzkriterien & Tests
+- [ ] Tests erfolgreich bestanden
