@@ -54,17 +54,39 @@ Eine Portierung auf andere Betriebssysteme als Linux ist momentan nicht vorgeseh
    ```
    
 3. Wer eine funktionierende Konfiguration sucht,
-   dem empfehle ixh sich die Dateien im config Ordner direkt nach ~/username/.config/ai_workstation zu kopieren.
-   Dort habe ich eine funktionierende Konfiguration hinterlegt, die ich auch für die Arbeit mit der Workstation
+   dem empfehle ich sich die Dateien im config Ordner direkt nach ~/username/.config/ai_workstation zu kopieren.
+   Ich habe im Repository im Folder config eine funktionierende Konfiguration hinterlegt, die ich auch für die Arbeit mit der Workstation
    verwende. Das ist insbesondere hilfreich wenn es um die Einstellungen des eingebauten KI-Orchestrator geht.
    Die Workstation baut diese Dateien beim ersten Start selber auf, aber es kann sein das die generierte Konfiguration
    leicht abweicht, speziell bei den Rollen könnte je nach verwendeter KI Anpassungsbedarf sein.
+   Aber bitte Punkt 4 beachten, wenn die Sprachsynthese genutzt werden soll!
 
    ```bash
    cd [pfad der heruntergeladenen sourcen]/config
    cp -rf * ~/.config/ai_workstation
    ```
+   
+4. Wer die Sprachaus- und eingabe benutzen möchte, dem empfehle ich sich bei GitHub das Repository von piper und whisper.cpp anzusehen.
+   dort findet man passende Sprachmodelle.
+   
+   👉 Als Tipp:
+   Haupt-Repository (Code, Installation & Dokumentation):[https://github.com/rhasspy/piper](https://github.com/rhasspy/piper)
+   Stimmpakete & ONNX-Modelle (inkl. Thorsten-Stimmen):[https://huggingface.co/rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices)
+   https://github.com/ggml-org/whisper.cpp
 
+   Schlussendlich müssten die Modelle und die Sprachmodule dann im Ordner ~/.config/ai_workstation/models hinterlegt werden.
+     
+   Ich hätte das gerne mitgeiefert, aber da zeigt GitHub Grenzen, daher ein kleiner Umweg 😒
+   
+   Wer die Sprachsynthese nicht benutzen will, kann in der ~/-config/ai_workstation/projekt.ini
+   den Eintrag:
+   [Voice]
+   Enabled = 1
+   
+   auf Enabled = 1 editieren.
+   
+   Damit ist das Modul abgeschaltet. Wer alles installiert hat, kann die Sprachmodule über das Menu Tools-Sprachsystem
+   wieder einschalten und mit der Workstation reden.
 
 ## Verwendung
 
