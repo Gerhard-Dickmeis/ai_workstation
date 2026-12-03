@@ -83,7 +83,7 @@ Eine Portierung auf andere Betriebssysteme als Linux ist momentan nicht vorgeseh
    [Voice]
    Enabled = 1
    
-   auf Enabled = 1 editieren.
+   auf Enabled = 0 editieren.
    
    Damit ist das Modul abgeschaltet. Wer alles installiert hat, kann die Sprachmodule über das Menu Tools-Sprachsystem
    wieder einschalten und mit der Workstation reden.
