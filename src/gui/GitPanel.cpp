@@ -142,6 +142,10 @@ void GitPanel::setup_ui() {
     m_commit_box.append(m_commit_title_box);
 
     m_txt_commit_message.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
+    m_txt_commit_message.set_left_margin(6);
+    m_txt_commit_message.set_right_margin(6);
+    m_txt_commit_message.set_top_margin(6);
+    m_txt_commit_message.set_bottom_margin(6);
     m_txt_commit_message.get_buffer()->signal_changed().connect(
         sigc::mem_fun(*this, &GitPanel::update_commit_sensitivity)
     );
@@ -160,6 +164,21 @@ void GitPanel::setup_ui() {
     m_msg_scrolled.set_child(m_txt_commit_message);
     m_msg_scrolled.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
     m_msg_scrolled.set_size_request(-1, 65);
+    m_msg_scrolled.set_has_frame(true);
+    m_msg_scrolled.add_css_class("commit-message-frame");
+
+    auto css_provider = Gtk::CssProvider::create();
+    css_provider->load_from_data(
+        ".commit-message-frame {\n"
+        "  border: 1px solid alpha(currentColor, 0.25);\n"
+        "  border-radius: 6px;\n"
+        "}\n"
+        ".commit-message-frame:focus-within {\n"
+        "  border: 1px solid #3584e4;\n"
+        "}\n"
+    );
+    m_msg_scrolled.get_style_context()->add_provider(css_provider, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+
     m_commit_box.append(m_msg_scrolled);
 
     m_btn_commit.add_css_class("suggested-action");
