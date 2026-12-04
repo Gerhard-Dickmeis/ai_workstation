@@ -9,6 +9,7 @@
 #include "ConfigManager.hpp"
 #include "core/FileExtractor.hpp"
 #include <giomm/file.h>
+#include <glibmm/datetime.h>
 #include <nlohmann/json.hpp>
 #include <thread>
 #include <regex>
@@ -56,20 +57,27 @@ void schedule_scroll_to_bottom(Gtk::ScrolledWindow& scrolledWindow) {
 ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     set_margin(6);
 
+    // Rollback-Button
+    m_BtnRollback.set_label("↩ Rollback");
     m_BtnRollback.set_tooltip_text("Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine Sicherung vorhanden)");
     m_TopBar.append(m_BtnRollback);
     m_BtnRollback.set_sensitive(false);
     m_BtnRollback.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_rollback_clicked));
 
+    // Verlauf leeren
+    m_BtnClearHistory.set_label("🗑 Verlauf leeren");
     m_BtnClearHistory.set_tooltip_text("Löscht den Chatverlauf und verschiebt die Sitzung in den Papierkorb");
     m_TopBar.append(m_BtnClearHistory);
     m_BtnClearHistory.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_clear_history_clicked));
 
+    // Kontext-Checkbox
+    m_ChkIncludeContext.set_label("Kontext anhängen");
     m_ChkIncludeContext.set_tooltip_text("Hängt den Quellcode der aktuell im Editor aktiven Datei an jede Anfrage an");
     m_TopBar.append(m_ChkIncludeContext);
     m_ChkIncludeContext.set_active(true);
 
     // Mikrofon-Button (Spracheingabe ab Cursor)
+    m_BtnMic.set_label("🎤");
     m_BtnMic.set_visible(false);
     m_BtnMic.set_has_frame(false);
     m_BtnMic.set_tooltip_text("Spracheingabe per Mikrofon in das Chat-Eingabefeld starten");
@@ -78,6 +86,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
         if (m_VoiceEngine->is_listening()) {
             m_VoiceEngine->stop_listening();
             m_BtnMic.remove_css_class("workflow-running");
+            m_BtnMic.set_label("🎤");
             m_BtnMic.set_tooltip_text("Spracheingabe per Mikrofon in das Chat-Eingabefeld starten");
         } else {
             m_VoiceEngine->set_transcription_callback([this](const std::string& text) {
@@ -91,6 +100,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
             });
             m_VoiceEngine->start_listening();
             m_BtnMic.add_css_class("workflow-running");
+            m_BtnMic.set_label("🔴");
             m_BtnMic.set_tooltip_text("Spracheingabe stoppen (Aufnahme aktiv...)");
         }
     });
@@ -126,6 +136,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     inputScroll->set_hexpand(true);
     inputScroll->set_size_request(-1, 60);
 
+    m_BtnSend.set_label("Senden ➤");
     m_BtnSend.set_tooltip_text("Prompt an das KI-Modell absenden");
     m_BtnSend.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_send_clicked));
     m_InputBox.append(*inputScroll);
@@ -155,13 +166,17 @@ void ChatView::update_speaker_button_ui() {
 }
 
 /**
- * @brief Entfernt alle Dateiblöcke (<file ...>...</file>) aus dem Antworttext.
+ * @brief Entfernt Dateiblöcke (<file ...>...</file>) und Rationale (<thought>...</thought>) aus dem Antworttext für Sprache.
  * @param text Vollständige Antwort der KI.
  * @return Bereinigter Begleittext für die Sprachsynthese.
  */
 std::string ChatView::strip_files_for_speech(const std::string& text) {
+    // Gedankengänge/Rationale vor dem Vorlesen entfernen
+    std::regex thoughtRegex(R"(<thought>[\s\S]*?</thought>)");
+    std::string textWithoutThoughts = std::regex_replace(text, thoughtRegex, "");
+
     std::vector<std::string> lines;
-    std::istringstream stream(text);
+    std::istringstream stream(textWithoutThoughts);
     std::string rawLine;
     while (std::getline(stream, rawLine)) {
         if (!rawLine.empty() && rawLine.back() == '\r') {
@@ -599,19 +614,92 @@ void ChatView::set_active_filepath_provider(std::function<std::string()> callbac
     m_ActiveFilepathProvider = callback;
 }
 
+/**
+ * @brief Fügt eine Nachricht in den Chatverlauf ein.
+ * Beinhaltet Absender-Initialen/Nationale, Zeitstempel, optionale Rationale/Denkblöcke und den Antworttext.
+ */
 void ChatView::append_message(const std::string& sender, const std::string& text, const std::string& raw_response) {
     auto rowBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 4));
     rowBox->set_margin_bottom(10);
 
-    auto lblSender = Gtk::manage(new Gtk::Label(sender, Gtk::Align::START));
-    lblSender->set_markup("<b>" + sender + "</b>");
-    rowBox->append(*lblSender);
+    // 1. Kopfzeile mit Initialen-Badge ("Nationale"), Name und Zeitstempel
+    auto headerBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 6));
+    headerBox->set_halign(Gtk::Align::START);
 
-    auto lblText = Gtk::manage(new Gtk::Label(text, Gtk::Align::START));
+    std::string badgeColor = "#7f8c8d";
+    std::string badgeLetter = sender.empty() ? "?" : sender.substr(0, 1);
+
+    if (sender == "Du") {
+        badgeColor = "#2980b9";
+        badgeLetter = "D";
+    } else if (sender == "Gemini") {
+        badgeColor = "#8e44ad";
+        badgeLetter = "G";
+    } else if (sender == "Data") {
+        badgeColor = "#16a085";
+        badgeLetter = "D";
+    } else if (sender == "System") {
+        badgeColor = "#e67e22";
+        badgeLetter = "S";
+    }
+
+    auto lblBadge = Gtk::manage(new Gtk::Label());
+    lblBadge->set_markup("<span background='" + badgeColor + "' foreground='white' font='9' weight='bold'> " + badgeLetter + " </span>");
+    headerBox->append(*lblBadge);
+
+    auto lblSender = Gtk::manage(new Gtk::Label());
+    lblSender->set_markup("<b>" + sender + "</b>");
+    headerBox->append(*lblSender);
+
+    auto now = Glib::DateTime::create_now_local();
+    std::string timeStr = now.format("%H:%M");
+    if (!timeStr.empty()) {
+        auto lblTime = Gtk::manage(new Gtk::Label());
+        lblTime->set_markup("<span foreground='#888888' font='9'>[" + timeStr + "]</span>");
+        headerBox->append(*lblTime);
+    }
+    rowBox->append(*headerBox);
+
+    // 2. Rationale / Denkprozess extrahieren und dezent hervorheben
+    std::string mainText = text;
+    std::string rationaleText;
+    std::regex thoughtRegex(R"(<thought>([\s\S]*?)</thought>)");
+    std::smatch match;
+    if (std::regex_search(mainText, match, thoughtRegex)) {
+        rationaleText = match[1].str();
+        mainText = std::regex_replace(mainText, thoughtRegex, "");
+        auto first = mainText.find_first_not_of(" \t\n\r");
+        if (first != std::string::npos) {
+            mainText = mainText.substr(first);
+        } else {
+            mainText.clear();
+        }
+    }
+
+    if (!rationaleText.empty()) {
+        auto rationaleBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 2));
+        rationaleBox->set_margin_start(14);
+        rationaleBox->set_margin_bottom(4);
+
+        auto lblRationaleHeader = Gtk::manage(new Gtk::Label("💭 <i>Gedankengang / Rationale:</i>", Gtk::Align::START));
+        lblRationaleHeader->set_use_markup(true);
+        rationaleBox->append(*lblRationaleHeader);
+
+        auto lblRationale = Gtk::manage(new Gtk::Label(rationaleText, Gtk::Align::START));
+        lblRationale->set_wrap(true);
+        lblRationale->set_selectable(true);
+        rationaleBox->append(*lblRationale);
+
+        rowBox->append(*rationaleBox);
+    }
+
+    // 3. Eigentlicher Nachrichtentext
+    auto lblText = Gtk::manage(new Gtk::Label(mainText, Gtk::Align::START));
     lblText->set_wrap(true);
     lblText->set_selectable(true);
     rowBox->append(*lblText);
 
+    // 4. Code-Übernahme-Aktion bei Gemini-Antworten
     if (sender == "Gemini" && !raw_response.empty() &&
         (raw_response.find("<file") != std::string::npos || raw_response.find("```") != std::string::npos)) {
         auto btnApply = Gtk::manage(new Gtk::Button("Änderungen in Quellcode übernehmen"));
