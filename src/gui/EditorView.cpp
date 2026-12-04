@@ -378,7 +378,7 @@ void EditorView::open_file(const std::string& filepath) {
 /**
  * @brief Zeigt ein Git-Diff für eine Datei in einem schreibgeschützten Diff-Viewer-Reiter an.
  * @param filepath Pfad der Datei.
- * @param diff_content Diff-Inhalt im Unified Diff-Format.
+ * @diff_content Diff-Inhalt im Unified Diff-Format.
  */
 void EditorView::show_diff(const std::string& filepath, const std::string& diff_content) {
     std::string diff_id = "diff://" + filepath;
@@ -697,7 +697,7 @@ void EditorView::on_replace_current() {
 }
 
 /**
- * @brief Ersetzt sämtliche Vorkommen des Suchbegriffs im aktiven Reiter.
+ * @brief Ersetzt sämtliche Vorkommen des Suchbegriffs im aktiven Reiter ohne Endlosschleife.
  */
 void EditorView::on_replace_all() {
     auto tab = get_current_tab();
@@ -708,14 +708,17 @@ void EditorView::on_replace_all() {
     if (query.empty()) return;
 
     auto buffer = tab->text_buffer;
-    Gtk::TextIter iter = buffer->begin();
-    Gtk::TextIter match_start, match_end;
+    GtkTextBuffer* c_buffer = GTK_TEXT_BUFFER(tab->source_buffer);
     int count = 0;
 
-    GtkTextBuffer* c_buffer = GTK_TEXT_BUFFER(tab->source_buffer);
     gtk_text_buffer_begin_user_action(c_buffer);
 
+    Gtk::TextIter iter = buffer->begin();
+    Gtk::TextIter match_start, match_end;
+
     while (iter.forward_search(query, Gtk::TextSearchFlags::CASE_INSENSITIVE, match_start, match_end, buffer->end())) {
+        int replace_offset = match_start.get_offset();
+
         GtkTextIter c_start = *match_start.gobj();
         GtkTextIter c_end = *match_end.gobj();
 
@@ -723,7 +726,13 @@ void EditorView::on_replace_all() {
         gtk_text_buffer_insert(c_buffer, &c_start, replacement.c_str(), replacement.bytes());
         count++;
 
-        iter = buffer->begin();
+        // Den Iterator direkt hinter den neu eingefügten Ersetzungstext setzen,
+        // um erneute Übereinstimmungen im Ersetzungstext und Endlosschleifen zu verhindern.
+        iter = buffer->get_iter_at_offset(replace_offset + replacement.length());
+
+        if (iter.is_end()) {
+            break;
+        }
     }
     gtk_text_buffer_end_user_action(c_buffer);
 
