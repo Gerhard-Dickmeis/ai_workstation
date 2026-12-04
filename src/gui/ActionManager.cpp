@@ -4,6 +4,7 @@
  */
 
 #include "gui/ActionManager.hpp"
+#include "core/I18n.h"
 
 namespace gui {
 
@@ -129,75 +130,75 @@ void ActionManager::buildMenu() {
     m_MenuModel = Gio::Menu::create();
 
     auto submenu_file = Gio::Menu::create();
-    submenu_file->append("Öffnen...\tCtrl+O", "win.file_open");
-    submenu_file->append("Suchen...\tCtrl+F", "win.file_find");
-    submenu_file->append("Ersetzen...\tCtrl+R", "win.file_replace");
-    submenu_file->append("Speichern\tCtrl+S", "win.file_save");
-    submenu_file->append("Speichern unter...\tCtrl+Shift+S", "win.file_save_as");
-    submenu_file->append("Drucken...\tCtrl+P", "win.file_print");
-    submenu_file->append("Vorschau\tCtrl+Shift+P", "win.file_preview");
-    submenu_file->append("Schließen\tCtrl+W", "win.file_close");
-    submenu_file->append("Beenden\tCtrl+Q", "win.file_quit");
-    m_MenuModel->append_submenu("File", submenu_file);
+    submenu_file->append(_("Öffnen...\tCtrl+O"), "win.file_open");
+    submenu_file->append(_("Suchen...\tCtrl+F"), "win.file_find");
+    submenu_file->append(_("Ersetzen...\tCtrl+R"), "win.file_replace");
+    submenu_file->append(_("Speichern\tCtrl+S"), "win.file_save");
+    submenu_file->append(_("Speichern unter...\tCtrl+Shift+S"), "win.file_save_as");
+    submenu_file->append(_("Drucken...\tCtrl+P"), "win.file_print");
+    submenu_file->append(_("Vorschau\tCtrl+Shift+P"), "win.file_preview");
+    submenu_file->append(_("Schließen\tCtrl+W"), "win.file_close");
+    submenu_file->append(_("Beenden\tCtrl+Q"), "win.file_quit");
+    m_MenuModel->append_submenu(_("Datei"), submenu_file);
 
     auto submenu_artifacts = Gio::Menu::create();
-    submenu_artifacts->append("Manager Konzept", "win.art_manager");
-    submenu_artifacts->append("Developer Konzept", "win.art_developer");
-    submenu_artifacts->append("Testkonzept", "win.art_test");
-    submenu_artifacts->append("Dokumentation", "win.art_doc");
+    submenu_artifacts->append(_("Manager Konzept"), "win.art_manager");
+    submenu_artifacts->append(_("Developer Konzept"), "win.art_developer");
+    submenu_artifacts->append(_("Testkonzept"), "win.art_test");
+    submenu_artifacts->append(_("Dokumentation"), "win.art_doc");
 
     auto submenu_project = Gio::Menu::create();
-    submenu_project->append("Neu...", "win.project_new");
-    submenu_project->append("Wechseln...", "win.project_switch");
-    submenu_project->append("Requirements öffnen", "win.project_requirements");
-    submenu_project->append_submenu("Artefakte", submenu_artifacts);
-    m_MenuModel->append_submenu("Projekt", submenu_project);
+    submenu_project->append(_("Neu..."), "win.project_new");
+    submenu_project->append(_("Wechseln..."), "win.project_switch");
+    submenu_project->append(_("Requirements öffnen"), "win.project_requirements");
+    submenu_project->append_submenu(_("Artefakte"), submenu_artifacts);
+    m_MenuModel->append_submenu(_("Projekt"), submenu_project);
 
     auto submenu_workflow = Gio::Menu::create();
-    submenu_workflow->append("Einzelaufgabe", "win.wf_orchestrator");
-    submenu_workflow->append("Architekt", "win.wf_architect");
-    submenu_workflow->append("Developer", "win.wf_developer");
-    submenu_workflow->append("Tester", "win.wf_tester");
-    submenu_workflow->append("Dokumenter", "win.wf_documenter");
-    submenu_workflow->append("Autonomer Loop", "win.wf_loop");
-    m_MenuModel->append_submenu("Workflow", submenu_workflow);
+    submenu_workflow->append(_("Einzelaufgabe"), "win.wf_orchestrator");
+    submenu_workflow->append(_("Architekt"), "win.wf_architect");
+    submenu_workflow->append(_("Developer"), "win.wf_developer");
+    submenu_workflow->append(_("Tester"), "win.wf_tester");
+    submenu_workflow->append(_("Dokumenter"), "win.wf_documenter");
+    submenu_workflow->append(_("Autonomer Loop"), "win.wf_loop");
+    m_MenuModel->append_submenu(_("Workflow"), submenu_workflow);
 
     auto submenu_voice = Gio::Menu::create();
-    submenu_voice->append("Sprachsystem aktivieren", "win.tool_toggle_voice");
-    submenu_voice->append("Ausgabegerät wählen...", "win.tool_select_audio_device");
-    submenu_voice->append("Markierung vorlesen", "win.voice_read");
-    submenu_voice->append("Hier diktieren", "win.voice_dictate");
+    submenu_voice->append(_("Sprachsystem aktivieren"), "win.tool_toggle_voice");
+    submenu_voice->append(_("Ausgabegerät wählen..."), "win.tool_select_audio_device");
+    submenu_voice->append(_("Markierung vorlesen"), "win.voice_read");
+    submenu_voice->append(_("Hier diktieren"), "win.voice_dictate");
 
     auto submenu_tools = Gio::Menu::create();
-    submenu_tools->append("Undo...", "win.tool_undo");
-    submenu_tools->append("Baseline...", "win.tool_baseline");
-    submenu_tools->append("Shell", "win.tool_shell");
-    submenu_tools->append("make clean", "win.tool_make_clean");
-    submenu_tools->append("make", "win.tool_make");
-    submenu_tools->append("make dbg", "win.tool_make_dbg");
-    submenu_tools->append("run", "win.tool_run");
-    submenu_tools->append("run dbg", "win.tool_run_dbg");
-    submenu_tools->append("Log-Analyse...", "win.tool_log_analyzer");
-    submenu_tools->append_submenu("Sprachsystem", submenu_voice);
-    m_MenuModel->append_submenu("Tools", submenu_tools);
+    submenu_tools->append(_("Undo..."), "win.tool_undo");
+    submenu_tools->append(_("Baseline..."), "win.tool_baseline");
+    submenu_tools->append(_("Shell"), "win.tool_shell");
+    submenu_tools->append(_("make clean"), "win.tool_make_clean");
+    submenu_tools->append(_("make"), "win.tool_make");
+    submenu_tools->append(_("make dbg"), "win.tool_make_dbg");
+    submenu_tools->append(_("run"), "win.tool_run");
+    submenu_tools->append(_("run dbg"), "win.tool_run_dbg");
+    submenu_tools->append(_("Log-Analyse..."), "win.tool_log_analyzer");
+    submenu_tools->append_submenu(_("Sprachsystem"), submenu_voice);
+    m_MenuModel->append_submenu(_("Tools"), submenu_tools);
 
     auto submenu_git = Gio::Menu::create();
-    submenu_git->append("Repository initialisieren", "win.git_init");
-    submenu_git->append("Git-Panel / Status\tCtrl+Alt+G", "win.git_status");
-    submenu_git->append("Alle stagen (+)\tCtrl+Alt+A", "win.git_stage_all");
-    submenu_git->append("Alle unstagen (-)", "win.git_unstage_all");
-    submenu_git->append("KI-Commit-Message...\tCtrl+Alt+M", "win.git_generate_msg");
-    submenu_git->append("Commit ausführen\tCtrl+Alt+C", "win.git_commit");
-    submenu_git->append("Fetch", "win.git_fetch");
-    submenu_git->append("Pull (⬇)\tCtrl+Alt+L", "win.git_pull");
-    submenu_git->append("Push (⬆)\tCtrl+Alt+P", "win.git_push");
-    m_MenuModel->append_submenu("Git", submenu_git);
+    submenu_git->append(_("Repository initialisieren"), "win.git_init");
+    submenu_git->append(_("Git-Panel / Status\tCtrl+Alt+G"), "win.git_status");
+    submenu_git->append(_("Alle stagen (+)\tCtrl+Alt+A"), "win.git_stage_all");
+    submenu_git->append(_("Alle unstagen (-)"), "win.git_unstage_all");
+    submenu_git->append(_("KI-Commit-Message...\tCtrl+Alt+M"), "win.git_generate_msg");
+    submenu_git->append(_("Commit ausführen\tCtrl+Alt+C"), "win.git_commit");
+    submenu_git->append(_("Fetch"), "win.git_fetch");
+    submenu_git->append(_("Pull (⬇)\tCtrl+Alt+L"), "win.git_pull");
+    submenu_git->append(_("Push (⬆)\tCtrl+Alt+P"), "win.git_push");
+    m_MenuModel->append_submenu(_("Git"), submenu_git);
 
     auto submenu_help = Gio::Menu::create();
-    submenu_help->append("About", "win.help_about");
-    submenu_help->append("Lizenz", "win.help_license");
-    submenu_help->append("Einstellungen...", "win.help_settings");
-    m_MenuModel->append_submenu("Hilfe", submenu_help);
+    submenu_help->append(_("About"), "win.help_about");
+    submenu_help->append(_("Lizenz"), "win.help_license");
+    submenu_help->append(_("Einstellungen..."), "win.help_settings");
+    m_MenuModel->append_submenu(_("Hilfe"), submenu_help);
 }
 
 void ActionManager::updateMenuSensitivities(bool hasTabs) {

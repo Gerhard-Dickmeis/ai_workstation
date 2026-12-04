@@ -50,9 +50,9 @@ private:
     std::string strip_files_for_speech(const std::string& text);
 
     Gtk::Box m_TopBar{Gtk::Orientation::HORIZONTAL, 6};
-    Gtk::Button m_BtnRollback{"Zurückrollen"};
-    Gtk::Button m_BtnClearHistory{"Verlauf löschen"};
-    Gtk::CheckButton m_ChkIncludeContext{"Editor-Kontext mitsenden"};
+    Gtk::Button m_BtnRollback;
+    Gtk::Button m_BtnClearHistory;
+    Gtk::CheckButton m_ChkIncludeContext;
     Gtk::Button m_BtnMic{"🎤"};
     Gtk::Button m_BtnSpeaker;
     Gtk::Label m_LblSpeaker;
@@ -62,7 +62,7 @@ private:
 
     Gtk::Box m_InputBox{Gtk::Orientation::HORIZONTAL, 6};
     Gtk::TextView m_InputTextView;
-    Gtk::Button m_BtnSend{"Senden"};
+    Gtk::Button m_BtnSend;
 
     std::string m_ProjectDir;
     std::string m_LastBackupTimestamp;

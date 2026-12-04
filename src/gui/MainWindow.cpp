@@ -13,6 +13,7 @@
 #include "gui/dialogs/BaselineDialog.hpp"
 #include "core/Orchestrator.hpp"
 #include "core/AgentExecutor.hpp"
+#include "core/I18n.h"
 #include "ConfigManager.hpp"
 #include "IniConfig.hpp"
 #include "BuildInfo.hpp"
@@ -23,7 +24,7 @@
 #include <thread>
 
 MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bool>(true)) {
-    set_title("AI Engineering Workstation");
+    set_title(_("AI Engineering Workstation"));
 
     // Zentralen LogManager einrichten und Standard-Streams (cout/cerr) auf das Logfenster umleiten
     core::LogManager::getInstance().setLogCallback([this](const std::string& msg) {
@@ -460,6 +461,13 @@ void MainWindow::setupUI() {
         );
     }
 
+    m_BtnOrchestrator.set_label(_("Aufgabe starten"));
+    m_BtnManager.set_label(_("Architekt"));
+    m_BtnDeveloper.set_label(_("Developer"));
+    m_BtnTester.set_label(_("Tester"));
+    m_BtnDoc.set_label(_("Dokumenter"));
+    m_BtnLoop.set_label(_("Autonomer Loop"));
+
     m_Toolbar.append(m_BtnOrchestrator);
     m_Toolbar.append(m_BtnManager);
     m_Toolbar.append(m_BtnDeveloper);
@@ -467,17 +475,20 @@ void MainWindow::setupUI() {
     m_Toolbar.append(m_BtnDoc);
     m_Toolbar.append(m_BtnLoop);
 
+    m_BtnRedFlag.set_label(_("🚩 Rote Fahne: Data benötigt Rücksprache"));
     m_BtnRedFlag.set_visible(false);
     m_BtnRedFlag.set_tooltip_text("🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen");
     m_BtnRedFlag.signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::on_red_flag_clicked));
     m_Toolbar.append(m_BtnRedFlag);
 
+    m_BtnToggleChat.set_label(_("KI-Chat"));
     m_BtnToggleChat.set_active(false);
     m_BtnToggleChat.set_tooltip_text("KI-Chat-Bereich einblenden");
     m_BtnToggleChat.signal_toggled().connect(sigc::mem_fun(*this, &MainWindow::on_toggle_chat));
     m_Toolbar.append(m_BtnToggleChat);
 
     // Git Branch Statusanzeige in der Werkzeugleiste
+    m_BtnGitBranch.set_label(_("⎇ (kein Git)"));
     m_BtnGitBranch.add_css_class("git-branch-btn");
     m_BtnGitBranch.set_tooltip_text("Git-Repository-Status und aktiver Branch (Klicken zum Öffnen des Git-Panels)");
     m_BtnGitBranch.signal_clicked().connect([this]() {
@@ -564,12 +575,12 @@ void MainWindow::setupUI() {
     m_LeftNotebook.set_hexpand(true);
 
     m_FileExplorer.set_vexpand(true);
-    auto lblFiles = Gtk::manage(new Gtk::Label("Dateien"));
+    auto lblFiles = Gtk::manage(new Gtk::Label(_("Dateien")));
     lblFiles->set_tooltip_text("Projekt-Dateibaum und Dateiverwaltung");
     m_LeftNotebook.append_page(m_FileExplorer, *lblFiles);
 
     m_GitPanel.set_vexpand(true);
-    auto lblGit = Gtk::manage(new Gtk::Label("Git"));
+    auto lblGit = Gtk::manage(new Gtk::Label(_("Git")));
     lblGit->set_tooltip_text("Git-Versionskontrolle: Staging, Commits, Branches und Remote-Synchronisation (Strg+Alt+G)");
     m_LeftNotebook.append_page(m_GitPanel, *lblGit);
 
@@ -586,7 +597,6 @@ void MainWindow::setupUI() {
     });
 
     m_GitPanel.signal_git_changed().connect([this]() {
-        // Asynchrones Neuladen der Ansichten und geöffneten Dokumente im Editor via connect_once
         Glib::signal_idle().connect_once([this]() {
             m_FileExplorer.refresh_tree();
             updateGitBranchStatus();
@@ -719,7 +729,7 @@ void MainWindow::updateGitBranchStatus() {
     m_GitController.setRepoPath(currentProject);
 
     if (!m_GitController.isGitRepo()) {
-        m_BtnGitBranch.set_label("⎇ Kein Git");
+        m_BtnGitBranch.set_label(_("⎇ (kein Git)"));
         m_BtnGitBranch.set_tooltip_text("Projektverzeichnis ist kein Git-Repository (Klicken zum Überprüfen)");
         m_BtnGitBranch.set_sensitive(false);
         m_BtnGitBranch.remove_css_class("git-dirty");
@@ -810,7 +820,7 @@ void MainWindow::on_red_flag_clicked() {
 
 void MainWindow::on_file_open() {
     auto dialog = Gtk::FileDialog::create();
-    dialog->set_title("Datei öffnen");
+    dialog->set_title(_("Öffnen...\tCtrl+O"));
     try {
         auto current_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
         dialog->set_initial_folder(current_dir);
@@ -1080,7 +1090,7 @@ bool MainWindow::checkOrchestratorStatus() {
 
 void MainWindow::updateWorkflowButtons(bool isRunning) {
     if (isRunning) {
-        m_BtnOrchestrator.set_label("Aufgabe stoppen");
+        m_BtnOrchestrator.set_label(_("Aufgabe stoppen"));
         m_BtnOrchestrator.set_tooltip_text("Laufenden Orchestrator-Workflow stoppen und abbrechen");
         m_BtnOrchestrator.set_sensitive(true);
 
@@ -1099,7 +1109,7 @@ void MainWindow::updateWorkflowButtons(bool isRunning) {
         m_BtnLoop.set_sensitive(false);
         m_BtnLoop.set_tooltip_text("Loop (inaktiv: Workflow läuft bereits)");
     } else {
-        m_BtnOrchestrator.set_label("Aufgabe starten");
+        m_BtnOrchestrator.set_label(_("Aufgabe starten"));
         m_BtnOrchestrator.set_tooltip_text("Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via Orchestrator");
         m_BtnOrchestrator.set_sensitive(true);
 
@@ -1147,7 +1157,7 @@ void MainWindow::on_file_save_as() {
     }
 
     auto dialog = Gtk::FileDialog::create();
-    dialog->set_title("Datei speichern unter...");
+    dialog->set_title(_("Speichern unter...\tCtrl+Shift+S"));
     try {
         auto current_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
         dialog->set_initial_folder(current_dir);

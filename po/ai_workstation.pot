@@ -1,0 +1,345 @@
+# Translation template for ai_workstation.
+# Copyright (C) 2026 Gerhard Dickmeis
+# This file is distributed under the same license as the ai_workstation package.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: ai_workstation 2.1.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-04-03 12:00+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/gui/ActionManager.cpp:113
+msgid "Öffnen...\tCtrl+O"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:114
+msgid "Suchen...\tCtrl+F"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:115
+msgid "Ersetzen...\tCtrl+R"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:116
+msgid "Speichern\tCtrl+S"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:117
+msgid "Speichern unter...\tCtrl+Shift+S"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:118
+msgid "Drucken...\tCtrl+P"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:119
+msgid "Vorschau\tCtrl+Shift+P"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:120
+msgid "Schließen\tCtrl+W"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:121
+msgid "Beenden\tCtrl+Q"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:122
+msgid "Datei"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:125
+msgid "Manager Konzept"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:126
+msgid "Developer Konzept"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:127
+msgid "Testkonzept"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:128
+msgid "Dokumentation"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:131
+msgid "Neu..."
+msgstr ""
+
+#: src/gui/ActionManager.cpp:132
+msgid "Wechseln..."
+msgstr ""
+
+#: src/gui/ActionManager.cpp:133
+msgid "Requirements öffnen"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:134
+msgid "Artefakte"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:135
+msgid "Projekt"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:138
+msgid "Einzelaufgabe"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:139
+msgid "Architekt"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:140
+msgid "Developer"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:141
+msgid "Tester"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:142
+msgid "Dokumenter"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:143
+msgid "Autonomer Loop"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:144
+msgid "Workflow"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:147
+msgid "Sprachsystem aktivieren"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:148
+msgid "Ausgabegerät wählen..."
+msgstr ""
+
+#: src/gui/ActionManager.cpp:149
+msgid "Markierung vorlesen"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:150
+msgid "Hier diktieren"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:153
+msgid "Undo..."
+msgstr ""
+
+#: src/gui/ActionManager.cpp:154
+msgid "Baseline..."
+msgstr ""
+
+#: src/gui/ActionManager.cpp:155
+msgid "Shell"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:156
+msgid "make clean"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:157
+msgid "make"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:158
+msgid "make dbg"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:159
+msgid "run"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:160
+msgid "run dbg"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:161
+msgid "Log-Analyse..."
+msgstr ""
+
+#: src/gui/ActionManager.cpp:162
+msgid "Sprachsystem"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:163
+msgid "Tools"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:166
+msgid "Repository initialisieren"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:167
+msgid "Git-Panel / Status\tCtrl+Alt+G"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:168
+msgid "Alle stagen (+)\tCtrl+Alt+A"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:169
+msgid "Alle unstagen (-)"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:170
+msgid "KI-Commit-Message...\tCtrl+Alt+M"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:171
+msgid "Commit ausführen\tCtrl+Alt+C"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:172
+msgid "Fetch"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:173
+msgid "Pull (⬇)\tCtrl+Alt+L"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:174
+msgid "Push (⬆)\tCtrl+Alt+P"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:175
+msgid "Git"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:178
+msgid "About"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:179
+msgid "Lizenz"
+msgstr ""
+
+#: src/gui/ActionManager.cpp:180
+msgid "Einstellungen..."
+msgstr ""
+
+#: src/gui/ActionManager.cpp:181
+msgid "Hilfe"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:32
+msgid "AI Engineering Workstation"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:391
+msgid "Aufgabe starten"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:392
+msgid "Aufgabe stoppen"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:405
+msgid "🚩 Rote Fahne: Data benötigt Rücksprache"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:410
+msgid "KI-Chat"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:416
+msgid "⎇ (kein Git)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:484
+msgid "Dateien"
+msgstr ""
+
+#: src/gui/ChatView.cpp:58
+msgid "Zurückrollen"
+msgstr ""
+
+#: src/gui/ChatView.cpp:63
+msgid "Verlauf löschen"
+msgstr ""
+
+#: src/gui/ChatView.cpp:67
+msgid "Editor-Kontext mitsenden"
+msgstr ""
+
+#: src/gui/ChatView.cpp:114
+msgid "Senden"
+msgstr ""
+
+#: src/gui/EditorView.cpp:129
+msgid "Suchen nach..."
+msgstr ""
+
+#: src/gui/EditorView.cpp:131
+msgid "Weitersuchen"
+msgstr ""
+
+#: src/gui/EditorView.cpp:142
+msgid "Ersetzen durch..."
+msgstr ""
+
+#: src/gui/EditorView.cpp:145
+msgid "Ersetzen"
+msgstr ""
+
+#: src/gui/EditorView.cpp:146
+msgid "Alle ersetzen"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:48
+msgid "Projektstruktur"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:106
+msgid "Geändert am"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:132
+msgid "Größe"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:44
+msgid "Dieses Projekt ist noch kein Git-Repository."
+msgstr ""
+
+#: src/gui/GitPanel.cpp:45
+msgid "Git-Repository initialisieren"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:81
+msgid "Staging:"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:82
+msgid "+ Alle"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:85
+msgid "- Alle"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:115
+msgid "Commit-Nachricht:"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:116
+msgid "✨ KI-Nachricht"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:157
+msgid "✓ Commit"
+msgstr ""

@@ -23,6 +23,7 @@
 #include "gui/EditorView.hpp"
 #include "gui/ClangNavigator.hpp"
 #include "core/LogManager.h"
+#include "core/I18n.h"
 #include <glibmm/fileutils.h>
 #include <glibmm/miscutils.h>
 #include <iostream>
@@ -135,8 +136,9 @@ EditorView::EditorView() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
 
     m_SearchBox.set_margin(8);
     m_SearchBox.set_name("SearchBox");
-    m_SearchEntry.set_placeholder_text("Suchen nach...");
+    m_SearchEntry.set_placeholder_text(_("Suchen nach..."));
     m_SearchEntry.set_tooltip_text("Suchbegriff eingeben (Enter = Weitersuchen, Esc = Schließen)");
+    m_BtnFindNext.set_label(_("Weitersuchen"));
     m_BtnFindNext.set_tooltip_text("Nächstes Vorkommen des Suchbegriffs suchen (Enter)");
     m_BtnFindNext.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::on_search_next));
     m_SearchEntry.signal_activate().connect(sigc::mem_fun(*this, &EditorView::on_search_next));
@@ -151,9 +153,11 @@ EditorView::EditorView() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
     m_SearchInputBox.append(m_BtnCloseSearch);
     m_SearchBox.append(m_SearchInputBox);
 
-    m_ReplaceEntry.set_placeholder_text("Ersetzen durch...");
+    m_ReplaceEntry.set_placeholder_text(_("Ersetzen durch..."));
     m_ReplaceEntry.set_tooltip_text("Ersetzungstext eingeben");
     m_ReplaceEntry.set_hexpand(true);
+    m_BtnReplace.set_label(_("Ersetzen"));
+    m_BtnReplaceAll.set_label(_("Alle ersetzen"));
     m_BtnReplace.set_tooltip_text("Aktuell markiertes Vorkommen ersetzen");
     m_BtnReplaceAll.set_tooltip_text("Alle Vorkommen des Suchbegriffs im Dokument ersetzen");
     m_BtnReplace.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::on_replace_current));
@@ -378,7 +382,7 @@ void EditorView::open_file(const std::string& filepath) {
 /**
  * @brief Zeigt ein Git-Diff für eine Datei in einem schreibgeschützten Diff-Viewer-Reiter an.
  * @param filepath Pfad der Datei.
- * @diff_content Diff-Inhalt im Unified Diff-Format.
+ * @param diff_content Diff-Inhalt im Unified Diff-Format.
  */
 void EditorView::show_diff(const std::string& filepath, const std::string& diff_content) {
     std::string diff_id = "diff://" + filepath;
@@ -726,8 +730,6 @@ void EditorView::on_replace_all() {
         gtk_text_buffer_insert(c_buffer, &c_start, replacement.c_str(), replacement.bytes());
         count++;
 
-        // Den Iterator direkt hinter den neu eingefügten Ersetzungstext setzen,
-        // um erneute Übereinstimmungen im Ersetzungstext und Endlosschleifen zu verhindern.
         iter = buffer->get_iter_at_offset(replace_offset + replacement.length());
 
         if (iter.is_end()) {

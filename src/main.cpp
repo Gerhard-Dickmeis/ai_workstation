@@ -1,4 +1,3 @@
-
 /**
  * @file main.cpp
  * @brief Haupteinstiegspunkt der AI Engineering Workstation Anwendung.
@@ -52,6 +51,8 @@
 
 #include "gui/MainWindow.hpp"
 #include "ConfigManager.hpp"
+#include "IniConfig.hpp"
+#include "core/I18n.h"
 #include <gtkmm.h>
 #include <iostream>
 
@@ -63,8 +64,6 @@
  * @return Exit-Code der Anwendung.
  */
 int main(int argc, char* argv[]) {
-    // NICHT verändern wegen initgconfig. Dort werden sonst Punkte ab 1000 in die Zahl eingefügt.
-    std::locale::global(std::locale::classic());
     // 1. XDG-konformes Konfigurationsverzeichnis sicherstellen (~/.config/ai_workstation)
     if (ConfigManager::initializeConfigDir()) {
         std::cout << "[*] Config-Verzeichnis bereit: " << ConfigManager::getConfigDir() << std::endl;
@@ -72,7 +71,14 @@ int main(int argc, char* argv[]) {
         std::cerr << "[!] Warnung: Konnte das Konfigurationsverzeichnis nicht erstellen!" << std::endl;
     }
 
-    // 2. GTK-Applikation starten
+    // 2. Internationalisierung (i18n) initialisieren unter Wahrung von LC_NUMERIC = "C"
+    auto iniPath = ConfigManager::getConfigFile();
+    IniConfig config;
+    config.load(iniPath.string());
+    std::string lang = config.get("General", "Language", "auto");
+    core::I18nManager::init(lang);
+
+    // 3. GTK-Applikation starten
     auto app = Gtk::Application::create("org.ai.workstation");
     return app->make_window_and_run<MainWindow>(argc, argv);
 }
