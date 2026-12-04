@@ -54,7 +54,9 @@
 #include "IniConfig.hpp"
 #include "core/I18n.h"
 #include <gtkmm.h>
+#include <filesystem>
 #include <iostream>
+#include <clocale>
 
 /**
  * @brief Hauptfunktion der Anwendung.
@@ -71,14 +73,29 @@ int main(int argc, char* argv[]) {
         std::cerr << "[!] Warnung: Konnte das Konfigurationsverzeichnis nicht erstellen!" << std::endl;
     }
 
-    // 2. Internationalisierung (i18n) initialisieren unter Wahrung von LC_NUMERIC = "C"
-    auto iniPath = ConfigManager::getConfigFile();
+    // 2. Konfigurationsdatei ermitteln: projekt.ini im Projektverzeichnis bevorzugen, sonst XDG-Pfad
+    std::filesystem::path configPath = "projekt.ini";
+    if (!std::filesystem::exists(configPath)) {
+        configPath = ConfigManager::getConfigFile();
+    }
+
     IniConfig config;
-    config.load(iniPath.string());
+    if (std::filesystem::exists(configPath)) {
+        config.load(configPath.string());
+        std::cout << "[*] Konfiguration geladen: " << configPath.string() << std::endl;
+    }
+
     std::string lang = config.get("General", "Language", "auto");
+    std::cout << "[*] Aktive Spracheinstellung: " << lang << std::endl;
+
+    // 3. Internationalisierung (i18n) vor Erstellung der GUI-Widgets initialisieren
     core::I18nManager::init(lang);
 
-    // 3. GTK-Applikation starten
+    // 4. GTK-Applikation starten
     auto app = Gtk::Application::create("org.ai.workstation");
+
+    // Absicherung: GTK initialisiert intern Locales neu – LC_NUMERIC zwingend auf "C" halten
+    std::setlocale(LC_NUMERIC, "C");
+
     return app->make_window_and_run<MainWindow>(argc, argv);
 }
