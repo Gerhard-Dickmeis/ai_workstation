@@ -99,6 +99,7 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     m_TreeModel = Gtk::TreeStore::create(m_Columns);
     m_TreeView.set_model(m_TreeModel);
     m_TreeView.set_headers_visible(true);
+    m_TreeView.set_tooltip_text("Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick zum Wiederherstellen");
 
     auto renderer_time = Gtk::manage(new Gtk::CellRendererText());
     int col_time_idx = m_TreeView.append_column("Zeitpunkt / Baseline", *renderer_time);
@@ -170,6 +171,7 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     m_BottomBox.set_margin_top(8);
 
     m_BtnDeleteAll.add_css_class("destructive-action");
+    m_BtnDeleteAll.set_tooltip_text("Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben");
     m_BtnDeleteAll.signal_clicked().connect(sigc::mem_fun(*this, &UndoDialog::onDeleteAllCheckpoints));
 
     auto spacer = Gtk::manage(new Gtk::Box());
@@ -177,7 +179,9 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
 
     m_BtnUndo.set_sensitive(false);
     m_BtnUndo.add_css_class("suggested-action");
+    m_BtnUndo.set_tooltip_text("Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups werden verworfen)");
 
+    m_BtnCancel.set_tooltip_text("Undo-Dialog schließen ohne Änderungen");
     m_BtnCancel.signal_clicked().connect([this]() {
         close();
     });

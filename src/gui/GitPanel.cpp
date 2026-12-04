@@ -58,6 +58,7 @@ void GitPanel::setup_ui() {
 
     // 1. Branch-Zeile: DropDown + Neuer Branch + Refresh
     m_branch_dropdown.set_hexpand(true);
+    m_branch_dropdown.set_tooltip_text("Aktiven Git-Branch auswählen oder wechseln");
     m_branch_dropdown.property_selected().signal_changed().connect(
         sigc::mem_fun(*this, &GitPanel::on_branch_selected)
     );
@@ -110,6 +111,7 @@ void GitPanel::setup_ui() {
     m_tree_view.set_model(m_tree_model);
     m_tree_view.set_headers_visible(true);
     m_tree_view.set_enable_search(false);
+    m_tree_view.set_tooltip_text("Git-Änderungen: Doppelklick oder Enter zum Stagen/Unstagen, Rechtsklick für Optionen");
 
     m_tree_view.signal_row_activated().connect(
         sigc::mem_fun(*this, &GitPanel::on_row_activated)
@@ -146,6 +148,7 @@ void GitPanel::setup_ui() {
     m_txt_commit_message.set_right_margin(6);
     m_txt_commit_message.set_top_margin(6);
     m_txt_commit_message.set_bottom_margin(6);
+    m_txt_commit_message.set_tooltip_text("Commit-Nachricht eingeben (Strg+Enter zum Ausführen des Commits)");
     m_txt_commit_message.get_buffer()->signal_changed().connect(
         sigc::mem_fun(*this, &GitPanel::update_commit_sensitivity)
     );
@@ -660,10 +663,12 @@ void GitPanel::on_new_branch_clicked() {
 
     auto entry = Gtk::manage(new Gtk::Entry());
     entry->set_placeholder_text("z. B. feature/ui-sync");
+    entry->set_tooltip_text("Name des neuen Arbeits-Branches eingeben");
     entry->set_activates_default(true);
     box->append(*entry);
 
     auto chk_checkout = Gtk::manage(new Gtk::CheckButton("Direkt auf neuen Branch wechseln"));
+    chk_checkout->set_tooltip_text("Nach der Erstellung sofort auf den neuen Branch wechseln");
     chk_checkout->set_active(true);
     box->append(*chk_checkout);
 
@@ -671,7 +676,9 @@ void GitPanel::on_new_branch_clicked() {
     btn_box->set_halign(Gtk::Align::END);
 
     auto btn_cancel = Gtk::manage(new Gtk::Button("Abbrechen"));
+    btn_cancel->set_tooltip_text("Branch-Erstellung abbrechen");
     auto btn_ok = Gtk::manage(new Gtk::Button("Erstellen"));
+    btn_ok->set_tooltip_text("Neuen Branch erstellen");
     btn_ok->add_css_class("suggested-action");
 
     btn_cancel->signal_clicked().connect([dialog]() {

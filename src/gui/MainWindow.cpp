@@ -199,6 +199,8 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         m_VoiceSystemEnabled = state;
         m_BtnMic.set_visible(m_VoiceSystemEnabled);
         m_BtnSpeaker.set_visible(m_VoiceSystemEnabled);
+        m_BtnMic.set_tooltip_text("Mikrofon-Diktat an Cursorposition im Quelltext starten");
+        m_BtnSpeaker.set_tooltip_text("Markierten Quelltext oder ab Cursorposition vorlesen");
 
         IniConfig cfg;
         auto path = ConfigManager::getConfigFile();
@@ -289,6 +291,18 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
 
     m_VoiceEngine->set_status_callback([this](const std::string& status) {
         logMessage("[Voice] " + status + "\n");
+        if (m_VoiceEngine) {
+            Glib::signal_idle().connect([this]() {
+                if (m_VoiceEngine && m_VoiceEngine->is_speaking()) {
+                    m_BtnSpeaker.add_css_class("workflow-running");
+                    m_BtnSpeaker.set_tooltip_text("Sprachausgabe stoppen (Vorlesen läuft...)");
+                } else {
+                    m_BtnSpeaker.remove_css_class("workflow-running");
+                    m_BtnSpeaker.set_tooltip_text("Markierten Quelltext oder ab Cursorposition vorlesen");
+                }
+                return false;
+            });
+        }
     });
 
     m_ChatView.set_voice_enabled(m_VoiceSystemEnabled, m_VoiceEngine.get());
@@ -454,15 +468,18 @@ void MainWindow::setupUI() {
     m_Toolbar.append(m_BtnLoop);
 
     m_BtnRedFlag.set_visible(false);
+    m_BtnRedFlag.set_tooltip_text("🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen");
     m_BtnRedFlag.signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::on_red_flag_clicked));
     m_Toolbar.append(m_BtnRedFlag);
 
     m_BtnToggleChat.set_active(false);
+    m_BtnToggleChat.set_tooltip_text("KI-Chat-Bereich einblenden");
     m_BtnToggleChat.signal_toggled().connect(sigc::mem_fun(*this, &MainWindow::on_toggle_chat));
     m_Toolbar.append(m_BtnToggleChat);
 
     // Git Branch Statusanzeige in der Werkzeugleiste
     m_BtnGitBranch.add_css_class("git-branch-btn");
+    m_BtnGitBranch.set_tooltip_text("Git-Repository-Status und aktiver Branch (Klicken zum Öffnen des Git-Panels)");
     m_BtnGitBranch.signal_clicked().connect([this]() {
         m_LeftNotebook.set_current_page(1);
         m_GitPanel.refresh();
@@ -483,11 +500,13 @@ void MainWindow::setupUI() {
 
     m_BtnMic.set_visible(m_VoiceSystemEnabled);
     m_BtnMic.set_has_frame(false);
+    m_BtnMic.set_tooltip_text("Mikrofon-Diktat an Cursorposition im Quelltext starten");
     m_BtnMic.signal_clicked().connect([this]() {
         if (!m_VoiceEngine) return;
         if (m_VoiceEngine->is_listening()) {
             m_VoiceEngine->stop_listening();
             m_BtnMic.remove_css_class("workflow-running");
+            m_BtnMic.set_tooltip_text("Mikrofon-Diktat an Cursorposition im Quelltext starten");
             logMessage("[Voice] Diktat beendet.\n");
         } else {
             auto tab = m_EditorView.get_current_tab();
@@ -515,6 +534,7 @@ void MainWindow::setupUI() {
 
             m_VoiceEngine->start_listening();
             m_BtnMic.add_css_class("workflow-running");
+            m_BtnMic.set_tooltip_text("Mikrofon-Diktat beenden (Sprachaufnahme läuft...)");
             logMessage("[Voice] Diktat im Editor gestartet...\n");
         }
     });
@@ -522,6 +542,7 @@ void MainWindow::setupUI() {
 
     m_BtnSpeaker.set_visible(m_VoiceSystemEnabled);
     m_BtnSpeaker.set_has_frame(false);
+    m_BtnSpeaker.set_tooltip_text("Markierten Quelltext oder ab Cursorposition vorlesen");
     m_BtnSpeaker.signal_clicked().connect([this]() {
         on_voice_read_selection();
     });
@@ -543,10 +564,14 @@ void MainWindow::setupUI() {
     m_LeftNotebook.set_hexpand(true);
 
     m_FileExplorer.set_vexpand(true);
-    m_LeftNotebook.append_page(m_FileExplorer, "Dateien");
+    auto lblFiles = Gtk::manage(new Gtk::Label("Dateien"));
+    lblFiles->set_tooltip_text("Projekt-Dateibaum und Dateiverwaltung");
+    m_LeftNotebook.append_page(m_FileExplorer, *lblFiles);
 
     m_GitPanel.set_vexpand(true);
-    m_LeftNotebook.append_page(m_GitPanel, "Git");
+    auto lblGit = Gtk::manage(new Gtk::Label("Git"));
+    lblGit->set_tooltip_text("Git-Versionskontrolle: Staging, Commits, Branches und Remote-Synchronisation (Strg+Alt+G)");
+    m_LeftNotebook.append_page(m_GitPanel, *lblGit);
 
     m_FileExplorer.set_on_file_selected([this](const std::string& filepath) {
         open_file_with_appropriate_viewer(filepath);
@@ -663,9 +688,11 @@ void MainWindow::setupUI() {
 
     m_LogTextView.set_editable(false);
     m_LogTextView.set_monospace(true);
+    m_LogTextView.set_tooltip_text("Live-Protokoll der Workstation und Agenten-Aktivitäten");
     m_LogScrolledWindow.set_child(m_LogTextView);
     m_LogScrolledWindow.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
     m_LogFrame.set_child(m_LogScrolledWindow);
+    m_LogFrame.set_tooltip_text("Live-Protokoll der Workstation und Agenten-Aktivitäten");
     m_LogFrame.set_size_request(-1, 150);
     m_RightPaned.set_end_child(m_LogFrame);
 
@@ -684,6 +711,7 @@ void MainWindow::setupUI() {
 
     m_EditorView.signal_tabs_changed().connect(sigc::mem_fun(*this, &MainWindow::updateMenuSensitivites));
     updateMenuSensitivites(false);
+    updateWorkflowButtons(false);
 }
 
 void MainWindow::updateGitBranchStatus() {
@@ -692,7 +720,7 @@ void MainWindow::updateGitBranchStatus() {
 
     if (!m_GitController.isGitRepo()) {
         m_BtnGitBranch.set_label("⎇ Kein Git");
-        m_BtnGitBranch.set_tooltip_text("Projektverzeichnis ist kein Git-Repository");
+        m_BtnGitBranch.set_tooltip_text("Projektverzeichnis ist kein Git-Repository (Klicken zum Überprüfen)");
         m_BtnGitBranch.set_sensitive(false);
         m_BtnGitBranch.remove_css_class("git-dirty");
         m_BtnGitBranch.remove_css_class("git-clean");
@@ -737,7 +765,7 @@ void MainWindow::updateGitBranchStatus() {
         tooltip += "\nAhead: " + std::to_string(status.ahead) + ", Behind: " + std::to_string(status.behind);
     }
     tooltip += "\nStatus: " + std::string(status.is_clean() ? "Sauber" : std::to_string(status.files.size()) + " modifizierte/ungetrackte Datei(en)");
-    tooltip += "\n(Klicken zum Öffnen des Git-Panels)";
+    tooltip += "\n(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)";
     m_BtnGitBranch.set_tooltip_text(tooltip);
 
     bool hasStaged = false;
@@ -756,6 +784,7 @@ void MainWindow::updateGitBranchStatus() {
 void MainWindow::on_toggle_chat() {
     bool active = m_BtnToggleChat.get_active();
     m_ChatView.set_visible(active);
+    m_BtnToggleChat.set_tooltip_text(active ? "KI-Chat-Bereich ausblenden" : "KI-Chat-Bereich einblenden");
     logMessage(active ? "[*] KI-Chat-Fenster geöffnet.\n" : "[*] KI-Chat-Fenster geschlossen.\n");
 }
 
@@ -768,6 +797,7 @@ void MainWindow::on_red_flag_clicked() {
     auto report = Orchestrator::loadRedFlagReport(projectDir);
 
     m_BtnToggleChat.set_active(true);
+    m_BtnToggleChat.set_tooltip_text("KI-Chat-Bereich ausblenden");
     m_ChatView.set_visible(true);
     m_ChatView.show_red_flag_report(report);
 
@@ -1035,8 +1065,10 @@ bool MainWindow::checkOrchestratorStatus() {
     m_BtnRedFlag.set_visible(redFlag);
     if (redFlag) {
         m_BtnRedFlag.add_css_class("red-flag-button");
+        m_BtnRedFlag.set_tooltip_text("🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen");
     } else {
         m_BtnRedFlag.remove_css_class("red-flag-button");
+        m_BtnRedFlag.set_tooltip_text("Keine Rote Fahne aktiv");
     }
 
     if (++m_GitCheckCounter % 4 == 0) {
@@ -1047,12 +1079,45 @@ bool MainWindow::checkOrchestratorStatus() {
 }
 
 void MainWindow::updateWorkflowButtons(bool isRunning) {
-    m_BtnOrchestrator.set_sensitive(!isRunning);
-    m_BtnManager.set_sensitive(!isRunning);
-    m_BtnDeveloper.set_sensitive(!isRunning);
-    m_BtnTester.set_sensitive(!isRunning);
-    m_BtnDoc.set_sensitive(!isRunning);
-    m_BtnLoop.set_sensitive(!isRunning);
+    if (isRunning) {
+        m_BtnOrchestrator.set_label("Aufgabe stoppen");
+        m_BtnOrchestrator.set_tooltip_text("Laufenden Orchestrator-Workflow stoppen und abbrechen");
+        m_BtnOrchestrator.set_sensitive(true);
+
+        m_BtnManager.set_sensitive(false);
+        m_BtnManager.set_tooltip_text("Architekt (inaktiv: Workflow läuft bereits)");
+
+        m_BtnDeveloper.set_sensitive(false);
+        m_BtnDeveloper.set_tooltip_text("Developer (inaktiv: Workflow läuft bereits)");
+
+        m_BtnTester.set_sensitive(false);
+        m_BtnTester.set_tooltip_text("Tester (inaktiv: Workflow läuft bereits)");
+
+        m_BtnDoc.set_sensitive(false);
+        m_BtnDoc.set_tooltip_text("Dokumenter (inaktiv: Workflow läuft bereits)");
+
+        m_BtnLoop.set_sensitive(false);
+        m_BtnLoop.set_tooltip_text("Loop (inaktiv: Workflow läuft bereits)");
+    } else {
+        m_BtnOrchestrator.set_label("Aufgabe starten");
+        m_BtnOrchestrator.set_tooltip_text("Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via Orchestrator");
+        m_BtnOrchestrator.set_sensitive(true);
+
+        m_BtnManager.set_sensitive(true);
+        m_BtnManager.set_tooltip_text("Startet den Architekten zur Konzeption und Etappenplanung (docs/manager_concept.md)");
+
+        m_BtnDeveloper.set_sensitive(true);
+        m_BtnDeveloper.set_tooltip_text("Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts");
+
+        m_BtnTester.set_sensitive(true);
+        m_BtnTester.set_tooltip_text("Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)");
+
+        m_BtnDoc.set_sensitive(true);
+        m_BtnDoc.set_tooltip_text("Generiert die technische Projektdokumentation (docs/documentation.pdf)");
+
+        m_BtnLoop.set_sensitive(true);
+        m_BtnLoop.set_tooltip_text("Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)");
+    }
 
     if (m_ActionManager) {
         m_ActionManager->updateWorkflowSensitivities(isRunning);

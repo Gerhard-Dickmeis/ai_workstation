@@ -100,6 +100,7 @@ AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback
     auto string_list = Gtk::StringList::create(display_names);
     m_Dropdown.set_model(string_list);
     m_Dropdown.set_hexpand(true);
+    m_Dropdown.set_tooltip_text("ALSA-Wiedergabegerät für die Sprachausgabe (Piper TTS) auswählen");
 
     auto iniPath = ConfigManager::getConfigFile();
     IniConfig cfg;
@@ -117,6 +118,7 @@ AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback
     m_MainBox.append(m_Dropdown);
 
     m_BtnBox.set_halign(Gtk::Align::END);
+    m_BtnApply.set_tooltip_text("Ausgewähltes Audiogerät in projekt.ini übernehmen und aktivieren");
     m_BtnApply.signal_clicked().connect([this, iniPath]() {
         unsigned int idx = m_Dropdown.get_selected();
         if (idx < m_Devices.size()) {
@@ -135,6 +137,7 @@ AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback
         close();
     });
 
+    m_BtnCancel.set_tooltip_text("Geräteauswahl abbrechen und bisheriges Gerät beibehalten");
     m_BtnCancel.signal_clicked().connect([this]() {
         close();
     });

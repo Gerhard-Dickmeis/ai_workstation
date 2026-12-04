@@ -56,24 +56,29 @@ void schedule_scroll_to_bottom(Gtk::ScrolledWindow& scrolledWindow) {
 ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     set_margin(6);
 
+    m_BtnRollback.set_tooltip_text("Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine Sicherung vorhanden)");
     m_TopBar.append(m_BtnRollback);
     m_BtnRollback.set_sensitive(false);
     m_BtnRollback.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_rollback_clicked));
 
+    m_BtnClearHistory.set_tooltip_text("Löscht den Chatverlauf und verschiebt die Sitzung in den Papierkorb");
     m_TopBar.append(m_BtnClearHistory);
     m_BtnClearHistory.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_clear_history_clicked));
 
+    m_ChkIncludeContext.set_tooltip_text("Hängt den Quellcode der aktuell im Editor aktiven Datei an jede Anfrage an");
     m_TopBar.append(m_ChkIncludeContext);
     m_ChkIncludeContext.set_active(true);
 
     // Mikrofon-Button (Spracheingabe ab Cursor)
     m_BtnMic.set_visible(false);
     m_BtnMic.set_has_frame(false);
+    m_BtnMic.set_tooltip_text("Spracheingabe per Mikrofon in das Chat-Eingabefeld starten");
     m_BtnMic.signal_clicked().connect([this]() {
         if (!m_VoiceEngine) return;
         if (m_VoiceEngine->is_listening()) {
             m_VoiceEngine->stop_listening();
             m_BtnMic.remove_css_class("workflow-running");
+            m_BtnMic.set_tooltip_text("Spracheingabe per Mikrofon in das Chat-Eingabefeld starten");
         } else {
             m_VoiceEngine->set_transcription_callback([this](const std::string& text) {
                 Glib::signal_idle().connect([this, text]() {
@@ -86,6 +91,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
             });
             m_VoiceEngine->start_listening();
             m_BtnMic.add_css_class("workflow-running");
+            m_BtnMic.set_tooltip_text("Spracheingabe stoppen (Aufnahme aktiv...)");
         }
     });
     m_TopBar.append(m_BtnMic);
@@ -113,12 +119,14 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
 
     m_InputTextView.set_vexpand(false);
     m_InputTextView.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
+    m_InputTextView.set_tooltip_text("Prompt-Eingabe (Strg+V für Zwischenablage-Bilder, Drag-and-Drop für Dateien unterstützt)");
     auto inputScroll = Gtk::manage(new Gtk::ScrolledWindow());
     inputScroll->set_child(m_InputTextView);
     inputScroll->set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
     inputScroll->set_hexpand(true);
     inputScroll->set_size_request(-1, 60);
 
+    m_BtnSend.set_tooltip_text("Prompt an das KI-Modell absenden");
     m_BtnSend.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_send_clicked));
     m_InputBox.append(*inputScroll);
     m_InputBox.append(m_BtnSend);
@@ -319,6 +327,7 @@ void ChatView::on_rollback_clicked() {
     executor.rollback(m_LastBackupTimestamp);
     append_message("System", "↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: " + m_LastBackupTimestamp + ")");
     m_BtnRollback.set_sensitive(false);
+    m_BtnRollback.set_tooltip_text("Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine Sicherung vorhanden)");
     m_LastBackupTimestamp.clear();
 
     if (m_ActiveFilepathProvider && m_FileReloader) {
@@ -363,8 +372,13 @@ void ChatView::show_red_flag_report(const RedFlagReport& report) {
 
     auto btnActionBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 8));
     auto btnOption1 = Gtk::manage(new Gtk::Button("[1] Mit Hinweis wiederholen"));
+    btnOption1->set_tooltip_text("Setzt den Prompt auf 'Hinweis: ' – gib im Eingabefeld eine Instruktion zur Lösung ein");
+
     auto btnOption2 = Gtk::manage(new Gtk::Button("[2] Schritt überspringen"));
+    btnOption2->set_tooltip_text("Überspringt die aktuelle Etappe und setzt die Arbeit mit dem nächsten Teilschritt fort");
+
     auto btnOption3 = Gtk::manage(new Gtk::Button("[3] Rollback"));
+    btnOption3->set_tooltip_text("Verwirft alle Änderungen dieses Teilschritts und stellt den vorherigen Sicherungspunkt wieder her");
 
     btnOption1->signal_clicked().connect([this]() {
         auto buffer = m_InputTextView.get_buffer();
@@ -443,6 +457,7 @@ void ChatView::on_send_clicked() {
 
 void ChatView::send_message_async(const std::string& user_text, const std::string& context_code) {
     m_BtnSend.set_sensitive(false);
+    m_BtnSend.set_tooltip_text("KI-Antwort wird generiert... bitte warten");
 
     std::string activeFilepath = "";
     if (m_ActiveFilepathProvider) {
@@ -509,6 +524,7 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
 
                 append_message("Gemini", response, response);
                 m_BtnSend.set_sensitive(true);
+                m_BtnSend.set_tooltip_text("Prompt an das KI-Modell absenden");
 
                 if (m_VoiceEnabled && m_VoiceEngine && m_AutoSpeakEnabled) {
                     std::string text_to_speak = strip_files_for_speech(response);
@@ -525,6 +541,7 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
                 m_MessageContainer.remove(*waitingBox);
                 append_message("System", "Fehler bei KI-Anfrage: " + err);
                 m_BtnSend.set_sensitive(true);
+                m_BtnSend.set_tooltip_text("Prompt an das KI-Modell absenden");
                 return false;
             });
         }
@@ -536,6 +553,7 @@ void ChatView::apply_ai_files(const std::string& response) {
     AgentExecutor executor(m_ProjectDir, config);
     m_LastBackupTimestamp = executor.createBackupBeforeChange();
     m_BtnRollback.set_sensitive(true);
+    m_BtnRollback.set_tooltip_text("Stellt den Quellcode-Stand vor der letzten Änderung wieder her (Checkpoint: " + m_LastBackupTimestamp + ")");
     int updatedCount = 0;
     int blockedCount = 0;
 
@@ -597,6 +615,7 @@ void ChatView::append_message(const std::string& sender, const std::string& text
     if (sender == "Gemini" && !raw_response.empty() &&
         (raw_response.find("<file") != std::string::npos || raw_response.find("```") != std::string::npos)) {
         auto btnApply = Gtk::manage(new Gtk::Button("Änderungen in Quellcode übernehmen"));
+        btnApply->set_tooltip_text("Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und aktualisiert den Editor");
         btnApply->set_halign(Gtk::Align::START);
         btnApply->signal_clicked().connect([this, raw_response]() {
             apply_ai_files(raw_response);

@@ -35,6 +35,7 @@ SettingsDialog::SettingsDialog(Gtk::Window& parent, SavedCallback on_saved)
     m_BtnBox.set_halign(Gtk::Align::END);
     m_BtnBox.set_margin_top(8);
 
+    m_BtnSave.set_tooltip_text("Konfiguration in der projekt.ini speichern und Dialog schließen");
     m_BtnSave.signal_clicked().connect([this]() {
         auto iniPath = ConfigManager::getConfigFile();
         IniConfig cfg;
@@ -58,6 +59,7 @@ SettingsDialog::SettingsDialog(Gtk::Window& parent, SavedCallback on_saved)
         close();
     });
 
+    m_BtnCancel.set_tooltip_text("Änderungen an den Einstellungen verwerfen");
     m_BtnCancel.signal_clicked().connect([this]() {
         close();
     });
@@ -74,6 +76,7 @@ void SettingsDialog::setupConfigTab() {
 
     bool useInternal = config.get("Commands", "UseInternalOrchestrator", "true") == "true";
     m_ChkInternal.set_active(useInternal);
+    m_ChkInternal.set_tooltip_text("Aktiviert: Orchestrator läuft als interner C++ Thread. Deaktiviert: Ausführung als separater Terminal-Subprozess");
     m_ConfigTabBox.append(m_ChkInternal);
 
     m_GridLeft.set_row_spacing(8);
@@ -118,6 +121,7 @@ void SettingsDialog::setupConfigTab() {
         std::string val = config.get(field.section, field.key, field.defaultVal);
         entry->set_text(val);
         entry->set_hexpand(true);
+        entry->set_tooltip_text("Einstellung [" + field.section + "] " + field.key + " (Standard: " + field.defaultVal + ")");
 
         if (i < splitIndex) {
             int row = static_cast<int>(i);
@@ -145,10 +149,12 @@ void SettingsDialog::setupExperienceTab() {
 
     m_ExpTextView.set_editable(false);
     m_ExpTextView.set_monospace(true);
+    m_ExpTextView.set_tooltip_text("Aktuelle Leitplanken, Reifegrade und Erfolgsbilanz des Data-Erfahrungsgedächtnisses");
     m_ExpScrolledWindow.set_child(m_ExpTextView);
     m_ExpTabBox.append(m_ExpScrolledWindow);
 
     m_ExpActionBox.set_halign(Gtk::Align::START);
+    m_BtnResetExp.set_tooltip_text("Löscht alle gelernten Leitplanken und setzt Reifegrade aller Domänen auf 1 zurück");
     m_BtnResetExp.signal_clicked().connect([this]() {
         m_ExpStore.resetAll();
         refreshExperienceView();
