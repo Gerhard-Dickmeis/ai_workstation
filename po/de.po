@@ -1,4 +1,4 @@
-# German translations for ai_workstation.
+# German translation for ai_workstation.
 # Copyright (C) 2026 Gerhard Dickmeis
 # This file is distributed under the same license as the ai_workstation package.
 #
@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai_workstation 2.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-03 12:00+0100\n"
-"PO-Revision-Date: 2026-04-03 12:00+0100\n"
+"POT-Creation-Date: 2026-04-03 12:00+0000\n"
+"PO-Revision-Date: 2026-04-03 12:00+0000\n"
 "Last-Translator: Gerhard Dickmeis\n"
 "Language-Team: German\n"
 "Language: de\n"
@@ -95,23 +95,23 @@ msgstr "Projekt"
 msgid "Einzelaufgabe"
 msgstr "Einzelaufgabe"
 
-#: src/gui/ActionManager.cpp:139
+#: src/gui/ActionManager.cpp:139 src/gui/MainWindow.cpp:337
 msgid "Architekt"
 msgstr "Architekt"
 
-#: src/gui/ActionManager.cpp:140
+#: src/gui/ActionManager.cpp:140 src/gui/MainWindow.cpp:338
 msgid "Developer"
 msgstr "Developer"
 
-#: src/gui/ActionManager.cpp:141
+#: src/gui/ActionManager.cpp:141 src/gui/MainWindow.cpp:339
 msgid "Tester"
 msgstr "Tester"
 
-#: src/gui/ActionManager.cpp:142
+#: src/gui/ActionManager.cpp:142 src/gui/MainWindow.cpp:340
 msgid "Dokumenter"
 msgstr "Dokumenter"
 
-#: src/gui/ActionManager.cpp:143
+#: src/gui/ActionManager.cpp:143 src/gui/MainWindow.cpp:341
 msgid "Autonomer Loop"
 msgstr "Autonomer Loop"
 
@@ -239,106 +239,46 @@ msgstr "Hilfe"
 msgid "AI Engineering Workstation"
 msgstr "AI Engineering Workstation"
 
-#: src/gui/MainWindow.cpp:391
+#: src/gui/MainWindow.cpp:336 src/gui/MainWindow.cpp:663
 msgid "Aufgabe starten"
 msgstr "Aufgabe starten"
 
-#: src/gui/MainWindow.cpp:392
-msgid "Aufgabe stoppen"
-msgstr "Aufgabe stoppen"
-
-#: src/gui/MainWindow.cpp:405
+#: src/gui/MainWindow.cpp:343
 msgid "🚩 Rote Fahne: Data benötigt Rücksprache"
 msgstr "🚩 Rote Fahne: Data benötigt Rücksprache"
 
-#: src/gui/MainWindow.cpp:410
+#: src/gui/MainWindow.cpp:349
 msgid "KI-Chat"
 msgstr "KI-Chat"
 
-#: src/gui/MainWindow.cpp:416
+#: src/gui/MainWindow.cpp:355 src/gui/MainWindow.cpp:446
 msgid "⎇ (kein Git)"
 msgstr "⎇ (kein Git)"
 
-#: src/gui/MainWindow.cpp:484
+#: src/gui/MainWindow.cpp:418
 msgid "Dateien"
 msgstr "Dateien"
 
-#: src/gui/ChatView.cpp:58
-msgid "Zurückrollen"
-msgstr "Zurückrollen"
+#: src/gui/MainWindow.cpp:640
+msgid "Aufgabe stoppen"
+msgstr "Aufgabe stoppen"
 
-#: src/gui/ChatView.cpp:63
-msgid "Verlauf löschen"
-msgstr "Verlauf löschen"
-
-#: src/gui/ChatView.cpp:67
-msgid "Editor-Kontext mitsenden"
-msgstr "Editor-Kontext mitsenden"
-
-#: src/gui/ChatView.cpp:114
-msgid "Senden"
-msgstr "Senden"
-
-#: src/gui/EditorView.cpp:129
+#: src/gui/EditorView.cpp:138
 msgid "Suchen nach..."
 msgstr "Suchen nach..."
 
-#: src/gui/EditorView.cpp:131
+#: src/gui/EditorView.cpp:140
 msgid "Weitersuchen"
 msgstr "Weitersuchen"
 
-#: src/gui/EditorView.cpp:142
+#: src/gui/EditorView.cpp:151
 msgid "Ersetzen durch..."
 msgstr "Ersetzen durch..."
 
-#: src/gui/EditorView.cpp:145
+#: src/gui/EditorView.cpp:154
 msgid "Ersetzen"
 msgstr "Ersetzen"
 
-#: src/gui/EditorView.cpp:146
+#: src/gui/EditorView.cpp:155
 msgid "Alle ersetzen"
 msgstr "Alle ersetzen"
-
-#: src/gui/FileExplorer.cpp:48
-msgid "Projektstruktur"
-msgstr "Projektstruktur"
-
-#: src/gui/FileExplorer.cpp:106
-msgid "Geändert am"
-msgstr "Geändert am"
-
-#: src/gui/FileExplorer.cpp:132
-msgid "Größe"
-msgstr "Größe"
-
-#: src/gui/GitPanel.cpp:44
-msgid "Dieses Projekt ist noch kein Git-Repository."
-msgstr "Dieses Projekt ist noch kein Git-Repository."
-
-#: src/gui/GitPanel.cpp:45
-msgid "Git-Repository initialisieren"
-msgstr "Git-Repository initialisieren"
-
-#: src/gui/GitPanel.cpp:81
-msgid "Staging:"
-msgstr "Staging:"
-
-#: src/gui/GitPanel.cpp:82
-msgid "+ Alle"
-msgstr "+ Alle"
-
-#: src/gui/GitPanel.cpp:85
-msgid "- Alle"
-msgstr "- Alle"
-
-#: src/gui/GitPanel.cpp:115
-msgid "Commit-Nachricht:"
-msgstr "Commit-Nachricht:"
-
-#: src/gui/GitPanel.cpp:116
-msgid "✨ KI-Nachricht"
-msgstr "✨ KI-Nachricht"
-
-#: src/gui/GitPanel.cpp:157
-msgid "✓ Commit"
-msgstr "✓ Commit"

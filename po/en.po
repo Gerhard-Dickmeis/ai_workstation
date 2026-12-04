@@ -1,4 +1,4 @@
-# English translations for ai_workstation.
+# English translation for ai_workstation.
 # Copyright (C) 2026 Gerhard Dickmeis
 # This file is distributed under the same license as the ai_workstation package.
 #
@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai_workstation 2.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-03 12:00+0100\n"
-"PO-Revision-Date: 2026-04-03 12:00+0100\n"
+"POT-Creation-Date: 2026-04-03 12:00+0000\n"
+"PO-Revision-Date: 2026-04-03 12:00+0000\n"
 "Last-Translator: Gerhard Dickmeis\n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -41,7 +41,7 @@ msgstr "Print...\tCtrl+P"
 
 #: src/gui/ActionManager.cpp:119
 msgid "Vorschau\tCtrl+Shift+P"
-msgstr "Preview\tCtrl+Shift+P"
+msgstr "Print Preview\tCtrl+Shift+P"
 
 #: src/gui/ActionManager.cpp:120
 msgid "Schließen\tCtrl+W"
@@ -95,25 +95,25 @@ msgstr "Project"
 msgid "Einzelaufgabe"
 msgstr "Single Task"
 
-#: src/gui/ActionManager.cpp:139
+#: src/gui/ActionManager.cpp:139 src/gui/MainWindow.cpp:337
 msgid "Architekt"
 msgstr "Architect"
 
-#: src/gui/ActionManager.cpp:140
+#: src/gui/ActionManager.cpp:140 src/gui/MainWindow.cpp:338
 msgid "Developer"
 msgstr "Developer"
 
-#: src/gui/ActionManager.cpp:141
+#: src/gui/ActionManager.cpp:141 src/gui/MainWindow.cpp:339
 msgid "Tester"
 msgstr "Tester"
 
-#: src/gui/ActionManager.cpp:142
+#: src/gui/ActionManager.cpp:142 src/gui/MainWindow.cpp:340
 msgid "Dokumenter"
 msgstr "Documenter"
 
-#: src/gui/ActionManager.cpp:143
+#: src/gui/ActionManager.cpp:143 src/gui/MainWindow.cpp:341
 msgid "Autonomer Loop"
-msgstr "Autonomous Loop"
+msgstr "Autonomy Loop"
 
 #: src/gui/ActionManager.cpp:144
 msgid "Workflow"
@@ -201,7 +201,7 @@ msgstr "AI Commit Message...\tCtrl+Alt+M"
 
 #: src/gui/ActionManager.cpp:171
 msgid "Commit ausführen\tCtrl+Alt+C"
-msgstr "Commit\tCtrl+Alt+C"
+msgstr "Execute Commit\tCtrl+Alt+C"
 
 #: src/gui/ActionManager.cpp:172
 msgid "Fetch"
@@ -239,106 +239,46 @@ msgstr "Help"
 msgid "AI Engineering Workstation"
 msgstr "AI Engineering Workstation"
 
-#: src/gui/MainWindow.cpp:391
+#: src/gui/MainWindow.cpp:336 src/gui/MainWindow.cpp:663
 msgid "Aufgabe starten"
 msgstr "Start Task"
 
-#: src/gui/MainWindow.cpp:392
-msgid "Aufgabe stoppen"
-msgstr "Stop Task"
-
-#: src/gui/MainWindow.cpp:405
+#: src/gui/MainWindow.cpp:343
 msgid "🚩 Rote Fahne: Data benötigt Rücksprache"
-msgstr "🚩 Red Flag: Consultation required"
+msgstr "🚩 Red Flag: Data requires consultation"
 
-#: src/gui/MainWindow.cpp:410
+#: src/gui/MainWindow.cpp:349
 msgid "KI-Chat"
 msgstr "AI Chat"
 
-#: src/gui/MainWindow.cpp:416
+#: src/gui/MainWindow.cpp:355 src/gui/MainWindow.cpp:446
 msgid "⎇ (kein Git)"
 msgstr "⎇ (no Git)"
 
-#: src/gui/MainWindow.cpp:484
+#: src/gui/MainWindow.cpp:418
 msgid "Dateien"
 msgstr "Files"
 
-#: src/gui/ChatView.cpp:58
-msgid "Zurückrollen"
-msgstr "Rollback"
+#: src/gui/MainWindow.cpp:640
+msgid "Aufgabe stoppen"
+msgstr "Stop Task"
 
-#: src/gui/ChatView.cpp:63
-msgid "Verlauf löschen"
-msgstr "Clear History"
-
-#: src/gui/ChatView.cpp:67
-msgid "Editor-Kontext mitsenden"
-msgstr "Include Editor Context"
-
-#: src/gui/ChatView.cpp:114
-msgid "Senden"
-msgstr "Send"
-
-#: src/gui/EditorView.cpp:129
+#: src/gui/EditorView.cpp:138
 msgid "Suchen nach..."
-msgstr "Find..."
+msgstr "Search for..."
 
-#: src/gui/EditorView.cpp:131
+#: src/gui/EditorView.cpp:140
 msgid "Weitersuchen"
 msgstr "Find Next"
 
-#: src/gui/EditorView.cpp:142
+#: src/gui/EditorView.cpp:151
 msgid "Ersetzen durch..."
 msgstr "Replace with..."
 
-#: src/gui/EditorView.cpp:145
+#: src/gui/EditorView.cpp:154
 msgid "Ersetzen"
 msgstr "Replace"
 
-#: src/gui/EditorView.cpp:146
+#: src/gui/EditorView.cpp:155
 msgid "Alle ersetzen"
 msgstr "Replace All"
-
-#: src/gui/FileExplorer.cpp:48
-msgid "Projektstruktur"
-msgstr "Project Structure"
-
-#: src/gui/FileExplorer.cpp:106
-msgid "Geändert am"
-msgstr "Modified"
-
-#: src/gui/FileExplorer.cpp:132
-msgid "Größe"
-msgstr "Size"
-
-#: src/gui/GitPanel.cpp:44
-msgid "Dieses Projekt ist noch kein Git-Repository."
-msgstr "This project is not a Git repository yet."
-
-#: src/gui/GitPanel.cpp:45
-msgid "Git-Repository initialisieren"
-msgstr "Initialize Git Repository"
-
-#: src/gui/GitPanel.cpp:81
-msgid "Staging:"
-msgstr "Staging:"
-
-#: src/gui/GitPanel.cpp:82
-msgid "+ Alle"
-msgstr "+ All"
-
-#: src/gui/GitPanel.cpp:85
-msgid "- Alle"
-msgstr "- All"
-
-#: src/gui/GitPanel.cpp:115
-msgid "Commit-Nachricht:"
-msgstr "Commit message:"
-
-#: src/gui/GitPanel.cpp:116
-msgid "✨ KI-Nachricht"
-msgstr "✨ AI Message"
-
-#: src/gui/GitPanel.cpp:157
-msgid "✓ Commit"
-msgstr "✓ Commit"
