@@ -123,9 +123,10 @@ doxygen Doxyfile
 
 ```text
 ai_workstation/
-├── include/    # Header-Dateien (.h / .hpp)
-├── src/        # Quellcode (.cpp)
-├── lib/        # Externe Bibliotheken / Abhängigkeiten
-├── Makefile    # Build-Konfiguration
-└── Doxyfile    # Doxygen-Konfiguration
+├── include/                 # Header-Dateien (.h / .hpp)
+├── src/                     # Quellcode (.cpp)
+├── lib/                     # Externe Bibliotheken / Abhängigkeiten
+├── Makefile                 # Build-Konfiguration
+├── setup_third_party.sh     # Kopieren und Übersetzen der Sprachmodule
+└── Doxyfile                 # Doxygen-Konfiguration
 ```
