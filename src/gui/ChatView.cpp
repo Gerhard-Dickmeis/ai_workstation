@@ -16,14 +16,164 @@
 #include <regex>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 #include <algorithm>
 
 using json = nlohmann::json;
 
 namespace {
+
+/**
+ * @brief Struktur für zeilenbasiert extrahierte Dateiinhalte.
+ */
+struct LineExtractedFile {
+    std::string path;
+    std::string content;
+};
+
+/**
+ * @brief Hilfsfunktion zum horizontalen Trimmen von Whitespace (Leerzeichen und Tabs).
+ */
+std::string trim_horizontal(const std::string& s) {
+    auto start = s.find_first_not_of(" \t");
+    if (start == std::string::npos) return "";
+    auto end = s.find_last_not_of(" \t");
+    return s.substr(start, end - start + 1);
+}
+
+/**
+ * @brief Prüft, ob ein String mit einem bestimmten Suffix endet (C++17 kompatibel).
+ */
+bool str_ends_with(const std::string& str, const std::string& suffix) {
+    if (suffix.size() > str.size()) return false;
+    return str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0;
+}
+
+/**
+ * @brief Rüstet ein Gtk::TextView mit Tastaturnavigation für Pfeil Oben/Unten aus.
+ * Verhindert, dass vertikale GTK-Container die Tasten für Fokuswechsel abfangen,
+ * und ermöglicht flüssiges Selektieren mit Shift + Pfeiltasten.
+ */
+void enable_vertical_cursor_selection(Gtk::TextView* tv) {
+    if (!tv) return;
+    tv->set_focusable(true);
+
+    auto keyCtrl = Gtk::EventControllerKey::create();
+    keyCtrl->signal_key_pressed().connect([tv](guint keyval, guint, Gdk::ModifierType state) -> bool {
+        bool is_up = (keyval == GDK_KEY_Up || keyval == GDK_KEY_KP_Up);
+        bool is_down = (keyval == GDK_KEY_Down || keyval == GDK_KEY_KP_Down);
+
+        if (is_up || is_down) {
+            bool shift = (static_cast<unsigned int>(state & Gdk::ModifierType::SHIFT_MASK) != 0);
+            int count = is_up ? -1 : 1;
+            g_signal_emit_by_name(tv->gobj(), "move-cursor", GTK_MOVEMENT_DISPLAY_LINES, count, shift ? TRUE : FALSE);
+            return true;
+        }
+        return false;
+    }, false);
+
+    tv->add_controller(keyCtrl);
+}
+
+/**
+ * @brief Zerlegt einen Text zeilenbasiert und extrahiert Dateiblöcke robust via State-Machine.
+ * Verhindert das Zerreißen von Dateien, falls Marker selbst Teil des Dateiinhalts sind.
+ */
+std::vector<LineExtractedFile> extract_files_line_by_line(const std::string& text) {
+    std::vector<LineExtractedFile> files;
+    std::vector<std::string> lines;
+
+    {
+        std::istringstream stream(text);
+        std::string line;
+        while (std::getline(stream, line)) {
+            if (!line.empty() && line.back() == '\r') {
+                line.pop_back();
+            }
+            lines.push_back(std::move(line));
+        }
+    }
+
+    bool in_file = false;
+    std::string current_path;
+    std::string current_content;
+
+    std::regex file_start_regex(R"(^\s*<file\s+[^>]*path=["']([^"']+)["'][^>]*>(?:\s*<!\[CDATA\[)?\s*$)");
+    std::regex file_start_simple(R"(^\s*<file\s+path=["']([^"']+)["'])");
+
+    for (size_t i = 0; i < lines.size(); ++i) {
+        const auto& line = lines[i];
+        std::string trimmed = trim_horizontal(line);
+
+        if (!in_file) {
+            std::smatch match;
+            if (std::regex_match(line, match, file_start_regex) || std::regex_search(line, match, file_start_simple)) {
+                current_path = match[1].str();
+                current_content.clear();
+                in_file = true;
+
+                // Falls die Startzeile bereits Inhalt hinter der schließenden Klammer besitzt
+                auto close_tag = line.find('>');
+                if (close_tag != std::string::npos) {
+                    std::string remainder = line.substr(close_tag + 1);
+                    auto cdata_pos = remainder.find("<![CDATA[");
+                    if (cdata_pos != std::string::npos) {
+                        remainder = remainder.substr(cdata_pos + 9);
+                    }
+                    std::string remainder_trimmed = trim_horizontal(remainder);
+                    if (!remainder_trimmed.empty()) {
+                        // Prüfen, ob die Datei einzeilig direkt wieder geschlossen wird
+                        if (remainder_trimmed.find("]]></file>") != std::string::npos || remainder_trimmed.find("</file>") != std::string::npos) {
+                            auto end_pos = remainder.find("]]></file>");
+                            if (end_pos == std::string::npos) end_pos = remainder.find("</file>");
+                            current_content = remainder.substr(0, end_pos);
+                            files.push_back({current_path, current_content});
+                            in_file = false;
+                            current_path.clear();
+                            current_content.clear();
+                        } else {
+                            current_content += remainder;
+                            current_content += "\n";
+                        }
+                    }
+                }
+            }
+        } else {
+            // Innerhalb des Dateiblocks: Marker im Dateiinhalt werden NICHT als Startmarker interpretiert.
+            // Nur eine explizite Schließsequenz beendet den Dateiblock.
+            if (trimmed == "]]></file>" || trimmed == "</file>" || trimmed == "]]>") {
+                if (trimmed == "]]>" && (i + 1 < lines.size()) && trim_horizontal(lines[i + 1]) == "</file>") {
+                    i++; // Nachfolgende Tag-Zeile mit konsumieren
+                }
+                files.push_back({current_path, current_content});
+                in_file = false;
+                current_path.clear();
+                current_content.clear();
+            } else if (str_ends_with(trimmed, "]]></file>") || str_ends_with(trimmed, "</file>")) {
+                size_t end_pos = line.rfind("]]></file>");
+                if (end_pos == std::string::npos) {
+                    end_pos = line.rfind("</file>");
+                }
+                current_content += line.substr(0, end_pos);
+                files.push_back({current_path, current_content});
+                in_file = false;
+                current_path.clear();
+                current_content.clear();
+            } else {
+                if (current_content.empty() && trimmed == "<![CDATA[") {
+                    continue;
+                }
+                current_content += line;
+                current_content += "\n";
+            }
+        }
+    }
+
+    return files;
+}
+
 /**
  * @brief Scrollt ein Gtk::ScrolledWindow zuverlässig an das untere Ende.
- * Feuert im Idle sowie mit kurzen Verzögerungen, um GTK-Größenberechnungen (z. B. Textumbruch) abzufangen.
  */
 void schedule_scroll_to_bottom(Gtk::ScrolledWindow& scrolledWindow) {
     auto do_scroll = [&scrolledWindow]() {
@@ -34,13 +184,11 @@ void schedule_scroll_to_bottom(Gtk::ScrolledWindow& scrolledWindow) {
         }
     };
 
-    // 1. Direkt im nächsten Idle-Durchlauf
     Glib::signal_idle().connect([do_scroll]() {
         do_scroll();
         return false;
     });
 
-    // 2. Kurzverzögert, nachdem Layout- und Wrapping-Berechnungen abgeschlossen sind
     Glib::signal_timeout().connect_once([do_scroll]() {
         do_scroll();
     }, 40);
@@ -49,14 +197,36 @@ void schedule_scroll_to_bottom(Gtk::ScrolledWindow& scrolledWindow) {
         do_scroll();
     }, 120);
 }
+
 } // namespace
 
 /**
  * @brief Konstruktor der ChatView-Klasse.
- * Initialisiert Benutzeroberfläche, Eingabefelder, Drag-and-Drop, Zwischenablage und Steuerelemente.
  */
 ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     set_margin(6);
+
+    // Globaler CSS-Provider für die zeilenbasierte TextView-Darstellung (selektierbar, kein harter Editor-Kasten)
+    auto cssProvider = Gtk::CssProvider::create();
+    cssProvider->load_from_string(
+        "textview.chat-line-view, textview.chat-line-view text {"
+        "  background-color: transparent;"
+        "  font-size: 13px;"
+        "  line-height: 1.45;"
+        "}"
+        "textview.chat-thought-view, textview.chat-thought-view text {"
+        "  background-color: rgba(127, 140, 141, 0.08);"
+        "  font-style: italic;"
+        "  font-size: 12px;"
+        "  line-height: 1.4;"
+        "  border-radius: 4px;"
+        "}"
+    );
+    Gtk::StyleContext::add_provider_for_display(
+        Gdk::Display::get_default(),
+        cssProvider,
+        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
+    );
 
     // Rollback-Button
     m_BtnRollback.set_label(_("↩ Rollback"));
@@ -150,11 +320,6 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     load_history();
 }
 
-/**
- * @brief Aktualisiert das visuelle Erscheinungsbild des Lautsprecher-Buttons.
- * Grün + 🔊: Vorlesefunktion aktiv.
- * Rot + 🔇: Vorlesefunktion stummgeschaltet / deaktiviert.
- */
 void ChatView::update_speaker_button_ui() {
     m_LblSpeaker.set_use_markup(true);
     if (m_AutoSpeakEnabled) {
@@ -166,13 +331,7 @@ void ChatView::update_speaker_button_ui() {
     }
 }
 
-/**
- * @brief Entfernt Dateiblöcke (<file ...>...</file>) und Rationale (<thought>...</thought>) aus dem Antworttext für Sprache.
- * @param text Vollständige Antwort der KI.
- * @return Bereinigter Begleittext für die Sprachsynthese.
- */
 std::string ChatView::strip_files_for_speech(const std::string& text) {
-    // Gedankengänge/Rationale vor dem Vorlesen entfernen
     std::regex thoughtRegex(R"(<thought>[\s\S]*?</thought>)");
     std::string textWithoutThoughts = std::regex_replace(text, thoughtRegex, "");
 
@@ -186,31 +345,25 @@ std::string ChatView::strip_files_for_speech(const std::string& text) {
         lines.push_back(std::move(rawLine));
     }
 
-    auto trimHorizontal = [](const std::string& s) -> std::string {
-        auto start = s.find_first_not_of(" \t");
-        if (start == std::string::npos) return "";
-        auto end = s.find_last_not_of(" \t");
-        return s.substr(start, end - start + 1);
-    };
-
     bool inFileBlock = false;
-    std::regex startLineRegex(R"(^\s*<file\s+path=["']([^"']+)["'][^>]*>\s*(?:<!\[CDATA\[)?\s*$)");
-    const std::string endSequence = "]]></file>";
-    const std::string endTag = "</file>";
+    std::regex startLineRegex(R"(^\s*<file\s+[^>]*path=["']([^"']+)["'][^>]*>(?:\s*<!\[CDATA\[)?\s*$)");
+    std::regex startLineSimple(R"(^\s*<file\s+path=["']([^"']+)["'])");
 
     std::string spokenText;
 
     for (const auto& line : lines) {
-        std::string trimmed = trimHorizontal(line);
+        std::string trimmed = trim_horizontal(line);
 
-        std::smatch match;
-        if (std::regex_match(line, match, startLineRegex)) {
-            inFileBlock = true;
-        } else if (!inFileBlock) {
-            spokenText += line;
-            spokenText += "\n";
+        if (!inFileBlock) {
+            std::smatch match;
+            if (std::regex_match(line, match, startLineRegex) || std::regex_search(line, match, startLineSimple)) {
+                inFileBlock = true;
+            } else {
+                spokenText += line;
+                spokenText += "\n";
+            }
         } else {
-            if (trimmed == endSequence || trimmed == endTag || trimmed == "]]>") {
+            if (trimmed == "]]></file>" || trimmed == "</file>" || trimmed == "]]>" || str_ends_with(trimmed, "</file>")) {
                 inFileBlock = false;
             }
         }
@@ -433,7 +586,6 @@ void ChatView::on_send_clicked() {
     if (text.empty()) return;
     buffer->set_text("");
 
-    // Wenn Rote Fahne aktiv ist, Dialogantwort als Kurskorrektur interpretieren
     if (m_RedFlagActive) {
         m_RedFlagActive = false;
         append_message(_("Du"), text);
@@ -573,8 +725,17 @@ void ChatView::apply_ai_files(const std::string& response) {
     int updatedCount = 0;
     int blockedCount = 0;
 
-    FileExtractor extractor("<file", "</file>", "<![CDATA[", "]]>");
-    auto extractedFiles = extractor.extract(response);
+    // 1. Primär: Zeilenbasierte State-Machine-Extraktion (robust gegen Marker im Dateiinhalt)
+    auto extractedFiles = extract_files_line_by_line(response);
+
+    // 2. Fallback auf Standard-FileExtractor, falls keine Blöcke erkannt wurden
+    if (extractedFiles.empty()) {
+        FileExtractor extractor("<file", "</file>", "<![CDATA[", "]]>");
+        auto fallbackFiles = extractor.extract(response);
+        for (const auto& file : fallbackFiles) {
+            extractedFiles.push_back({file.path, file.content});
+        }
+    }
 
     for (const auto& file : extractedFiles) {
         if (is_allowed_source_file(file.path) && !file.content.empty()) {
@@ -617,13 +778,13 @@ void ChatView::set_active_filepath_provider(std::function<std::string()> callbac
 
 /**
  * @brief Fügt eine Nachricht in den Chatverlauf ein.
- * Beinhaltet Absender-Initialen/Nationale, Zeitstempel, optionale Rationale/Denkblöcke und den Antworttext.
+ * Verwendet zeilenbasierte, frei selektierbare Text-Views mit Tastaturnavigation.
  */
 void ChatView::append_message(const std::string& sender, const std::string& text, const std::string& raw_response) {
     auto rowBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 4));
     rowBox->set_margin_bottom(10);
 
-    // 1. Kopfzeile mit Initialen-Badge ("Nationale"), Name und Zeitstempel
+    // 1. Kopfzeile mit Initialen-Badge, Name und Zeitstempel
     auto headerBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 6));
     headerBox->set_halign(Gtk::Align::START);
 
@@ -661,7 +822,7 @@ void ChatView::append_message(const std::string& sender, const std::string& text
     }
     rowBox->append(*headerBox);
 
-    // 2. Rationale / Denkprozess extrahieren und dezent hervorheben
+    // 2. Rationale / Denkprozess extrahieren und dezent als selektierbares TextView darstellen
     std::string mainText = text;
     std::string rationaleText;
     std::regex thoughtRegex(R"(<thought>([\s\S]*?)</thought>)");
@@ -686,30 +847,61 @@ void ChatView::append_message(const std::string& sender, const std::string& text
         lblRationaleHeader->set_markup(std::string("💭 <i>") + _("Gedankengang / Rationale:") + "</i>");
         rationaleBox->append(*lblRationaleHeader);
 
-        auto lblRationale = Gtk::manage(new Gtk::Label(rationaleText, Gtk::Align::START));
-        lblRationale->set_wrap(true);
-        lblRationale->set_selectable(true);
-        rationaleBox->append(*lblRationale);
+        auto tvRationale = Gtk::manage(new Gtk::TextView());
+        tvRationale->set_editable(false);
+        tvRationale->set_cursor_visible(true);
+        tvRationale->set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
+        tvRationale->set_hexpand(true);
+        tvRationale->set_vexpand(false);
+        tvRationale->set_top_margin(4);
+        tvRationale->set_bottom_margin(4);
+        tvRationale->set_left_margin(6);
+        tvRationale->set_right_margin(6);
+        tvRationale->add_css_class("chat-thought-view");
 
+        auto bufferRat = tvRationale->get_buffer();
+        if (bufferRat) {
+            bufferRat->set_text(rationaleText);
+        }
+        enable_vertical_cursor_selection(tvRationale);
+
+        rationaleBox->append(*tvRationale);
         rowBox->append(*rationaleBox);
     }
 
-    // 3. Eigentlicher Nachrichtentext
-    auto lblText = Gtk::manage(new Gtk::Label(mainText, Gtk::Align::START));
-    lblText->set_wrap(true);
-    lblText->set_selectable(true);
-    rowBox->append(*lblText);
+    // 3. Zeilenbasierte Ansicht des Haupttexts (voll selektier- und kopierbar mit Cursor)
+    auto tvMain = Gtk::manage(new Gtk::TextView());
+    tvMain->set_editable(false);
+    tvMain->set_cursor_visible(true);
+    tvMain->set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
+    tvMain->set_hexpand(true);
+    tvMain->set_vexpand(false);
+    tvMain->set_top_margin(4);
+    tvMain->set_bottom_margin(4);
+    tvMain->set_left_margin(4);
+    tvMain->set_right_margin(4);
+    tvMain->add_css_class("chat-line-view");
 
-    // 4. Code-Übernahme-Aktion bei Gemini-Antworten
-    if (sender == "Gemini" && !raw_response.empty() &&
-        (raw_response.find("<file") != std::string::npos || raw_response.find("```") != std::string::npos)) {
-        auto btnApply = Gtk::manage(new Gtk::Button(_("Änderungen in Quellcode übernehmen")));
-        btnApply->set_tooltip_text(_("Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und aktualisiert den Editor"));
-        btnApply->set_halign(Gtk::Align::START);
-        btnApply->signal_clicked().connect([this, raw_response]() {
-            apply_ai_files(raw_response);
-        });
-        rowBox->append(*btnApply);
+    auto bufferMain = tvMain->get_buffer();
+    if (bufferMain) {
+        bufferMain->set_text(mainText);
+    }
+    enable_vertical_cursor_selection(tvMain);
+
+    rowBox->append(*tvMain);
+
+    // 4. Code-Übernahme-Aktion bei Gemini-Antworten (zeilenbasiert geprüft)
+    if (sender == "Gemini" && !raw_response.empty()) {
+        auto detectedFiles = extract_files_line_by_line(raw_response);
+        if (!detectedFiles.empty() || raw_response.find("```") != std::string::npos) {
+            auto btnApply = Gtk::manage(new Gtk::Button(_("Änderungen in Quellcode übernehmen")));
+            btnApply->set_tooltip_text(_("Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und aktualisiert den Editor"));
+            btnApply->set_halign(Gtk::Align::START);
+            btnApply->signal_clicked().connect([this, raw_response]() {
+                apply_ai_files(raw_response);
+            });
+            rowBox->append(*btnApply);
+        }
     }
 
     m_MessageContainer.append(*rowBox);
