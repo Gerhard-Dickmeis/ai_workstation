@@ -6,7 +6,7 @@ GIT_BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unkno
 BUILD_TIMESTAMP ?= $(shell date -u +"%Y-%m-%d %H:%M:%S UTC")
 
 PKG_NAME = ai_workstation
-PKG_VERSION = 2.1.0
+PKG_VERSION = 2.1.1
 PKG_RELEASE = 2
 
 BASE_DEFINES = -DAPP_NAME=\"$(PKG_NAME)\" \
@@ -37,12 +37,19 @@ BIN_DIR = bin
 BUILD_DIR = build
 LIB_DIR = lib
 DOC_OUT_DIR = docs
+PO_DIR = po
+LOCALE_DIR = locale
 
 WHISPER_DIR = third_party/whisper
 PIPER_DIR = third_party/piper
 
 WHISPER_LIB = $(LIB_DIR)/libwhisper.a
 PIPER_STAMP = $(LIB_DIR)/.piper_ready
+
+# i18n Konfiguration
+POT_FILE = $(PO_DIR)/$(PKG_NAME).pot
+LINGUAS_FILE = $(PO_DIR)/LINGUAS
+LINGUAS = $(shell cat $(LINGUAS_FILE) 2>/dev/null || echo "de en")
 
 # Linker-Flags:
 STATIC_LIBS = -Wl,--start-group $(wildcard $(LIB_DIR)/*.a) -Wl,--end-group
@@ -71,10 +78,37 @@ OBJS = $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SRC_SRCS)) \
 # Executable Name und Pfad
 TARGET = $(BIN_DIR)/ai_workstation
 
-all: touch-buildinfo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
+all: touch-buildinfo mo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
 
 touch-buildinfo:
 	@touch $(SRC_DIR)/BuildInfo.cpp
+
+# GNU gettext Targets
+pot:
+	@mkdir -p $(PO_DIR)
+	@echo "[I18N] Extrahiere Strings nach $(POT_FILE)..."
+	@xgettext --from-code=UTF-8 -k_ -kN_ --package-name=$(PKG_NAME) --package-version=$(PKG_VERSION) \
+		-f $(PO_DIR)/POTFILES.in -o $(POT_FILE)
+
+update-po: pot
+	@for lang in $(LINGUAS); do \
+		if [ -f $(PO_DIR)/$$lang.po ]; then \
+			echo "[I18N] Aktualisiere $(PO_DIR)/$$lang.po..."; \
+			msgmerge --update --backup=none $(PO_DIR)/$$lang.po $(POT_FILE); \
+		else \
+			echo "[I18N] Erstelle $(PO_DIR)/$$lang.po..."; \
+			msginit --no-translator -l $$lang -i $(POT_FILE) -o $(PO_DIR)/$$lang.po; \
+		fi; \
+	done
+
+mo:
+	@for lang in $(LINGUAS); do \
+		if [ -f $(PO_DIR)/$$lang.po ]; then \
+			mkdir -p $(LOCALE_DIR)/$$lang/LC_MESSAGES; \
+			echo "[I18N] Kompiliere $(PO_DIR)/$$lang.po -> $(LOCALE_DIR)/$$lang/LC_MESSAGES/$(PKG_NAME).mo"; \
+			msgfmt -o $(LOCALE_DIR)/$$lang/LC_MESSAGES/$(PKG_NAME).mo $(PO_DIR)/$$lang.po; \
+		fi; \
+	done
 
 # 1. Whisper aus Quellen bauen und alle .a-Archive nach lib/ kopieren
 $(WHISPER_LIB):
@@ -116,11 +150,17 @@ run-dbg: dbg
 	@echo "[DBG] Starte KDbg für $(TARGET)..."
 	@kdbg $(TARGET)
 
-install: $(TARGET)
-	@echo "[INSTALL] Installiere nach /usr/local/bin und /usr/local/lib..."
+install: $(TARGET) mo
+	@echo "[INSTALL] Installiere nach /usr/local/bin, /usr/local/lib und /usr/local/share/locale..."
 	install -D -m 0755 $(TARGET) $(DESTDIR)/usr/local/bin/$(notdir $(TARGET))
 	@mkdir -p $(DESTDIR)/usr/local/lib/$(PKG_NAME)
 	@cp -a $(LIB_DIR)/*.so* $(DESTDIR)/usr/local/lib/$(PKG_NAME)/ 2>/dev/null || true
+	@for lang in $(LINGUAS); do \
+		if [ -f $(LOCALE_DIR)/$$lang/LC_MESSAGES/$(PKG_NAME).mo ]; then \
+			install -D -m 0644 $(LOCALE_DIR)/$$lang/LC_MESSAGES/$(PKG_NAME).mo \
+				$(DESTDIR)/usr/local/share/locale/$$lang/LC_MESSAGES/$(PKG_NAME).mo; \
+		fi; \
+	done
 	@ldconfig 2>/dev/null || true
 
 $(BIN_DIR):
@@ -151,7 +191,7 @@ $(BUILD_DIR)/voice/%.o: $(VOICE_SRC_DIR)/%.cpp | $(BUILD_DIR)
 	@$(CXX) $(CXXFLAGS) -I$(INC_DIR) -I$(INC_DIR)/gui -I$(INC_DIR)/gui/dialogs -I$(INC_DIR)/core -I$(INC_DIR)/voice -I$(WHISPER_DIR)/include -I$(WHISPER_DIR)/ggml/include -c $< -o $@
 
 # RPM Packaging für Fedora
-rpm: touch-buildinfo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
+rpm: touch-buildinfo mo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
 	@echo "[RPM] Erstelle RPM-Buildumgebung..."
 	@mkdir -p $(RPMBUILD_DIR)/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 	@echo "[RPM] Generiere Fedora-Spec-Datei..."
@@ -168,6 +208,7 @@ rpm: touch-buildinfo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
 		"BuildRequires:  pkgconfig(gtksourceview-5)" \
 		"BuildRequires:  pkgconfig(libcurl)" \
 		"BuildRequires:  clang-devel" \
+		"BuildRequires:  gettext" \
 		"Requires:       glibc >= 2.34" \
 		"Requires:       libstdc++" \
 		"Requires:       gcc" \
@@ -192,6 +233,12 @@ rpm: touch-buildinfo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
 		"cp -a $(CURDIR)/$(LIB_DIR)/*.so* %{buildroot}%{_libdir}/%{name}/ 2>/dev/null || true" \
 		"if [ -d $(CURDIR)/$(PIPER_DIR)/espeak-ng-data ]; then cp -a $(CURDIR)/$(PIPER_DIR)/espeak-ng-data %{buildroot}%{_datadir}/%{name}/; fi" \
 		"echo '%{_libdir}/%{name}' > %{buildroot}%{_sysconfdir}/ld.so.conf.d/%{name}.conf" \
+		"for lang in $(LINGUAS); do \\" \
+		"  if [ -f $(CURDIR)/$(LOCALE_DIR)/\$$lang/LC_MESSAGES/$(PKG_NAME).mo ]; then \\" \
+		"    mkdir -p %{buildroot}%{_datadir}/locale/\$$lang/LC_MESSAGES; \\" \
+		"    install -m 644 $(CURDIR)/$(LOCALE_DIR)/\$$lang/LC_MESSAGES/$(PKG_NAME).mo %{buildroot}%{_datadir}/locale/\$$lang/LC_MESSAGES/$(PKG_NAME).mo; \\" \
+		"  fi; \\" \
+		"done" \
 		"printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=AI Workstation' 'Exec=%{_bindir}/$(PKG_NAME)' 'Icon=system-run' 'Terminal=false' 'Categories=Development;IDE;' > %{buildroot}%{_datadir}/applications/%{name}.desktop" \
 		"%post -p /sbin/ldconfig" \
 		"%postun -p /sbin/ldconfig" \
@@ -200,6 +247,7 @@ rpm: touch-buildinfo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
 		"%{_libdir}/%{name}" \
 		"%{_datadir}/%{name}" \
 		"%{_datadir}/applications/%{name}.desktop" \
+		"%{_datadir}/locale/*/LC_MESSAGES/%{name}.mo" \
 		"%{_sysconfdir}/ld.so.conf.d/%{name}.conf" \
 		> $(RPMBUILD_DIR)/SPECS/$(PKG_NAME).spec
 	@echo "[RPM] Baue RPM-Paket..."
@@ -212,7 +260,7 @@ srpm: | $(BIN_DIR)
 	@echo "[SRPM] Erstelle RPM-Buildumgebung..."
 	@mkdir -p $(RPMBUILD_DIR)/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 	@echo "[SRPM] Erstelle Quell-Archiv..."
-	@tar -czf $(RPMBUILD_DIR)/SOURCES/$(PKG_NAME)-$(PKG_VERSION).tar.gz --transform 's,^,$(PKG_NAME)-$(PKG_VERSION)/,' Makefile $(SRC_DIR) $(INC_DIR) third_party/whisper third_party/piper
+	@tar -czf $(RPMBUILD_DIR)/SOURCES/$(PKG_NAME)-$(PKG_VERSION).tar.gz --transform 's,^,$(PKG_NAME)-$(PKG_VERSION)/,' Makefile $(SRC_DIR) $(INC_DIR) $(PO_DIR) third_party/whisper third_party/piper
 	@echo "[SRPM] Generiere Fedora-Spec-Datei..."
 	@printf "%s\n" \
 		"Name:           $(PKG_NAME)" \
@@ -228,6 +276,7 @@ srpm: | $(BIN_DIR)
 		"BuildRequires:  pkgconfig(gtksourceview-5)" \
 		"BuildRequires:  pkgconfig(libcurl)" \
 		"BuildRequires:  clang-devel" \
+		"BuildRequires:  gettext" \
 		"Requires:       glibc >= 2.34" \
 		"Requires:       libstdc++" \
 		"Requires:       gtkmm4.0" \
@@ -256,6 +305,12 @@ srpm: | $(BIN_DIR)
 		"cp -a lib/*.so* %{buildroot}%{_libdir}/%{name}/ 2>/dev/null || true" \
 		"if [ -d third_party/piper/espeak-ng-data ]; then cp -a third_party/piper/espeak-ng-data %{buildroot}%{_datadir}/%{name}/; fi" \
 		"echo '%{_libdir}/%{name}' > %{buildroot}%{_sysconfdir}/ld.so.conf.d/%{name}.conf" \
+		"for lang in $(LINGUAS); do \\" \
+		"  if [ -f $(LOCALE_DIR)/\$$lang/LC_MESSAGES/$(PKG_NAME).mo ]; then \\" \
+		"    mkdir -p %{buildroot}%{_datadir}/locale/\$$lang/LC_MESSAGES; \\" \
+		"    install -m 644 $(LOCALE_DIR)/\$$lang/LC_MESSAGES/$(PKG_NAME).mo %{buildroot}%{_datadir}/locale/\$$lang/LC_MESSAGES/$(PKG_NAME).mo; \\" \
+		"  fi; \\" \
+		"done" \
 		"printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=AI Workstation' 'Exec=%{_bindir}/$(PKG_NAME)' 'Icon=system-run' 'Terminal=false' 'Categories=Development;IDE;' > %{buildroot}%{_datadir}/applications/%{name}.desktop" \
 		"%post -p /sbin/ldconfig" \
 		"%postun -p /sbin/ldconfig" \
@@ -265,6 +320,7 @@ srpm: | $(BIN_DIR)
 		"%{_libdir}/%{name}" \
 		"%{_datadir}/%{name}" \
 		"%{_datadir}/applications/%{name}.desktop" \
+		"%{_datadir}/locale/*/LC_MESSAGES/%{name}.mo" \
 		"%{_sysconfdir}/ld.so.conf.d/%{name}.conf" \
 		> $(RPMBUILD_DIR)/SPECS/$(PKG_NAME).spec
 	@echo "[SRPM] Baue Quell-RPM (SRPM)..."
@@ -302,7 +358,7 @@ doc:
 
 clean:
 	@echo "[CLEAN] Räume auf (Third-Party und Libs bleiben erhalten)..."
-	@rm -rf $(BIN_DIR) $(BUILD_DIR) $(DOC_OUT_DIR)/html project_code_dump.pdf documentation.ps
+	@rm -rf $(BIN_DIR) $(BUILD_DIR) $(LOCALE_DIR) $(DOC_OUT_DIR)/html project_code_dump.pdf documentation.ps
 
 distclean: clean
 	@echo "[DISTCLEAN] Bereinige auch Third-Party-Builds und Bibliotheken..."
@@ -310,4 +366,4 @@ distclean: clean
 	@rm -rf $(WHISPER_DIR)/build
 	@$(MAKE) -C $(WHISPER_DIR) clean 2>/dev/null || true
 
-.PHONY: all clean distclean run dbg run-dbg pdf doc rpm srpm install touch-buildinfo
+.PHONY: all clean distclean run dbg run-dbg pdf doc rpm srpm install touch-buildinfo pot update-po mo

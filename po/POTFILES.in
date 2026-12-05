@@ -1,0 +1,14 @@
+src/main.cpp
+src/gui/ActionManager.cpp
+src/gui/MainWindow.cpp
+src/gui/EditorView.cpp
+src/gui/FileExplorer.cpp
+src/gui/GitPanel.cpp
+src/gui/ChatView.cpp
+src/gui/ReferenceResultsView.cpp
+src/gui/dialogs/SettingsDialog.cpp
+src/gui/dialogs/AudioDeviceDialog.cpp
+src/gui/dialogs/LicenseDialog.cpp
+src/gui/dialogs/UndoDialog.cpp
+src/gui/dialogs/LogAnalyzerDialog.cpp
+src/gui/dialogs/BaselineDialog.cpp

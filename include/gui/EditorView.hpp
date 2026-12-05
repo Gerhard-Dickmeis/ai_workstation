@@ -226,11 +226,11 @@ private:
 
     Gtk::Entry m_SearchEntry;               ///< Eingabefeld für den zu suchenden Text.
     Gtk::Entry m_ReplaceEntry;              ///< Eingabefeld für den Ersetzungstext.
-    Gtk::Button m_BtnFindNext{"Weitersuchen"};  ///< Schaltfläche zur Suche des nächsten Treffers.
-    Gtk::Button m_BtnReplace{"Ersetzen"};       ///< Schaltfläche zum Ersetzen des aktuellen Treffers.
-    Gtk::Button m_BtnReplaceAll{"Alle ersetzen"};///< Schaltfläche zum Ersetzen aller Vorkommen im Dokument.
-    Gtk::Button m_BtnCloseSearch{"✕"};          ///< Schaltfläche zum Schließen der Suchleiste.
-    Gtk::Label m_SearchStatusLabel{""};         ///< Statusmeldung für Suchtreffer oder Warnhinweise.
+    Gtk::Button m_BtnFindNext;              ///< Schaltfläche zur Suche des nächsten Treffers.
+    Gtk::Button m_BtnReplace;               ///< Schaltfläche zum Ersetzen des aktuellen Treffers.
+    Gtk::Button m_BtnReplaceAll;            ///< Schaltfläche zum Ersetzen aller Vorkommen im Dokument.
+    Gtk::Button m_BtnCloseSearch{"✕"};      ///< Schaltfläche zum Schließen der Suchleiste.
+    Gtk::Label m_SearchStatusLabel{""};     ///< Statusmeldung für Suchtreffer oder Warnhinweise.
 
     bool m_ReplaceMode = false;             ///< Gibt an, ob der Ersetzungsbereich eingeblendet ist.
     std::vector<std::shared_ptr<EditorTab>> m_Tabs; ///< Liste aller gegenwärtig geöffneten Reiter und Dokumentenpuffer.

@@ -22,16 +22,19 @@ BaselineDialog::BaselineDialog(Gtk::Window& parent, BaselineCreatedCallback on_c
     m_MainBox.append(m_Label);
 
     m_Entry.set_placeholder_text("z. B. Milestone_1 oder Release_Candidate");
+    m_Entry.set_tooltip_text("Eindeutigen Bezeichner für diese Code-Baseline eingeben (z. B. Milestone_1)");
     m_Entry.set_activates_default(true);
     m_MainBox.append(m_Entry);
 
     m_BtnBox.set_halign(Gtk::Align::END);
     m_BtnBox.set_margin_top(10);
 
+    m_BtnCancel.set_tooltip_text("Erstellung der Baseline abbrechen");
     m_BtnCancel.signal_clicked().connect([this]() {
         close();
     });
 
+    m_BtnCreate.set_tooltip_text("Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern");
     m_BtnCreate.add_css_class("suggested-action");
 
     auto executeCreate = [this]() {

@@ -83,6 +83,7 @@ ReferenceResultsView::ReferenceResultsView()
     m_TreeView.set_enable_search(true);
     m_TreeView.set_search_column(m_Columns.m_col_location);
     m_TreeView.set_activate_on_single_click(true);
+    m_TreeView.set_tooltip_text("Referenzliste: Doppelklick oder Enter springt zur Quelltextposition (Esc zum Schließen)");
 
     // Spalte 1: Symbol / Position
     auto renderer_loc = Gtk::manage(new Gtk::CellRendererText());

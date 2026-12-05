@@ -30,6 +30,9 @@ LogAnalyzerDialog::LogAnalyzerDialog(Gtk::Window& parent, LiveLogProvider log_pr
     m_MainBox.set_margin(12);
     set_child(m_MainBox);
 
+    m_BtnAnalyzeLive.set_tooltip_text("Aktuell im Hauptfenster sichtbares Protokoll auswerten und Diagnosebericht erstellen");
+    m_BtnOpenFile.set_tooltip_text("Eine externe .log- oder Textdatei zur Diagnose und Fehlersuche auswählen");
+
     m_TopBar.append(m_BtnAnalyzeLive);
     m_TopBar.append(m_BtnOpenFile);
     m_MainBox.append(m_TopBar);
@@ -40,10 +43,12 @@ LogAnalyzerDialog::LogAnalyzerDialog(Gtk::Window& parent, LiveLogProvider log_pr
 
     m_ReportTextView.set_editable(false);
     m_ReportTextView.set_monospace(true);
+    m_ReportTextView.set_tooltip_text("Statistische Auswertung und gefundene Fehler/Warnungen");
     m_ScrolledWindow.set_child(m_ReportTextView);
     m_MainBox.append(m_ScrolledWindow);
 
     m_BottomBox.set_halign(Gtk::Align::END);
+    m_BtnClose.set_tooltip_text("Log-Analyse-Dialog schließen");
     m_BtnClose.signal_clicked().connect([this]() {
         close();
     });

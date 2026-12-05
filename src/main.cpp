@@ -1,4 +1,3 @@
-
 /**
  * @file main.cpp
  * @brief Haupteinstiegspunkt der AI Engineering Workstation Anwendung.
@@ -52,8 +51,12 @@
 
 #include "gui/MainWindow.hpp"
 #include "ConfigManager.hpp"
+#include "IniConfig.hpp"
+#include "core/I18n.h"
 #include <gtkmm.h>
+#include <filesystem>
 #include <iostream>
+#include <clocale>
 
 /**
  * @brief Hauptfunktion der Anwendung.
@@ -63,8 +66,6 @@
  * @return Exit-Code der Anwendung.
  */
 int main(int argc, char* argv[]) {
-    // NICHT verändern wegen initgconfig. Dort werden sonst Punkte ab 1000 in die Zahl eingefügt.
-    std::locale::global(std::locale::classic());
     // 1. XDG-konformes Konfigurationsverzeichnis sicherstellen (~/.config/ai_workstation)
     if (ConfigManager::initializeConfigDir()) {
         std::cout << "[*] Config-Verzeichnis bereit: " << ConfigManager::getConfigDir() << std::endl;
@@ -72,7 +73,29 @@ int main(int argc, char* argv[]) {
         std::cerr << "[!] Warnung: Konnte das Konfigurationsverzeichnis nicht erstellen!" << std::endl;
     }
 
-    // 2. GTK-Applikation starten
+    // 2. Konfigurationsdatei ermitteln: projekt.ini im Projektverzeichnis bevorzugen, sonst XDG-Pfad
+    std::filesystem::path configPath = "projekt.ini";
+    if (!std::filesystem::exists(configPath)) {
+        configPath = ConfigManager::getConfigFile();
+    }
+
+    IniConfig config;
+    if (std::filesystem::exists(configPath)) {
+        config.load(configPath.string());
+        std::cout << "[*] Konfiguration geladen: " << configPath.string() << std::endl;
+    }
+
+    std::string lang = config.get("General", "Language", "auto");
+    std::cout << "[*] Aktive Spracheinstellung: " << lang << std::endl;
+
+    // 3. Internationalisierung (i18n) vor Erstellung der GUI-Widgets initialisieren
+    core::I18nManager::init(lang);
+
+    // 4. GTK-Applikation starten
     auto app = Gtk::Application::create("org.ai.workstation");
+
+    // Absicherung: GTK initialisiert intern Locales neu – LC_NUMERIC zwingend auf "C" halten
+    std::setlocale(LC_NUMERIC, "C");
+
     return app->make_window_and_run<MainWindow>(argc, argv);
 }

@@ -81,15 +81,15 @@ private:
     Gtk::ScrolledWindow m_LogScrolledWindow;
     Gtk::TextView m_LogTextView;
 
-    Gtk::Button m_BtnOrchestrator{"Aufgabe starten"};
-    Gtk::Button m_BtnManager{"Architekt"};
-    Gtk::Button m_BtnDeveloper{"Developer"};
-    Gtk::Button m_BtnTester{"Tester"};
-    Gtk::Button m_BtnDoc{"Dokumenter"};
-    Gtk::Button m_BtnLoop{"Loop"};
-    Gtk::Button m_BtnRedFlag{"🚩 Rote Fahne: Data benötigt Rücksprache"};
-    Gtk::ToggleButton m_BtnToggleChat{"KI-Chat"};
-    Gtk::Button m_BtnGitBranch{"⎇ (kein Git)"};
+    Gtk::Button m_BtnOrchestrator;
+    Gtk::Button m_BtnManager;
+    Gtk::Button m_BtnDeveloper;
+    Gtk::Button m_BtnTester;
+    Gtk::Button m_BtnDoc;
+    Gtk::Button m_BtnLoop;
+    Gtk::Button m_BtnRedFlag;
+    Gtk::ToggleButton m_BtnToggleChat;
+    Gtk::Button m_BtnGitBranch;
     Gtk::Button m_BtnMic{"🎤"};
     Gtk::Button m_BtnSpeaker{"🔊"};
 
