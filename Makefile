@@ -6,7 +6,7 @@ GIT_BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unkno
 BUILD_TIMESTAMP ?= $(shell date -u +"%Y-%m-%d %H:%M:%S UTC")
 
 PKG_NAME = ai_workstation
-PKG_VERSION = 2.2.0
+PKG_VERSION = 2.1.1
 PKG_RELEASE = 2
 
 BASE_DEFINES = -DAPP_NAME=\"$(PKG_NAME)\" \
@@ -23,9 +23,6 @@ else
     BUILD_OPT = -O3 -g
     BUILD_TYPE_FLAG = -DBUILD_TYPE=\"Release\"
 endif
-
-COMMON_CXXFLAGS = -std=c++17 -Wall -Wextra -fopenmp $(shell pkg-config --cflags gtkmm-4.0 gtksourceview-5 libcurl) $(BASE_DEFINES)
-CXXFLAGS ?= $(COMMON_CXXFLAGS) $(BUILD_OPT) $(BUILD_TYPE_FLAG)
 
 # Verzeichnisse
 SRC_DIR = src
@@ -45,6 +42,19 @@ PIPER_DIR = third_party/piper
 
 WHISPER_LIB = $(LIB_DIR)/libwhisper.a
 PIPER_STAMP = $(LIB_DIR)/.piper_ready
+
+# Zentrale Include-Pfade (inkl. Whisper Root-Verzeichnis für whisper.h)
+INCLUDES = -I$(INC_DIR) \
+           -I$(INC_DIR)/gui \
+           -I$(INC_DIR)/gui/dialogs \
+           -I$(INC_DIR)/core \
+           -I$(INC_DIR)/voice \
+           -I$(WHISPER_DIR) \
+           -I$(WHISPER_DIR)/include \
+           -I$(WHISPER_DIR)/ggml/include
+
+COMMON_CXXFLAGS = -std=c++17 -Wall -Wextra -fopenmp $(shell pkg-config --cflags gtkmm-4.0 gtksourceview-5 libcurl) $(INCLUDES) $(BASE_DEFINES)
+CXXFLAGS ?= $(COMMON_CXXFLAGS) $(BUILD_OPT) $(BUILD_TYPE_FLAG)
 
 # i18n Konfiguration
 POT_FILE = $(PO_DIR)/$(PKG_NAME).pot
@@ -69,7 +79,7 @@ GUI_SRCS = $(wildcard $(GUI_SRC_DIR)/*.cpp) $(wildcard $(GUI_SRC_DIR)/dialogs/*.
 CORE_SRCS = $(wildcard $(CORE_SRC_DIR)/*.cpp)
 VOICE_SRC_DIR_SRCS = $(wildcard $(VOICE_SRC_DIR)/*.cpp)
 
-# Objektdateien sauber aufteilen (inkl. core, gui, gui/dialogs und voice)
+# Objektdateien sauber aufteilen
 OBJS = $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SRC_SRCS)) \
        $(patsubst $(GUI_SRC_DIR)/%.cpp,$(BUILD_DIR)/gui/%.o,$(GUI_SRCS)) \
        $(patsubst $(CORE_SRC_DIR)/%.cpp,$(BUILD_DIR)/core/%.o,$(CORE_SRCS)) \
@@ -110,8 +120,18 @@ mo:
 		fi; \
 	done
 
-# 1. Whisper aus Quellen bauen und alle .a-Archive nach lib/ kopieren
-$(WHISPER_LIB):
+# Automatisch setup_third_party.sh aufrufen, falls der Ordner fehlt
+third_party:
+	@if [ -f ./setup_third_party.sh ]; then \
+		echo "[3RD-PARTY] Starte automatisches Setup über setup_third_party.sh..."; \
+		chmod +x ./setup_third_party.sh; \
+		./setup_third_party.sh; \
+	else \
+		echo "Fehler: setup_third_party.sh nicht gefunden!"; exit 1; \
+	fi
+
+# 1. Whisper aus Quellen bauen und alle .a-Archive nach lib/ kopieren (abhängig von third_party)
+$(WHISPER_LIB): third_party
 	@mkdir -p $(LIB_DIR)
 	@echo "[3RD-PARTY] Baue Whisper als statische Bibliothek..."
 	@if [ -f $(WHISPER_DIR)/CMakeLists.txt ]; then \
@@ -123,8 +143,8 @@ $(WHISPER_LIB):
 	@find $(WHISPER_DIR) -name "*.a" -exec cp -u {} $(LIB_DIR)/ \;
 	@test -f $(WHISPER_LIB) || (echo "Fehler: $(WHISPER_LIB) nicht gefunden!" && exit 1)
 
-# 2. Vorkompilierte Piper-Bibliotheken (inkl. Symlinks) nach lib/ übernehmen
-$(PIPER_STAMP):
+# 2. Vorkompilierte Piper-Bibliotheken (inkl. Symlinks) nach lib/ übernehmen (abhängig von third_party)
+$(PIPER_STAMP): third_party
 	@mkdir -p $(LIB_DIR)
 	@echo "[3RD-PARTY] Kopiere vorkompilierte Piper-Bibliotheken nach $(LIB_DIR)/..."
 	@if [ -d $(PIPER_DIR) ]; then \
@@ -169,26 +189,26 @@ $(BIN_DIR):
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
 
-# Kompilierregeln für die jeweiligen Module
+# Kompilierregeln für die jeweiligen Module (nutzen automatisch CXXFLAGS mit INCLUDES)
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	@echo "[CXX] Kompiliere $<"
-	@$(CXX) $(CXXFLAGS) -I$(INC_DIR) -I$(INC_DIR)/gui -I$(INC_DIR)/gui/dialogs -I$(INC_DIR)/core -I$(INC_DIR)/voice -I$(WHISPER_DIR)/include -I$(WHISPER_DIR)/ggml/include -c $< -o $@
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/gui/%.o: $(GUI_SRC_DIR)/%.cpp | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	@echo "[CXX] Kompiliere GUI-Modul $<"
-	@$(CXX) $(CXXFLAGS) -I$(INC_DIR) -I$(INC_DIR)/gui -I$(INC_DIR)/gui/dialogs -I$(INC_DIR)/core -I$(INC_DIR)/voice -I$(WHISPER_DIR)/include -I$(WHISPER_DIR)/ggml/include -c $< -o $@
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/core/%.o: $(CORE_SRC_DIR)/%.cpp | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	@echo "[CXX] Kompiliere Core-Modul $<"
-	@$(CXX) $(CXXFLAGS) -I$(INC_DIR) -I$(INC_DIR)/gui -I$(INC_DIR)/gui/dialogs -I$(INC_DIR)/core -I$(INC_DIR)/voice -I$(WHISPER_DIR)/include -I$(WHISPER_DIR)/ggml/include -c $< -o $@
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/voice/%.o: $(VOICE_SRC_DIR)/%.cpp | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	@echo "[CXX] Kompiliere Voice-Modul $<"
-	@$(CXX) $(CXXFLAGS) -I$(INC_DIR) -I$(INC_DIR)/gui -I$(INC_DIR)/gui/dialogs -I$(INC_DIR)/core -I$(INC_DIR)/voice -I$(WHISPER_DIR)/include -I$(WHISPER_DIR)/ggml/include -c $< -o $@
+	@$(CXX) $(CXXFLAGS) -c $< -o $@
 
 # RPM Packaging für Fedora
 rpm: touch-buildinfo mo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
@@ -308,7 +328,7 @@ srpm: | $(BIN_DIR)
 		"for lang in $(LINGUAS); do \\" \
 		"  if [ -f $(LOCALE_DIR)/\$$lang/LC_MESSAGES/$(PKG_NAME).mo ]; then \\" \
 		"    mkdir -p %{buildroot}%{_datadir}/locale/\$$lang/LC_MESSAGES; \\" \
-		"    install -m 644 $(LOCALE_DIR)/\$$lang/LC_MESSAGES/$(PKG_NAME).mo %{buildroot}%{_datadir}/locale/\$$lang/LC_MESSAGES/$(PKG_NAME).mo; \\" \
+		"    install -m 644 $(CURDIR)/$(LOCALE_DIR)/\$$lang/LC_MESSAGES/$(PKG_NAME).mo %{buildroot}%{_datadir}/locale/\$$lang/LC_MESSAGES/$(PKG_NAME).mo; \\" \
 		"  fi; \\" \
 		"done" \
 		"printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=AI Workstation' 'Exec=%{_bindir}/$(PKG_NAME)' 'Icon=system-run' 'Terminal=false' 'Categories=Development;IDE;' > %{buildroot}%{_datadir}/applications/%{name}.desktop" \
@@ -366,4 +386,4 @@ distclean: clean
 	@rm -rf $(WHISPER_DIR)/build
 	@$(MAKE) -C $(WHISPER_DIR) clean 2>/dev/null || true
 
-.PHONY: all clean distclean run dbg run-dbg pdf doc rpm srpm install touch-buildinfo pot update-po mo
+.PHONY: all clean distclean run dbg run-dbg pdf doc rpm srpm install touch-buildinfo pot update-po mo third_party
