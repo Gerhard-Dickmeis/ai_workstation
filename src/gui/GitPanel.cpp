@@ -21,6 +21,7 @@
 
 #include "gui/GitPanel.hpp"
 #include "core/LogManager.h"
+#include "core/I18n.h"
 #include "ConfigManager.hpp"
 #include "IniConfig.hpp"
 #include "core/GeminiClient.hpp"
@@ -48,8 +49,10 @@ void GitPanel::setup_ui() {
     m_no_repo_box.set_margin(16);
     m_no_repo_box.set_halign(Gtk::Align::CENTER);
     m_no_repo_box.set_valign(Gtk::Align::CENTER);
+    m_lbl_no_repo.set_text(_("Dieses Projekt ist noch kein Git-Repository."));
+    m_btn_init_repo.set_label(_("Git-Repository initialisieren"));
     m_btn_init_repo.add_css_class("suggested-action");
-    m_btn_init_repo.set_tooltip_text("Erstellt ein neues Git-Repository im Projektordner (git init)");
+    m_btn_init_repo.set_tooltip_text(_("Erstellt ein neues Git-Repository im Projektordner (git init)"));
     m_btn_init_repo.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::init_repo));
     m_no_repo_box.append(m_lbl_no_repo);
     m_no_repo_box.append(m_btn_init_repo);
@@ -58,15 +61,15 @@ void GitPanel::setup_ui() {
 
     // 1. Branch-Zeile: DropDown + Neuer Branch + Refresh
     m_branch_dropdown.set_hexpand(true);
-    m_branch_dropdown.set_tooltip_text("Aktiven Git-Branch auswählen oder wechseln");
+    m_branch_dropdown.set_tooltip_text(_("Aktiven Git-Branch auswählen oder wechseln"));
     m_branch_dropdown.property_selected().signal_changed().connect(
         sigc::mem_fun(*this, &GitPanel::on_branch_selected)
     );
 
-    m_btn_new_branch.set_tooltip_text("Neuen Branch erstellen...");
+    m_btn_new_branch.set_tooltip_text(_("Neuen Branch erstellen..."));
     m_btn_new_branch.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::on_new_branch_clicked));
 
-    m_btn_refresh.set_tooltip_text("Git-Status aktualisieren");
+    m_btn_refresh.set_tooltip_text(_("Git-Status aktualisieren"));
     m_btn_refresh.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::refresh));
 
     m_branch_box.append(m_branch_dropdown);
@@ -75,13 +78,16 @@ void GitPanel::setup_ui() {
     append(m_branch_box);
 
     // 2. Remote-Sync-Zeile: Fetch, Pull, Push + Sync-Status
-    m_btn_fetch.set_tooltip_text("Remote-Branches abrufen (git fetch)");
+    m_btn_fetch.set_label(_("Fetch"));
+    m_btn_fetch.set_tooltip_text(_("Remote-Branches abrufen (git fetch)"));
     m_btn_fetch.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::on_fetch_clicked));
 
-    m_btn_pull.set_tooltip_text("Änderungen vom Remote-Repository holen (git pull)");
+    m_btn_pull.set_label(_("⬇ Pull"));
+    m_btn_pull.set_tooltip_text(_("Änderungen vom Remote-Repository holen (git pull)"));
     m_btn_pull.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::on_pull_clicked));
 
-    m_btn_push.set_tooltip_text("Lokale Commits an Remote übertragen (git push)");
+    m_btn_push.set_label(_("⬆ Push"));
+    m_btn_push.set_tooltip_text(_("Lokale Commits an Remote übertragen (git push)"));
     m_btn_push.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::on_push_clicked));
 
     m_lbl_sync_info.set_hexpand(true);
@@ -94,11 +100,14 @@ void GitPanel::setup_ui() {
     append(m_remote_box);
 
     // 3. Staging-Aktionszeile
+    m_lbl_staging_title.set_text(_("Staging:"));
     m_lbl_staging_title.set_hexpand(true);
-    m_btn_stage_all.set_tooltip_text("Alle geänderten Dateien stagen (git add -A)");
+    m_btn_stage_all.set_label(_("+ Alle"));
+    m_btn_stage_all.set_tooltip_text(_("Alle geänderten Dateien stagen (git add -A)"));
     m_btn_stage_all.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::on_stage_all_clicked));
 
-    m_btn_unstage_all.set_tooltip_text("Alle Dateien aus dem Staging-Bereich entfernen");
+    m_btn_unstage_all.set_label(_("- Alle"));
+    m_btn_unstage_all.set_tooltip_text(_("Alle Dateien aus dem Staging-Bereich entfernen"));
     m_btn_unstage_all.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::on_unstage_all_clicked));
 
     m_staging_box.append(m_lbl_staging_title);
@@ -111,7 +120,7 @@ void GitPanel::setup_ui() {
     m_tree_view.set_model(m_tree_model);
     m_tree_view.set_headers_visible(true);
     m_tree_view.set_enable_search(false);
-    m_tree_view.set_tooltip_text("Git-Änderungen: Doppelklick oder Enter zum Stagen/Unstagen, Rechtsklick für Optionen");
+    m_tree_view.set_tooltip_text(_("Git-Änderungen: Doppelklick oder Enter zum Stagen/Unstagen, Rechtsklick für Optionen"));
 
     m_tree_view.signal_row_activated().connect(
         sigc::mem_fun(*this, &GitPanel::on_row_activated)
@@ -135,8 +144,10 @@ void GitPanel::setup_ui() {
     // 5. Commit-Bereich inklusive KI-Message Generator
     m_commit_box.set_margin_top(4);
 
+    m_lbl_commit.set_text(_("Commit-Nachricht:"));
     m_lbl_commit.set_hexpand(true);
-    m_btn_ai_msg.set_tooltip_text("KI-Commit-Message aus Diff generieren (Strg+Alt+M)");
+    m_btn_ai_msg.set_label(_("✨ KI-Nachricht"));
+    m_btn_ai_msg.set_tooltip_text(_("KI-Commit-Message aus Diff generieren (Strg+Alt+M)"));
     m_btn_ai_msg.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::generate_ai_commit_message));
 
     m_commit_title_box.append(m_lbl_commit);
@@ -148,7 +159,7 @@ void GitPanel::setup_ui() {
     m_txt_commit_message.set_right_margin(6);
     m_txt_commit_message.set_top_margin(6);
     m_txt_commit_message.set_bottom_margin(6);
-    m_txt_commit_message.set_tooltip_text("Commit-Nachricht eingeben (Strg+Enter zum Ausführen des Commits)");
+    m_txt_commit_message.set_tooltip_text(_("Commit-Nachricht eingeben (Strg+Enter zum Ausführen des Commits)"));
     m_txt_commit_message.get_buffer()->signal_changed().connect(
         sigc::mem_fun(*this, &GitPanel::update_commit_sensitivity)
     );
@@ -184,9 +195,10 @@ void GitPanel::setup_ui() {
 
     m_commit_box.append(m_msg_scrolled);
 
+    m_btn_commit.set_label(_("✓ Commit"));
     m_btn_commit.add_css_class("suggested-action");
     m_btn_commit.set_sensitive(false);
-    m_btn_commit.set_tooltip_text("Commit mit gestagten Änderungen erstellen (Strg+Enter)");
+    m_btn_commit.set_tooltip_text(_("Commit mit gestagten Änderungen erstellen (Strg+Enter)"));
     m_btn_commit.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::on_commit_clicked));
 
     m_lbl_status.set_hexpand(true);
@@ -206,7 +218,7 @@ void GitPanel::setup_ui() {
 void GitPanel::setup_tree_columns() {
     auto renderer_name = Gtk::manage(new Gtk::CellRendererText());
     renderer_name->property_ellipsize() = Pango::EllipsizeMode::END;
-    int col_file_idx = m_tree_view.append_column("Änderungen", *renderer_name);
+    int col_file_idx = m_tree_view.append_column(_("Änderungen"), *renderer_name);
     m_col_file = m_tree_view.get_column(col_file_idx - 1);
     if (m_col_file) {
         m_col_file->set_resizable(true);
@@ -235,7 +247,7 @@ void GitPanel::setup_tree_columns() {
 
     auto renderer_status = Gtk::manage(new Gtk::CellRendererText());
     renderer_status->property_alignment() = Pango::Alignment::CENTER;
-    int col_status_idx = m_tree_view.append_column("Status", *renderer_status);
+    int col_status_idx = m_tree_view.append_column(_("Status"), *renderer_status);
     m_col_status = m_tree_view.get_column(col_status_idx - 1);
     if (m_col_status) {
         m_col_status->set_resizable(false);
@@ -300,9 +312,9 @@ void GitPanel::setup_context_menu() {
     m_action_group->add_action("discard", [this]() {
         if (m_context_target_path.empty()) return;
 
-        auto dialog = Gtk::AlertDialog::create("Änderungen verwerfen");
-        dialog->set_message("Möchtest du alle lokalen Änderungen in \"" + m_context_target_path + "\" unwiderruflich verwerfen?");
-        dialog->set_buttons({"Abbrechen", "Verwerfen"});
+        auto dialog = Gtk::AlertDialog::create(_("Änderungen verwerfen"));
+        dialog->set_message(_("Möchtest du alle lokalen Änderungen unwiderruflich verwerfen?"));
+        dialog->set_buttons({_("Abbrechen"), _("Verwerfen")});
         dialog->set_cancel_button(0);
         dialog->set_default_button(1);
 
@@ -345,7 +357,7 @@ void GitPanel::init_repo() {
         m_signal_git_changed.emit();
     } else {
         core::LogManager::getInstance().logError("Initialisierung des Git-Repositories fehlgeschlagen.");
-        m_lbl_status.set_text("Fehler bei 'git init'!");
+        m_lbl_status.set_text(_("Fehler bei 'git init'!"));
     }
 }
 
@@ -375,7 +387,7 @@ void GitPanel::fetch() {
 
 void GitPanel::generate_ai_commit_message() {
     if (!m_git_controller.isGitRepo()) {
-        m_lbl_status.set_text("Kein Git-Repository.");
+        m_lbl_status.set_text(_("Kein Git-Repository."));
         return;
     }
 
@@ -385,7 +397,7 @@ void GitPanel::generate_ai_commit_message() {
     }
 
     if (diff.empty()) {
-        m_lbl_status.set_text("Keine Änderungen für KI-Vorschlag vorhanden.");
+        m_lbl_status.set_text(_("Keine Änderungen für KI-Vorschlag vorhanden."));
         return;
     }
 
@@ -394,7 +406,7 @@ void GitPanel::generate_ai_commit_message() {
     }
 
     m_btn_ai_msg.set_sensitive(false);
-    m_lbl_status.set_text("Generiere KI-Commit-Message...");
+    m_lbl_status.set_text(_("Generiere KI-Commit-Message..."));
 
     std::thread([this, diff]() {
         try {
@@ -444,7 +456,7 @@ void GitPanel::generate_ai_commit_message() {
                 m_txt_commit_message.get_buffer()->set_text(response);
                 m_btn_ai_msg.set_sensitive(true);
                 update_commit_sensitivity();
-                m_lbl_status.set_text("✓ KI-Vorschlag eingefügt.");
+                m_lbl_status.set_text(_("✓ KI-Vorschlag eingefügt."));
                 core::LogManager::getInstance().logInfo("KI-Commit-Message generiert: " + response);
                 return false;
             });
@@ -452,7 +464,7 @@ void GitPanel::generate_ai_commit_message() {
             std::string err = e.what();
             Glib::signal_idle().connect([this, err]() {
                 m_btn_ai_msg.set_sensitive(true);
-                m_lbl_status.set_text("Fehler bei KI-Generierung.");
+                m_lbl_status.set_text(_("Fehler bei KI-Generierung."));
                 core::LogManager::getInstance().logWarning("KI-Commit-Message Fehler: " + err);
                 return false;
             });
@@ -480,7 +492,7 @@ void GitPanel::refresh() {
         m_commit_box.set_visible(false);
 
         m_is_updating_branch_dropdown = true;
-        m_branch_list = Gtk::StringList::create({"Kein Git-Repository"});
+        m_branch_list = Gtk::StringList::create({_("Kein Git-Repository")});
         m_branch_dropdown.set_model(m_branch_list);
         m_branch_dropdown.set_sensitive(false);
         m_is_updating_branch_dropdown = false;
@@ -492,7 +504,7 @@ void GitPanel::refresh() {
         m_btn_unstage_all.set_sensitive(false);
         m_btn_commit.set_sensitive(false);
         m_btn_ai_msg.set_sensitive(false);
-        m_lbl_status.set_text("Verzeichnis nicht unter Versionskontrolle.");
+        m_lbl_status.set_text(_("Verzeichnis nicht unter Versionskontrolle."));
         return;
     }
 
@@ -550,23 +562,23 @@ void GitPanel::refresh() {
         m_lbl_sync_info.set_tooltip_text("Commits: " + std::to_string(status.ahead) + " voraus (ahead), " +
                                          std::to_string(status.behind) + " hinterher (behind)");
     } else if (!status.upstream_branch.empty()) {
-        m_lbl_sync_info.set_text("✓ Sync");
+        m_lbl_sync_info.set_text(_("✓ Sync"));
         m_lbl_sync_info.set_tooltip_text("Branch ist synchron mit " + status.upstream_branch);
     } else {
-        m_lbl_sync_info.set_text("Lokal");
-        m_lbl_sync_info.set_tooltip_text("Kein Upstream-Tracking eingerichtet.");
+        m_lbl_sync_info.set_text(_("Lokal"));
+        m_lbl_sync_info.set_tooltip_text(_("Kein Upstream-Tracking eingerichtet."));
     }
 
     // 3. Staging-Baum aufbauen
     auto staged_group_iter = m_tree_model->append();
-    (*staged_group_iter)[m_columns.m_col_display_name] = "Bereitgestellte Änderungen";
+    (*staged_group_iter)[m_columns.m_col_display_name] = _("Bereitgestellte Änderungen");
     (*staged_group_iter)[m_columns.m_col_path] = "";
     (*staged_group_iter)[m_columns.m_col_status_code] = "";
     (*staged_group_iter)[m_columns.m_col_is_group] = true;
     (*staged_group_iter)[m_columns.m_col_is_staged] = true;
 
     auto unstaged_group_iter = m_tree_model->append();
-    (*unstaged_group_iter)[m_columns.m_col_display_name] = "Änderungen";
+    (*unstaged_group_iter)[m_columns.m_col_display_name] = _("Änderungen");
     (*unstaged_group_iter)[m_columns.m_col_path] = "";
     (*unstaged_group_iter)[m_columns.m_col_status_code] = "";
     (*unstaged_group_iter)[m_columns.m_col_is_group] = true;
@@ -606,18 +618,16 @@ void GitPanel::refresh() {
     update_commit_sensitivity();
 
     if (m_staged_count == 0 && m_unstaged_count == 0) {
-        m_lbl_status.set_text("Keine Änderungen (sauber).");
+        m_lbl_status.set_text(_("Keine Änderungen (sauber)."));
     } else {
-        m_lbl_status.set_text(std::to_string(m_staged_count) + " bereitgestellt, " +
-                              std::to_string(m_unstaged_count) + " ungestaged.");
+        m_lbl_status.set_text(std::to_string(m_staged_count) + " " + _("bereitgestellt") + ", " +
+                              std::to_string(m_unstaged_count) + " " + _("ungestaged."));
     }
 }
 
 void GitPanel::on_branch_selected() {
     if (m_is_updating_branch_dropdown) return;
 
-    // Entkopplung vom synchronen GtkListView/GtkDropDown-Aktivierungshandler via connect_once,
-    // um Use-After-Free und Reentrancy-Bugs in gtk_list_view_activate_item vollständig zu verhindern.
     Glib::signal_idle().connect_once([this]() {
         if (m_is_updating_branch_dropdown) return;
 
@@ -638,7 +648,7 @@ void GitPanel::on_branch_selected() {
             m_signal_git_changed.emit();
         } else {
             core::LogManager::getInstance().logError("Fehler beim Wechseln auf Branch '" + target + "'. Möglicherweise ungespeicherte Konflikte vorhanden.");
-            m_lbl_status.set_text("Fehler beim Branch-Wechsel!");
+            m_lbl_status.set_text(_("Fehler beim Branch-Wechsel!"));
             refresh();
         }
     });
@@ -646,7 +656,7 @@ void GitPanel::on_branch_selected() {
 
 void GitPanel::on_new_branch_clicked() {
     auto dialog = new Gtk::Window();
-    dialog->set_title("Neuen Git-Branch erstellen");
+    dialog->set_title(_("Neuen Git-Branch erstellen"));
     dialog->set_default_size(360, 150);
     dialog->set_modal(true);
 
@@ -658,27 +668,27 @@ void GitPanel::on_new_branch_clicked() {
     box->set_margin(14);
     dialog->set_child(*box);
 
-    auto lbl = Gtk::manage(new Gtk::Label("Name des neuen Branches:", Gtk::Align::START));
+    auto lbl = Gtk::manage(new Gtk::Label(_("Name des neuen Branches:"), Gtk::Align::START));
     box->append(*lbl);
 
     auto entry = Gtk::manage(new Gtk::Entry());
-    entry->set_placeholder_text("z. B. feature/ui-sync");
-    entry->set_tooltip_text("Name des neuen Arbeits-Branches eingeben");
+    entry->set_placeholder_text(_("z. B. feature/ui-sync"));
+    entry->set_tooltip_text(_("Name des neuen Arbeits-Branches eingeben"));
     entry->set_activates_default(true);
     box->append(*entry);
 
-    auto chk_checkout = Gtk::manage(new Gtk::CheckButton("Direkt auf neuen Branch wechseln"));
-    chk_checkout->set_tooltip_text("Nach der Erstellung sofort auf den neuen Branch wechseln");
+    auto chk_checkout = Gtk::manage(new Gtk::CheckButton(_("Direkt auf neuen Branch wechseln")));
+    chk_checkout->set_tooltip_text(_("Nach der Erstellung sofort auf den neuen Branch wechseln"));
     chk_checkout->set_active(true);
     box->append(*chk_checkout);
 
     auto btn_box = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 8));
     btn_box->set_halign(Gtk::Align::END);
 
-    auto btn_cancel = Gtk::manage(new Gtk::Button("Abbrechen"));
-    btn_cancel->set_tooltip_text("Branch-Erstellung abbrechen");
-    auto btn_ok = Gtk::manage(new Gtk::Button("Erstellen"));
-    btn_ok->set_tooltip_text("Neuen Branch erstellen");
+    auto btn_cancel = Gtk::manage(new Gtk::Button(_("Abbrechen")));
+    btn_cancel->set_tooltip_text(_("Branch-Erstellung abbrechen"));
+    auto btn_ok = Gtk::manage(new Gtk::Button(_("Erstellen")));
+    btn_ok->set_tooltip_text(_("Neuen Branch erstellen"));
     btn_ok->add_css_class("suggested-action");
 
     btn_cancel->signal_clicked().connect([dialog]() {
@@ -722,7 +732,7 @@ void GitPanel::on_new_branch_clicked() {
 
 void GitPanel::on_fetch_clicked() {
     set_remote_buttons_sensitive(false);
-    m_lbl_status.set_text("Führe 'git fetch' aus...");
+    m_lbl_status.set_text(_("Führe 'git fetch' aus..."));
 
     std::thread([this]() {
         std::string out;
@@ -731,10 +741,10 @@ void GitPanel::on_fetch_clicked() {
             set_remote_buttons_sensitive(true);
             if (ok) {
                 core::LogManager::getInstance().logInfo("Git Fetch erfolgreich ausgeführt.\n" + out);
-                m_lbl_status.set_text("✓ Fetch erfolgreich.");
+                m_lbl_status.set_text(_("✓ Fetch erfolgreich."));
             } else {
                 core::LogManager::getInstance().logWarning("Git Fetch fehlgeschlagen:\n" + out);
-                m_lbl_status.set_text("Fehler bei Fetch.");
+                m_lbl_status.set_text(_("Fehler bei Fetch."));
             }
             refresh();
             m_signal_git_changed.emit();
@@ -745,7 +755,7 @@ void GitPanel::on_fetch_clicked() {
 
 void GitPanel::on_pull_clicked() {
     set_remote_buttons_sensitive(false);
-    m_lbl_status.set_text("Führe 'git pull' aus...");
+    m_lbl_status.set_text(_("Führe 'git pull' aus..."));
 
     std::thread([this]() {
         std::string out;
@@ -754,10 +764,10 @@ void GitPanel::on_pull_clicked() {
             set_remote_buttons_sensitive(true);
             if (ok) {
                 core::LogManager::getInstance().logInfo("Git Pull erfolgreich ausgeführt.\n" + out);
-                m_lbl_status.set_text("✓ Pull erfolgreich.");
+                m_lbl_status.set_text(_("✓ Pull erfolgreich."));
             } else {
                 core::LogManager::getInstance().logWarning("Git Pull fehlgeschlagen:\n" + out);
-                m_lbl_status.set_text("Fehler bei Pull.");
+                m_lbl_status.set_text(_("Fehler bei Pull."));
             }
             refresh();
             m_signal_git_changed.emit();
@@ -768,7 +778,7 @@ void GitPanel::on_pull_clicked() {
 
 void GitPanel::on_push_clicked() {
     set_remote_buttons_sensitive(false);
-    m_lbl_status.set_text("Führe 'git push' aus...");
+    m_lbl_status.set_text(_("Führe 'git push' aus..."));
 
     std::thread([this]() {
         std::string out;
@@ -777,10 +787,10 @@ void GitPanel::on_push_clicked() {
             set_remote_buttons_sensitive(true);
             if (ok) {
                 core::LogManager::getInstance().logInfo("Git Push erfolgreich ausgeführt.\n" + out);
-                m_lbl_status.set_text("✓ Push erfolgreich.");
+                m_lbl_status.set_text(_("✓ Push erfolgreich."));
             } else {
                 core::LogManager::getInstance().logWarning("Git Push fehlgeschlagen:\n" + out);
-                m_lbl_status.set_text("Fehler bei Push.");
+                m_lbl_status.set_text(_("Fehler bei Push."));
             }
             refresh();
             m_signal_git_changed.emit();
@@ -862,13 +872,13 @@ void GitPanel::on_right_click(int, double x, double y) {
     m_context_target_is_staged = row[m_columns.m_col_is_staged];
 
     auto menu = Gio::Menu::create();
-    menu->append("Datei öffnen", "gitpanel.open");
+    menu->append(_("Datei öffnen"), "gitpanel.open");
 
     if (m_context_target_is_staged) {
-        menu->append("Aus Staging entfernen (Unstage)", "gitpanel.unstage");
+        menu->append(_("Aus Staging entfernen (Unstage)"), "gitpanel.unstage");
     } else {
-        menu->append("Änderungen stagen (+)", "gitpanel.stage");
-        menu->append("Änderungen verwerfen", "gitpanel.discard");
+        menu->append(_("Änderungen stagen (+)"), "gitpanel.stage");
+        menu->append(_("Änderungen verwerfen"), "gitpanel.discard");
     }
 
     if (m_popover_menu) {
@@ -928,28 +938,28 @@ void GitPanel::on_commit_clicked() {
     trim(msg);
 
     if (msg.empty()) {
-        m_lbl_status.set_text("Fehler: Bitte eine Commit-Nachricht eingeben.");
+        m_lbl_status.set_text(_("Fehler: Bitte eine Commit-Nachricht eingeben."));
         return;
     }
 
     if (m_staged_count == 0) {
-        m_lbl_status.set_text("Fehler: Keine Änderungen im Staging-Bereich.");
+        m_lbl_status.set_text(_("Fehler: Keine Änderungen im Staging-Bereich."));
         return;
     }
 
     if (m_git_controller.commit(msg)) {
         buf->set_text("");
-        m_lbl_status.set_text("✓ Commit erfolgreich erstellt!");
+        m_lbl_status.set_text(_("✓ Commit erfolgreich erstellt!"));
         refresh();
         m_signal_git_changed.emit();
 
         Glib::signal_timeout().connect_once([this]() {
             if (m_staged_count == 0 && m_unstaged_count == 0) {
-                m_lbl_status.set_text("Keine Änderungen (sauber).");
+                m_lbl_status.set_text(_("Keine Änderungen (sauber)."));
             }
         }, 3500);
     } else {
-        m_lbl_status.set_text("Fehler beim Erstellen des Commits.");
+        m_lbl_status.set_text(_("Fehler beim Erstellen des Commits."));
     }
 }
 

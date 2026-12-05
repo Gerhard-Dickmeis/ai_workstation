@@ -8,6 +8,7 @@
 #include "gui/ChatView.hpp"
 #include "ConfigManager.hpp"
 #include "core/FileExtractor.hpp"
+#include "core/I18n.h"
 #include <giomm/file.h>
 #include <glibmm/datetime.h>
 #include <nlohmann/json.hpp>
@@ -58,21 +59,21 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     set_margin(6);
 
     // Rollback-Button
-    m_BtnRollback.set_label("↩ Rollback");
-    m_BtnRollback.set_tooltip_text("Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine Sicherung vorhanden)");
+    m_BtnRollback.set_label(_("↩ Rollback"));
+    m_BtnRollback.set_tooltip_text(_("Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine Sicherung vorhanden)"));
     m_TopBar.append(m_BtnRollback);
     m_BtnRollback.set_sensitive(false);
     m_BtnRollback.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_rollback_clicked));
 
     // Verlauf leeren
-    m_BtnClearHistory.set_label("🗑 Verlauf leeren");
-    m_BtnClearHistory.set_tooltip_text("Löscht den Chatverlauf und verschiebt die Sitzung in den Papierkorb");
+    m_BtnClearHistory.set_label(_("🗑 Verlauf leeren"));
+    m_BtnClearHistory.set_tooltip_text(_("Löscht den Chatverlauf und verschiebt die Sitzung in den Papierkorb"));
     m_TopBar.append(m_BtnClearHistory);
     m_BtnClearHistory.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_clear_history_clicked));
 
     // Kontext-Checkbox
-    m_ChkIncludeContext.set_label("Kontext anhängen");
-    m_ChkIncludeContext.set_tooltip_text("Hängt den Quellcode der aktuell im Editor aktiven Datei an jede Anfrage an");
+    m_ChkIncludeContext.set_label(_("Kontext anhängen"));
+    m_ChkIncludeContext.set_tooltip_text(_("Hängt den Quellcode der aktuell im Editor aktiven Datei an jede Anfrage an"));
     m_TopBar.append(m_ChkIncludeContext);
     m_ChkIncludeContext.set_active(true);
 
@@ -80,14 +81,14 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     m_BtnMic.set_label("🎤");
     m_BtnMic.set_visible(false);
     m_BtnMic.set_has_frame(false);
-    m_BtnMic.set_tooltip_text("Spracheingabe per Mikrofon in das Chat-Eingabefeld starten");
+    m_BtnMic.set_tooltip_text(_("Spracheingabe per Mikrofon in das Chat-Eingabefeld starten"));
     m_BtnMic.signal_clicked().connect([this]() {
         if (!m_VoiceEngine) return;
         if (m_VoiceEngine->is_listening()) {
             m_VoiceEngine->stop_listening();
             m_BtnMic.remove_css_class("workflow-running");
             m_BtnMic.set_label("🎤");
-            m_BtnMic.set_tooltip_text("Spracheingabe per Mikrofon in das Chat-Eingabefeld starten");
+            m_BtnMic.set_tooltip_text(_("Spracheingabe per Mikrofon in das Chat-Eingabefeld starten"));
         } else {
             m_VoiceEngine->set_transcription_callback([this](const std::string& text) {
                 Glib::signal_idle().connect([this, text]() {
@@ -101,7 +102,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
             m_VoiceEngine->start_listening();
             m_BtnMic.add_css_class("workflow-running");
             m_BtnMic.set_label("🔴");
-            m_BtnMic.set_tooltip_text("Spracheingabe stoppen (Aufnahme aktiv...)");
+            m_BtnMic.set_tooltip_text(_("Spracheingabe stoppen (Aufnahme aktiv...)"));
         }
     });
     m_TopBar.append(m_BtnMic);
@@ -129,15 +130,15 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
 
     m_InputTextView.set_vexpand(false);
     m_InputTextView.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
-    m_InputTextView.set_tooltip_text("Prompt-Eingabe (Strg+V für Zwischenablage-Bilder, Drag-and-Drop für Dateien unterstützt)");
+    m_InputTextView.set_tooltip_text(_("Prompt-Eingabe (Strg+V für Zwischenablage-Bilder, Drag-and-Drop für Dateien unterstützt)"));
     auto inputScroll = Gtk::manage(new Gtk::ScrolledWindow());
     inputScroll->set_child(m_InputTextView);
     inputScroll->set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
     inputScroll->set_hexpand(true);
     inputScroll->set_size_request(-1, 60);
 
-    m_BtnSend.set_label("Senden ➤");
-    m_BtnSend.set_tooltip_text("Prompt an das KI-Modell absenden");
+    m_BtnSend.set_label(_("Senden ➤"));
+    m_BtnSend.set_tooltip_text(_("Prompt an das KI-Modell absenden"));
     m_BtnSend.signal_clicked().connect(sigc::mem_fun(*this, &ChatView::on_send_clicked));
     m_InputBox.append(*inputScroll);
     m_InputBox.append(m_BtnSend);
@@ -158,10 +159,10 @@ void ChatView::update_speaker_button_ui() {
     m_LblSpeaker.set_use_markup(true);
     if (m_AutoSpeakEnabled) {
         m_LblSpeaker.set_markup("<span foreground='#2ecc71' font='14'>🔊</span>");
-        m_BtnSpeaker.set_tooltip_text("Automatische Sprachausgabe: Aktiviert (Klicken zum Stummschalten)");
+        m_BtnSpeaker.set_tooltip_text(_("Automatische Sprachausgabe: Aktiviert (Klicken zum Stummschalten)"));
     } else {
         m_LblSpeaker.set_markup("<span foreground='#e74c3c' font='14'>🔇</span>");
-        m_BtnSpeaker.set_tooltip_text("Automatische Sprachausgabe: Stummgeschaltet (Klicken zum Aktivieren)");
+        m_BtnSpeaker.set_tooltip_text(_("Automatische Sprachausgabe: Stummgeschaltet (Klicken zum Aktivieren)"));
     }
 }
 
@@ -277,7 +278,7 @@ void ChatView::load_history() {
                         std::string content = item["content"].get<std::string>();
                         m_History.push_back({role, content});
 
-                        std::string displaySender = (role == "assistant") ? "Gemini" : "Du";
+                        std::string displaySender = (role == "assistant") ? "Gemini" : _("Du");
                         append_message(displaySender, content, (role == "assistant") ? content : "");
                     }
                 }
@@ -307,7 +308,7 @@ void ChatView::on_clear_history_clicked() {
             std::filesystem::remove(sessionPath, ec);
         }
     }
-    append_message("System", "[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben.");
+    append_message("System", _("[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben."));
 }
 
 void ChatView::set_project_dir(const std::string& dir) {
@@ -340,9 +341,9 @@ void ChatView::on_rollback_clicked() {
     IniConfig config;
     AgentExecutor executor(m_ProjectDir, config);
     executor.rollback(m_LastBackupTimestamp);
-    append_message("System", "↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: " + m_LastBackupTimestamp + ")");
+    append_message("System", _("↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: ") + m_LastBackupTimestamp + ")");
     m_BtnRollback.set_sensitive(false);
-    m_BtnRollback.set_tooltip_text("Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine Sicherung vorhanden)");
+    m_BtnRollback.set_tooltip_text(_("Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine Sicherung vorhanden)"));
     m_LastBackupTimestamp.clear();
 
     if (m_ActiveFilepathProvider && m_FileReloader) {
@@ -365,18 +366,18 @@ void ChatView::show_red_flag_report(const RedFlagReport& report) {
     cardBox->set_margin_bottom(12);
 
     auto lblTitle = Gtk::manage(new Gtk::Label());
-    lblTitle->set_markup("<span foreground='#e74c3c' font='14' weight='bold'>🚩 4-PUNKTE-LAGEBERICHT: ROTE FAHNE</span>");
+    lblTitle->set_markup(std::string("<span foreground='#e74c3c' font='14' weight='bold'>") + _("🚩 4-PUNKTE-LAGEBERICHT: ROTE FAHNE") + "</span>");
     lblTitle->set_halign(Gtk::Align::START);
     cardBox->append(*lblTitle);
 
     std::string reportText =
-        "<b>1. Wo stehen wir?</b>\n" + report.currentPosition + "\n\n" +
-        "<b>2. Was ist das Problem?</b>\n" + report.problemDescription + "\n\n" +
-        "<b>3. Warum stoppe ich?</b>\n" + report.stopReason + "\n\n" +
-        "<b>4. Optionen zur Auswahl:</b>\n" +
-        "  [1] Weiterer Versuch mit individuellem Hinweis\n" +
-        "  [2] Diesen Teilschritt überspringen und fortfahren\n" +
-        "  [3] Rollback zum vorherigen Checkpoint";
+        "<b>" + std::string(_("1. Wo stehen wir?")) + "</b>\n" + report.currentPosition + "\n\n" +
+        "<b>" + std::string(_("2. Was ist das Problem?")) + "</b>\n" + report.problemDescription + "\n\n" +
+        "<b>" + std::string(_("3. Warum stoppe ich?")) + "</b>\n" + report.stopReason + "\n\n" +
+        "<b>" + std::string(_("4. Optionen zur Auswahl:")) + "</b>\n" +
+        _("  [1] Weiterer Versuch mit individuellem Hinweis") + "\n" +
+        _("  [2] Diesen Teilschritt überspringen und fortfahren") + "\n" +
+        _("  [3] Rollback zum vorherigen Checkpoint");
 
     auto lblContent = Gtk::manage(new Gtk::Label());
     lblContent->set_markup(reportText);
@@ -386,14 +387,14 @@ void ChatView::show_red_flag_report(const RedFlagReport& report) {
     cardBox->append(*lblContent);
 
     auto btnActionBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 8));
-    auto btnOption1 = Gtk::manage(new Gtk::Button("[1] Mit Hinweis wiederholen"));
-    btnOption1->set_tooltip_text("Setzt den Prompt auf 'Hinweis: ' – gib im Eingabefeld eine Instruktion zur Lösung ein");
+    auto btnOption1 = Gtk::manage(new Gtk::Button(_("[1] Mit Hinweis wiederholen")));
+    btnOption1->set_tooltip_text(_("Setzt den Prompt auf 'Hinweis: ' – gib im Eingabefeld eine Instruktion zur Lösung ein"));
 
-    auto btnOption2 = Gtk::manage(new Gtk::Button("[2] Schritt überspringen"));
-    btnOption2->set_tooltip_text("Überspringt die aktuelle Etappe und setzt die Arbeit mit dem nächsten Teilschritt fort");
+    auto btnOption2 = Gtk::manage(new Gtk::Button(_("[2] Schritt überspringen")));
+    btnOption2->set_tooltip_text(_("Überspringt die aktuelle Etappe und setzt die Arbeit mit dem nächsten Teilschritt fort"));
 
-    auto btnOption3 = Gtk::manage(new Gtk::Button("[3] Rollback"));
-    btnOption3->set_tooltip_text("Verwirft alle Änderungen dieses Teilschritts und stellt den vorherigen Sicherungspunkt wieder her");
+    auto btnOption3 = Gtk::manage(new Gtk::Button(_("[3] Rollback")));
+    btnOption3->set_tooltip_text(_("Verwirft alle Änderungen dieses Teilschritts und stellt den vorherigen Sicherungspunkt wieder her"));
 
     btnOption1->signal_clicked().connect([this]() {
         auto buffer = m_InputTextView.get_buffer();
@@ -403,7 +404,7 @@ void ChatView::show_red_flag_report(const RedFlagReport& report) {
 
     btnOption2->signal_clicked().connect([this, cardBox]() {
         m_RedFlagActive = false;
-        append_message("Du", "[2] Diesen Teilschritt überspringen");
+        append_message(_("Du"), _("[2] Diesen Teilschritt überspringen"));
         if (m_RedFlagResolver) {
             m_RedFlagResolver(2, "");
         }
@@ -411,7 +412,7 @@ void ChatView::show_red_flag_report(const RedFlagReport& report) {
 
     btnOption3->signal_clicked().connect([this, cardBox]() {
         m_RedFlagActive = false;
-        append_message("Du", "[3] Rollback zum vorherigen Checkpoint");
+        append_message(_("Du"), _("[3] Rollback zum vorherigen Checkpoint"));
         if (m_RedFlagResolver) {
             m_RedFlagResolver(3, "");
         }
@@ -435,7 +436,7 @@ void ChatView::on_send_clicked() {
     // Wenn Rote Fahne aktiv ist, Dialogantwort als Kurskorrektur interpretieren
     if (m_RedFlagActive) {
         m_RedFlagActive = false;
-        append_message("Du", text);
+        append_message(_("Du"), text);
 
         std::string trimmed = text;
         trimmed.erase(0, trimmed.find_first_not_of(" \t\r\n"));
@@ -455,7 +456,7 @@ void ChatView::on_send_clicked() {
                 hint = hint.substr(hint.find_first_of(" \t\n\r") != std::string::npos ? hint.find_first_of(" \t\n\r") + 1 : 1);
             }
             hint.erase(0, hint.find_first_not_of(" \t\r\n"));
-            append_message("Data", "Verstanden. Ich nehme die Arbeit an dieser Etappe mit deinem Hinweis wieder auf...");
+            append_message("Data", _("Verstanden. Ich nehme die Arbeit an dieser Etappe mit deinem Hinweis wieder auf..."));
             if (m_RedFlagResolver) m_RedFlagResolver(1, hint);
             return;
         }
@@ -466,13 +467,13 @@ void ChatView::on_send_clicked() {
         context_code = m_ContextProvider();
     }
 
-    append_message("Du", text);
+    append_message(_("Du"), text);
     send_message_async(text, context_code);
 }
 
 void ChatView::send_message_async(const std::string& user_text, const std::string& context_code) {
     m_BtnSend.set_sensitive(false);
-    m_BtnSend.set_tooltip_text("KI-Antwort wird generiert... bitte warten");
+    m_BtnSend.set_tooltip_text(_("KI-Antwort wird generiert... bitte warten"));
 
     std::string activeFilepath = "";
     if (m_ActiveFilepathProvider) {
@@ -496,15 +497,15 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
     auto lblSender = Gtk::manage(new Gtk::Label("Gemini", Gtk::Align::START));
     lblSender->set_markup("<b>Gemini</b>");
     waitingBox->append(*lblSender);
-    auto lblStatus = Gtk::manage(new Gtk::Label("⏳ <i>Generiert Antwort... bitte warten</i>", Gtk::Align::START));
-    lblStatus->set_use_markup(true);
+    auto lblStatus = Gtk::manage(new Gtk::Label("", Gtk::Align::START));
+    lblStatus->set_markup(std::string("⏳ <i>") + _("Generiert Antwort... bitte warten") + "</i>");
     waitingBox->append(*lblStatus);
     m_MessageContainer.append(*waitingBox);
 
     schedule_scroll_to_bottom(m_ScrolledWindow);
 
     if (m_VoiceEnabled && m_VoiceEngine && m_AutoSpeakEnabled) {
-        m_VoiceEngine->speak("Bitte warten...");
+        m_VoiceEngine->speak(_("Bitte warten..."));
     }
 
     std::vector<ChatMessage> requestPayload = m_History;
@@ -539,7 +540,7 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
 
                 append_message("Gemini", response, response);
                 m_BtnSend.set_sensitive(true);
-                m_BtnSend.set_tooltip_text("Prompt an das KI-Modell absenden");
+                m_BtnSend.set_tooltip_text(_("Prompt an das KI-Modell absenden"));
 
                 if (m_VoiceEnabled && m_VoiceEngine && m_AutoSpeakEnabled) {
                     std::string text_to_speak = strip_files_for_speech(response);
@@ -554,9 +555,9 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
             std::string err = e.what();
             Glib::signal_idle().connect([this, waitingBox, err]() {
                 m_MessageContainer.remove(*waitingBox);
-                append_message("System", "Fehler bei KI-Anfrage: " + err);
+                append_message("System", std::string(_("Fehler bei KI-Anfrage: ")) + err);
                 m_BtnSend.set_sensitive(true);
-                m_BtnSend.set_tooltip_text("Prompt an das KI-Modell absenden");
+                m_BtnSend.set_tooltip_text(_("Prompt an das KI-Modell absenden"));
                 return false;
             });
         }
@@ -568,7 +569,7 @@ void ChatView::apply_ai_files(const std::string& response) {
     AgentExecutor executor(m_ProjectDir, config);
     m_LastBackupTimestamp = executor.createBackupBeforeChange();
     m_BtnRollback.set_sensitive(true);
-    m_BtnRollback.set_tooltip_text("Stellt den Quellcode-Stand vor der letzten Änderung wieder her (Checkpoint: " + m_LastBackupTimestamp + ")");
+    m_BtnRollback.set_tooltip_text(_("Stellt den Quellcode-Stand vor der letzten Änderung wieder her (Checkpoint: ") + m_LastBackupTimestamp + ")");
     int updatedCount = 0;
     int blockedCount = 0;
 
@@ -599,9 +600,9 @@ void ChatView::apply_ai_files(const std::string& response) {
         }
     }
 
-    std::string summary = "[*] " + std::to_string(updatedCount) + " Quelldatei(en) übernommen und Editor aktualisiert.";
+    std::string summary = "[*] " + std::to_string(updatedCount) + " " + _("Quelldatei(en) übernommen und Editor aktualisiert.");
     if (blockedCount > 0) {
-        summary += " (" + std::to_string(blockedCount) + " ungültige Einträge ignoriert)";
+        summary += " (" + std::to_string(blockedCount) + " " + _("ungültige Einträge ignoriert") + ")";
     }
     append_message("System", summary);
 }
@@ -629,7 +630,7 @@ void ChatView::append_message(const std::string& sender, const std::string& text
     std::string badgeColor = "#7f8c8d";
     std::string badgeLetter = sender.empty() ? "?" : sender.substr(0, 1);
 
-    if (sender == "Du") {
+    if (sender == "Du" || sender == _("Du")) {
         badgeColor = "#2980b9";
         badgeLetter = "D";
     } else if (sender == "Gemini") {
@@ -681,8 +682,8 @@ void ChatView::append_message(const std::string& sender, const std::string& text
         rationaleBox->set_margin_start(14);
         rationaleBox->set_margin_bottom(4);
 
-        auto lblRationaleHeader = Gtk::manage(new Gtk::Label("💭 <i>Gedankengang / Rationale:</i>", Gtk::Align::START));
-        lblRationaleHeader->set_use_markup(true);
+        auto lblRationaleHeader = Gtk::manage(new Gtk::Label("", Gtk::Align::START));
+        lblRationaleHeader->set_markup(std::string("💭 <i>") + _("Gedankengang / Rationale:") + "</i>");
         rationaleBox->append(*lblRationaleHeader);
 
         auto lblRationale = Gtk::manage(new Gtk::Label(rationaleText, Gtk::Align::START));
@@ -702,8 +703,8 @@ void ChatView::append_message(const std::string& sender, const std::string& text
     // 4. Code-Übernahme-Aktion bei Gemini-Antworten
     if (sender == "Gemini" && !raw_response.empty() &&
         (raw_response.find("<file") != std::string::npos || raw_response.find("```") != std::string::npos)) {
-        auto btnApply = Gtk::manage(new Gtk::Button("Änderungen in Quellcode übernehmen"));
-        btnApply->set_tooltip_text("Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und aktualisiert den Editor");
+        auto btnApply = Gtk::manage(new Gtk::Button(_("Änderungen in Quellcode übernehmen")));
+        btnApply->set_tooltip_text(_("Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und aktualisiert den Editor"));
         btnApply->set_halign(Gtk::Align::START);
         btnApply->signal_clicked().connect([this, raw_response]() {
             apply_ai_files(raw_response);
@@ -759,9 +760,9 @@ void ChatView::handle_dropped_file(const std::string& filepath) {
             std::string new_input = current_input + (current_input.empty() ? "" : "\n") +
                                     "--- Datei: " + filename + " ---\n```cpp\n" + content + "\n```\n";
             buffer->set_text(new_input);
-            append_message("System", "[*] Quell-/Textdatei erfolgreich geladen: " + filename);
+            append_message("System", std::string(_("[*] Quell-/Textdatei erfolgreich geladen: ")) + filename);
         } catch (...) {
-            append_message("System", "[!] Konnte Datei nicht lesen: " + filename);
+            append_message("System", std::string(_("[!] Konnte Datei nicht lesen: ")) + filename);
         }
     } else if (ext == ".pdf") {
         std::string cmd = "pdftotext -layout \"" + filepath + "\" - 2>/dev/null";
@@ -778,14 +779,14 @@ void ChatView::handle_dropped_file(const std::string& filepath) {
             std::string new_input = current_input + (current_input.empty() ? "" : "\n") +
                                     "--- PDF-Inhalt (" + filename + ") ---\n" + pdf_text + "\n";
             buffer->set_text(new_input);
-            append_message("System", "[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: " + filename);
+            append_message("System", std::string(_("[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: ")) + filename);
         } else {
             buffer->set_text(current_input + (current_input.empty() ? "" : "\n") + "[PDF-Datei: " + filepath + "]");
-            append_message("System", "[!] Konnte keinen Text aus PDF extrahieren: " + filename);
+            append_message("System", std::string(_("[!] Konnte keinen Text aus PDF extrahieren: ")) + filename);
         }
     } else {
         buffer->set_text(current_input + (current_input.empty() ? "" : "\n") + "[Angehängte Datei: " + filepath + "]");
-        append_message("System", "[*] Datei bereitgestellt: " + filename);
+        append_message("System", std::string(_("[*] Datei bereitgestellt: ")) + filename);
     }
 }
 
@@ -817,7 +818,7 @@ void ChatView::setup_clipboard_paste() {
 
 void ChatView::handle_clipboard_image(const Glib::RefPtr<Gdk::Texture>& /*texture*/) {
     try {
-        append_message("System", "[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt.");
+        append_message("System", _("[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt."));
         auto buffer = m_InputTextView.get_buffer();
         buffer->set_text(buffer->get_text() + " [Screenshot eingefügt aus Zwischenablage]");
     } catch (const std::exception& e) {
