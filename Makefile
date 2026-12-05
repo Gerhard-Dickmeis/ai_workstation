@@ -229,6 +229,7 @@ rpm: touch-buildinfo mo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
 		"BuildRequires:  pkgconfig(libcurl)" \
 		"BuildRequires:  clang-devel" \
 		"BuildRequires:  gettext" \
+		"BuildRequires:  nlohmann-json-devel"\
 		"Requires:       glibc >= 2.34" \
 		"Requires:       libstdc++" \
 		"Requires:       gcc" \
@@ -274,7 +275,7 @@ rpm: touch-buildinfo mo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
 	@rpmbuild --define "_topdir $(CURDIR)/$(RPMBUILD_DIR)" -bb $(RPMBUILD_DIR)/SPECS/$(PKG_NAME).spec
 	@cp $(RPMBUILD_DIR)/RPMS/*/*.rpm $(BIN_DIR)/
 	@echo "[*] RPM-Paket erfolgreich erstellt in $(BIN_DIR)/"
-
+	
 # SRPM Packaging für Fedora
 srpm: | $(BIN_DIR)
 	@echo "[SRPM] Erstelle RPM-Buildumgebung..."

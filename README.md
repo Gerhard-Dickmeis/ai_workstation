@@ -42,6 +42,13 @@ Eine Portierung auf andere Betriebssysteme als Linux ist momentan nicht vorgeseh
 
 ## Installation & Kompilieren
 
+Wichtig: Es müssen noch diverse Entwicklungsmodule vorhanden sein.
+
+   ```bash
+   sudo dnf install gtkmm4.0-devel gtksourceview5-devel libcurl-devel clang-devel nlohmann-json-devel rpmbuild
+   ```
+   Das installiert notwendige Module, die zum Compilieren erforderlich sind.
+
 1. Repository klonen:
    ```bash
    git clone https://github.com/Gerhard-Dickmeis/ai_workstation.git
