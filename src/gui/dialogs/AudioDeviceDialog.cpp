@@ -2,8 +2,8 @@
  * @file AudioDeviceDialog.cpp
  * @brief Implementierung des Einstellungsdialogs zur Auswahl von Audio-Ausgabegeräten.
  */
-
 #include "gui/dialogs/AudioDeviceDialog.hpp"
+#include "core/I18n.h"
 #include "ConfigManager.hpp"
 #include "IniConfig.hpp"
 #include <gtkmm/stringlist.h>
@@ -16,7 +16,7 @@ namespace gui::dialogs {
 /**
  * @brief Ermittelt alle verfügbaren ALSA-Wiedergabegeräte auf dem System.
  *
- * Führt `aplay -l` über eine Pipe aus und analysiert die Ausgabe zeilenweise
+ * Führt ‘aplay -l‘ über eine Pipe aus und analysiert die Ausgabe zeilenweise
  * mittels regulärer Ausdrücke, um Soundkarten und Gerätenummern zu extrahieren.
  * Am Ende wird immer auch das ALSA-Standardgerät ("default") hinzugefügt.
  *
@@ -55,6 +55,7 @@ std::vector<AudioDeviceInfo> AudioDeviceDialog::queryAvailablePlaybackDevices() 
                 size_t last = s.find_last_not_of(" \t\r\n");
                 s = s.substr(first, (last - first + 1));
             };
+
             trim(card_name);
             trim(dev_name);
 
@@ -90,17 +91,17 @@ AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback
 
     m_MainBox.set_margin(16);
     set_child(m_MainBox);
+
     m_MainBox.append(m_Label);
 
     std::vector<Glib::ustring> display_names;
     for (const auto& dev : m_Devices) {
         display_names.push_back(dev.display_name);
     }
-
     auto string_list = Gtk::StringList::create(display_names);
     m_Dropdown.set_model(string_list);
     m_Dropdown.set_hexpand(true);
-    m_Dropdown.set_tooltip_text("ALSA-Wiedergabegerät für die Sprachausgabe (Piper TTS) auswählen");
+    m_Dropdown.set_tooltip_text(_("ALSA-Wiedergabegerät für die Sprachausgabe (Piper TTS) auswählen"));
 
     auto iniPath = ConfigManager::getConfigFile();
     IniConfig cfg;
@@ -118,7 +119,7 @@ AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback
     m_MainBox.append(m_Dropdown);
 
     m_BtnBox.set_halign(Gtk::Align::END);
-    m_BtnApply.set_tooltip_text("Ausgewähltes Audiogerät in projekt.ini übernehmen und aktivieren");
+    m_BtnApply.set_tooltip_text(_("Ausgewähltes Audiogerät in projekt.ini übernehmen und aktivieren"));
     m_BtnApply.signal_clicked().connect([this, iniPath]() {
         unsigned int idx = m_Dropdown.get_selected();
         if (idx < m_Devices.size()) {
@@ -137,7 +138,7 @@ AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback
         close();
     });
 
-    m_BtnCancel.set_tooltip_text("Geräteauswahl abbrechen und bisheriges Gerät beibehalten");
+    m_BtnCancel.set_tooltip_text(_("Geräteauswahl abbrechen und bisheriges Gerät beibehalten"));
     m_BtnCancel.signal_clicked().connect([this]() {
         close();
     });

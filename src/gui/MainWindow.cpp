@@ -14,6 +14,7 @@
 #include "core/Orchestrator.hpp"
 #include "core/AgentExecutor.hpp"
 #include "core/I18n.h"
+#include <glibmm/ustring.h>
 #include "ConfigManager.hpp"
 #include "IniConfig.hpp"
 #include "BuildInfo.hpp"
@@ -76,10 +77,12 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
     if (config.get("Gemini", "ModelId", "").empty()) { config.set("Gemini", "ModelId", "gemini-3.8-flash"); configChanged = true; }
     if (config.get("Gemini", "Timeout Seconds", "").empty()) { config.set("Gemini", "Timeout Seconds", 180); configChanged = true; }
 
-    // Llama-Defaults (Lokales LLM via Ollama)
-    if (config.get("Llama", "ModelId", "").empty()) { config.set("Llama", "ModelId", "llama3"); configChanged = true; }
-    if (config.get("Llama", "Endpoint", "").empty()) { config.set("Llama", "Endpoint", "http://localhost:11434/v1"); configChanged = true; }
-    if (config.get("Llama", "Timeout Seconds", "").empty()) { config.set("Llama", "Timeout Seconds", 180); configChanged = true; }
+    // Llama-Defaults: Nur ergänzen, wenn [Llama] bereits konfiguriert ist, um keine leeren Sektionen zu erzwingen
+    if (config.hasSection("Llama")) {
+        if (config.get("Llama", "ModelId", "").empty()) { config.set("Llama", "ModelId", "llama3"); configChanged = true; }
+        if (config.get("Llama", "Endpoint", "").empty()) { config.set("Llama", "Endpoint", "http://localhost:11434/v1"); configChanged = true; }
+        if (config.get("Llama", "Timeout Seconds", "").empty()) { config.set("Llama", "Timeout Seconds", 180); configChanged = true; }
+    }
 
     // Sprachsystem-Defaults
     if (config.get("Voice", "Enabled", "").empty()) { config.set("Voice", "Enabled", false); configChanged = true; }
@@ -200,8 +203,8 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         m_VoiceSystemEnabled = state;
         m_BtnMic.set_visible(m_VoiceSystemEnabled);
         m_BtnSpeaker.set_visible(m_VoiceSystemEnabled);
-        m_BtnMic.set_tooltip_text("Mikrofon-Diktat an Cursorposition im Quelltext starten");
-        m_BtnSpeaker.set_tooltip_text("Markierten Quelltext oder ab Cursorposition vorlesen");
+        m_BtnMic.set_tooltip_text(_("Mikrofon-Diktat an Cursorposition im Quelltext starten"));
+        m_BtnSpeaker.set_tooltip_text(_("Markierten Quelltext oder ab Cursorposition vorlesen"));
 
         IniConfig cfg;
         auto path = ConfigManager::getConfigFile();
@@ -271,6 +274,7 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
     callbacks.on_help_settings = [this]() {
         auto dialog = new gui::dialogs::SettingsDialog(*this, [this]() {
             logMessage("[*] Einstellungen und Orchestrator-Modus in projekt.ini aktualisiert.\n");
+            m_ChatView.update_llama_settings();
         });
         dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
         dialog->present();
@@ -294,13 +298,14 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         logMessage("[Voice] " + status + "\n");
         if (m_VoiceEngine) {
             Glib::signal_idle().connect([this]() {
-                if (m_VoiceEngine && m_VoiceEngine->is_speaking()) {
-                    m_BtnSpeaker.add_css_class("workflow-running");
-                    m_BtnSpeaker.set_tooltip_text("Sprachausgabe stoppen (Vorlesen läuft...)");
-                } else {
-                    m_BtnSpeaker.remove_css_class("workflow-running");
-                    m_BtnSpeaker.set_tooltip_text("Markierten Quelltext oder ab Cursorposition vorlesen");
-                }
+                // In m_VoiceEngine->set_status_callback:
+				if (m_VoiceEngine && m_VoiceEngine->is_speaking()) {
+					m_BtnSpeaker.add_css_class("workflow-running");
+					m_BtnSpeaker.set_tooltip_text(_("Sprachausgabe stoppen (Vorlesen läuft...)"));
+				} else {
+					m_BtnSpeaker.remove_css_class("workflow-running");
+					m_BtnSpeaker.set_tooltip_text(_("Markierten Quelltext oder ab Cursorposition vorlesen"));
+				}
                 return false;
             });
         }
@@ -477,20 +482,20 @@ void MainWindow::setupUI() {
 
     m_BtnRedFlag.set_label(_("🚩 Rote Fahne: Data benötigt Rücksprache"));
     m_BtnRedFlag.set_visible(false);
-    m_BtnRedFlag.set_tooltip_text("🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen");
+    m_BtnRedFlag.set_tooltip_text(_("🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen"));
     m_BtnRedFlag.signal_clicked().connect(sigc::mem_fun(*this, &MainWindow::on_red_flag_clicked));
     m_Toolbar.append(m_BtnRedFlag);
 
     m_BtnToggleChat.set_label(_("KI-Chat"));
     m_BtnToggleChat.set_active(false);
-    m_BtnToggleChat.set_tooltip_text("KI-Chat-Bereich einblenden");
+    m_BtnToggleChat.set_tooltip_text(_("KI-Chat-Bereich einblenden"));
     m_BtnToggleChat.signal_toggled().connect(sigc::mem_fun(*this, &MainWindow::on_toggle_chat));
     m_Toolbar.append(m_BtnToggleChat);
 
     // Git Branch Statusanzeige in der Werkzeugleiste
     m_BtnGitBranch.set_label(_("⎇ (kein Git)"));
     m_BtnGitBranch.add_css_class("git-branch-btn");
-    m_BtnGitBranch.set_tooltip_text("Git-Repository-Status und aktiver Branch (Klicken zum Öffnen des Git-Panels)");
+    m_BtnGitBranch.set_tooltip_text(_("Git-Repository-Status und aktiver Branch (Klicken zum Öffnen des Git-Panels)"));
     m_BtnGitBranch.signal_clicked().connect([this]() {
         m_LeftNotebook.set_current_page(1);
         m_GitPanel.refresh();
@@ -511,13 +516,13 @@ void MainWindow::setupUI() {
 
     m_BtnMic.set_visible(m_VoiceSystemEnabled);
     m_BtnMic.set_has_frame(false);
-    m_BtnMic.set_tooltip_text("Mikrofon-Diktat an Cursorposition im Quelltext starten");
+    m_BtnMic.set_tooltip_text(_("Mikrofon-Diktat an Cursorposition im Quelltext starten"));
     m_BtnMic.signal_clicked().connect([this]() {
         if (!m_VoiceEngine) return;
         if (m_VoiceEngine->is_listening()) {
             m_VoiceEngine->stop_listening();
             m_BtnMic.remove_css_class("workflow-running");
-            m_BtnMic.set_tooltip_text("Mikrofon-Diktat an Cursorposition im Quelltext starten");
+            m_BtnMic.set_tooltip_text(_("Mikrofon-Diktat an Cursorposition im Quelltext starten"));
             logMessage("[Voice] Diktat beendet.\n");
         } else {
             auto tab = m_EditorView.get_current_tab();
@@ -545,7 +550,7 @@ void MainWindow::setupUI() {
 
             m_VoiceEngine->start_listening();
             m_BtnMic.add_css_class("workflow-running");
-            m_BtnMic.set_tooltip_text("Mikrofon-Diktat beenden (Sprachaufnahme läuft...)");
+            m_BtnMic.set_tooltip_text(_("Mikrofon-Diktat beenden (Sprachaufnahme läuft...)"));
             logMessage("[Voice] Diktat im Editor gestartet...\n");
         }
     });
@@ -553,7 +558,7 @@ void MainWindow::setupUI() {
 
     m_BtnSpeaker.set_visible(m_VoiceSystemEnabled);
     m_BtnSpeaker.set_has_frame(false);
-    m_BtnSpeaker.set_tooltip_text("Markierten Quelltext oder ab Cursorposition vorlesen");
+    m_BtnSpeaker.set_tooltip_text(_("Markierten Quelltext oder ab Cursorposition vorlesen"));
     m_BtnSpeaker.signal_clicked().connect([this]() {
         on_voice_read_selection();
     });
@@ -576,12 +581,12 @@ void MainWindow::setupUI() {
 
     m_FileExplorer.set_vexpand(true);
     auto lblFiles = Gtk::manage(new Gtk::Label(_("Dateien")));
-    lblFiles->set_tooltip_text("Projekt-Dateibaum und Dateiverwaltung");
+    lblFiles->set_tooltip_text(_("Projekt-Dateibaum und Dateiverwaltung"));
     m_LeftNotebook.append_page(m_FileExplorer, *lblFiles);
 
     m_GitPanel.set_vexpand(true);
     auto lblGit = Gtk::manage(new Gtk::Label(_("Git")));
-    lblGit->set_tooltip_text("Git-Versionskontrolle: Staging, Commits, Branches und Remote-Synchronisation (Strg+Alt+G)");
+    lblGit->set_tooltip_text(_("Git-Versionskontrolle: Staging, Commits, Branches und Remote-Synchronisation (Strg+Alt+G)"));
     m_LeftNotebook.append_page(m_GitPanel, *lblGit);
 
     m_FileExplorer.set_on_file_selected([this](const std::string& filepath) {
@@ -698,11 +703,11 @@ void MainWindow::setupUI() {
 
     m_LogTextView.set_editable(false);
     m_LogTextView.set_monospace(true);
-    m_LogTextView.set_tooltip_text("Live-Protokoll der Workstation und Agenten-Aktivitäten");
+    m_LogTextView.set_tooltip_text(_("Live-Protokoll der Workstation und Agenten-Aktivitäten"));
     m_LogScrolledWindow.set_child(m_LogTextView);
     m_LogScrolledWindow.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
     m_LogFrame.set_child(m_LogScrolledWindow);
-    m_LogFrame.set_tooltip_text("Live-Protokoll der Workstation und Agenten-Aktivitäten");
+    m_LogFrame.set_tooltip_text(_("Live-Protokoll der Workstation und Agenten-Aktivitäten"));
     m_LogFrame.set_size_request(-1, 150);
     m_RightPaned.set_end_child(m_LogFrame);
 
@@ -730,7 +735,7 @@ void MainWindow::updateGitBranchStatus() {
 
     if (!m_GitController.isGitRepo()) {
         m_BtnGitBranch.set_label(_("⎇ (kein Git)"));
-        m_BtnGitBranch.set_tooltip_text("Projektverzeichnis ist kein Git-Repository (Klicken zum Überprüfen)");
+        m_BtnGitBranch.set_tooltip_text(_("Projektverzeichnis ist kein Git-Repository (Klicken zum Überprüfen)"));
         m_BtnGitBranch.set_sensitive(false);
         m_BtnGitBranch.remove_css_class("git-dirty");
         m_BtnGitBranch.remove_css_class("git-clean");
@@ -767,17 +772,21 @@ void MainWindow::updateGitBranchStatus() {
 
     m_BtnGitBranch.set_label(labelText);
 
-    std::string tooltip = "Git-Repository: " + currentProject + "\nBranch: " + branchName;
-    if (!status.upstream_branch.empty()) {
-        tooltip += "\nUpstream: " + status.upstream_branch;
-    }
-    if (status.ahead > 0 || status.behind > 0) {
-        tooltip += "\nAhead: " + std::to_string(status.ahead) + ", Behind: " + std::to_string(status.behind);
-    }
-    tooltip += "\nStatus: " + std::string(status.is_clean() ? "Sauber" : std::to_string(status.files.size()) + " modifizierte/ungetrackte Datei(en)");
-    tooltip += "\n(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)";
-    m_BtnGitBranch.set_tooltip_text(tooltip);
-
+	Glib::ustring tooltip = Glib::ustring::compose(_("Git-Repository: %1\nBranch: %2"), currentProject, branchName);
+	if (!status.upstream_branch.empty()) {
+		tooltip += Glib::ustring::compose(_("\nUpstream: %1"), status.upstream_branch);
+	}
+	if (status.ahead > 0 || status.behind > 0) {
+		tooltip += Glib::ustring::compose(_("\nAhead: %1, Behind: %2"), status.ahead, status.behind);
+	}
+	if (status.is_clean()) {
+		tooltip += _("\nStatus: Sauber");
+	} else {
+		tooltip += Glib::ustring::compose(
+		    _("\nStatus: %1 modifizierte/ungetrackte Datei(en)"), status.files.size());
+	}
+	tooltip += _("\n(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)");
+	m_BtnGitBranch.set_tooltip_text(tooltip);
     bool hasStaged = false;
     for (const auto& f : status.files) {
         if (f.staged) {
@@ -794,7 +803,8 @@ void MainWindow::updateGitBranchStatus() {
 void MainWindow::on_toggle_chat() {
     bool active = m_BtnToggleChat.get_active();
     m_ChatView.set_visible(active);
-    m_BtnToggleChat.set_tooltip_text(active ? "KI-Chat-Bereich ausblenden" : "KI-Chat-Bereich einblenden");
+    m_BtnToggleChat.set_tooltip_text(
+    active ? _("KI-Chat-Bereich ausblenden") : _("KI-Chat-Bereich einblenden"));
     logMessage(active ? "[*] KI-Chat-Fenster geöffnet.\n" : "[*] KI-Chat-Fenster geschlossen.\n");
 }
 
@@ -1074,12 +1084,12 @@ bool MainWindow::checkOrchestratorStatus() {
     bool redFlag = Orchestrator::hasActiveRedFlag(m_ProjectManager.getCurrentProjectPath());
     m_BtnRedFlag.set_visible(redFlag);
     if (redFlag) {
-        m_BtnRedFlag.add_css_class("red-flag-button");
-        m_BtnRedFlag.set_tooltip_text("🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen");
-    } else {
-        m_BtnRedFlag.remove_css_class("red-flag-button");
-        m_BtnRedFlag.set_tooltip_text("Keine Rote Fahne aktiv");
-    }
+    m_BtnRedFlag.add_css_class("red-flag-button");
+    m_BtnRedFlag.set_tooltip_text(_("🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen"));
+	} else {
+		m_BtnRedFlag.remove_css_class("red-flag-button");
+		m_BtnRedFlag.set_tooltip_text(_("Keine Rote Fahne aktiv"));
+	}
 
     if (++m_GitCheckCounter % 4 == 0) {
         updateGitBranchStatus();
@@ -1089,46 +1099,41 @@ bool MainWindow::checkOrchestratorStatus() {
 }
 
 void MainWindow::updateWorkflowButtons(bool isRunning) {
-    if (isRunning) {
-        m_BtnOrchestrator.set_label(_("Aufgabe stoppen"));
-        m_BtnOrchestrator.set_tooltip_text("Laufenden Orchestrator-Workflow stoppen und abbrechen");
-        m_BtnOrchestrator.set_sensitive(true);
-
-        m_BtnManager.set_sensitive(false);
-        m_BtnManager.set_tooltip_text("Architekt (inaktiv: Workflow läuft bereits)");
-
-        m_BtnDeveloper.set_sensitive(false);
-        m_BtnDeveloper.set_tooltip_text("Developer (inaktiv: Workflow läuft bereits)");
-
-        m_BtnTester.set_sensitive(false);
-        m_BtnTester.set_tooltip_text("Tester (inaktiv: Workflow läuft bereits)");
-
-        m_BtnDoc.set_sensitive(false);
-        m_BtnDoc.set_tooltip_text("Dokumenter (inaktiv: Workflow läuft bereits)");
-
-        m_BtnLoop.set_sensitive(false);
-        m_BtnLoop.set_tooltip_text("Loop (inaktiv: Workflow läuft bereits)");
-    } else {
-        m_BtnOrchestrator.set_label(_("Aufgabe starten"));
-        m_BtnOrchestrator.set_tooltip_text("Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via Orchestrator");
-        m_BtnOrchestrator.set_sensitive(true);
-
-        m_BtnManager.set_sensitive(true);
-        m_BtnManager.set_tooltip_text("Startet den Architekten zur Konzeption und Etappenplanung (docs/manager_concept.md)");
-
-        m_BtnDeveloper.set_sensitive(true);
-        m_BtnDeveloper.set_tooltip_text("Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts");
-
-        m_BtnTester.set_sensitive(true);
-        m_BtnTester.set_tooltip_text("Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)");
-
-        m_BtnDoc.set_sensitive(true);
-        m_BtnDoc.set_tooltip_text("Generiert die technische Projektdokumentation (docs/documentation.pdf)");
-
-        m_BtnLoop.set_sensitive(true);
-        m_BtnLoop.set_tooltip_text("Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)");
-    }
-
+   if (isRunning) {
+		m_BtnOrchestrator.set_label(_("Aufgabe stoppen"));
+		m_BtnOrchestrator.set_tooltip_text(_("Laufenden Orchestrator-Workflow stoppen und abbrechen"));
+		m_BtnOrchestrator.set_sensitive(true);
+		m_BtnManager.set_sensitive(false);
+		m_BtnManager.set_tooltip_text(_("Architekt (inaktiv: Workflow läuft bereits)"));
+		m_BtnDeveloper.set_sensitive(false);
+		m_BtnDeveloper.set_tooltip_text(_("Developer (inaktiv: Workflow läuft bereits)"));
+		m_BtnTester.set_sensitive(false);
+		m_BtnTester.set_tooltip_text(_("Tester (inaktiv: Workflow läuft bereits)"));
+		m_BtnDoc.set_sensitive(false);
+		m_BtnDoc.set_tooltip_text(_("Dokumenter (inaktiv: Workflow läuft bereits)"));
+		m_BtnLoop.set_sensitive(false);
+		m_BtnLoop.set_tooltip_text(_("Loop (inaktiv: Workflow läuft bereits)"));
+	} else {
+		m_BtnOrchestrator.set_label(_("Aufgabe starten"));
+		m_BtnOrchestrator.set_tooltip_text(
+		    _("Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via Orchestrator"));
+		m_BtnOrchestrator.set_sensitive(true);
+		m_BtnManager.set_sensitive(true);
+		m_BtnManager.set_tooltip_text(
+		    _("Startet den Architekten zur Konzeption und Etappenplanung (docs/manager_concept.md)"));
+		m_BtnDeveloper.set_sensitive(true);
+		m_BtnDeveloper.set_tooltip_text(
+		    _("Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts"));
+		m_BtnTester.set_sensitive(true);
+		m_BtnTester.set_tooltip_text(
+		    _("Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)"));
+		m_BtnDoc.set_sensitive(true);
+		m_BtnDoc.set_tooltip_text(
+		    _("Generiert die technische Projektdokumentation (docs/documentation.pdf)"));
+		m_BtnLoop.set_sensitive(true);
+		m_BtnLoop.set_tooltip_text(
+		    _("Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)"));
+	}
     if (m_ActionManager) {
         m_ActionManager->updateWorkflowSensitivities(isRunning);
     }

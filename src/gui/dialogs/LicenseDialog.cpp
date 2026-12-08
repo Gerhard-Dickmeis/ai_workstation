@@ -2,8 +2,8 @@
  * @file LicenseDialog.cpp
  * @brief Implementierung des Lizenz- und Haftungsausschluss-Dialogs.
  */
-
 #include "gui/dialogs/LicenseDialog.hpp"
+#include "core/I18n.h"
 
 namespace gui::dialogs {
 
@@ -48,6 +48,7 @@ const char* const kLicenseText =
     "LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n"
     "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n"
     "SOFTWARE.";
+
 } // namespace
 
 /**
@@ -74,14 +75,14 @@ LicenseDialog::LicenseDialog(Gtk::Window& parent) {
 
     m_TextView.set_editable(false);
     m_TextView.set_monospace(true);
-    m_TextView.set_tooltip_text("Volltext der MIT-Lizenz und des Haftungsausschlusses");
+    m_TextView.set_tooltip_text(_("Volltext der MIT-Lizenz und des Haftungsausschlusses"));
     m_TextView.get_buffer()->set_text(kLicenseText);
 
     m_ScrolledWindow.set_child(m_TextView);
     m_MainBox.append(m_ScrolledWindow);
 
     m_BottomBox.set_halign(Gtk::Align::END);
-    m_BtnClose.set_tooltip_text("Lizenzdialog schließen");
+    m_BtnClose.set_tooltip_text(_("Lizenzdialog schließen"));
     m_BtnClose.signal_clicked().connect([this]() {
         close();
     });

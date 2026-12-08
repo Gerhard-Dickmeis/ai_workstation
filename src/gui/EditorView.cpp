@@ -21,6 +21,7 @@
 
 #include <gtk/gtk.h>
 #include "gui/EditorView.hpp"
+#include <glibmm/ustring.h>
 #include "gui/ClangNavigator.hpp"
 #include "core/LogManager.h"
 #include "core/I18n.h"
@@ -137,29 +138,25 @@ EditorView::EditorView() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
     m_SearchBox.set_margin(8);
     m_SearchBox.set_name("SearchBox");
     m_SearchEntry.set_placeholder_text(_("Suchen nach..."));
-    m_SearchEntry.set_tooltip_text("Suchbegriff eingeben (Enter = Weitersuchen, Esc = Schließen)");
+    m_SearchEntry.set_tooltip_text(_("Suchbegriff eingeben (Enter = Weitersuchen, Esc = Schließen)"));
     m_BtnFindNext.set_label(_("Weitersuchen"));
-    m_BtnFindNext.set_tooltip_text("Nächstes Vorkommen des Suchbegriffs suchen (Enter)");
+    m_BtnFindNext.set_tooltip_text(_("Nächstes Vorkommen des Suchbegriffs suchen (Enter)"));
     m_BtnFindNext.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::on_search_next));
     m_SearchEntry.signal_activate().connect(sigc::mem_fun(*this, &EditorView::on_search_next));
-    
-    m_BtnCloseSearch.set_has_frame(false);
-    m_BtnCloseSearch.set_tooltip_text("Suchleiste schließen (Esc)");
-    m_BtnCloseSearch.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::hide_search_bar));
 
+    m_BtnCloseSearch.set_has_frame(false);
+    m_BtnCloseSearch.set_tooltip_text(_("Suchleiste schließen (Esc)"));
+    m_BtnCloseSearch.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::hide_search_bar));
     m_SearchInputBox.append(m_SearchEntry);
     m_SearchInputBox.append(m_BtnFindNext);
-    m_SearchInputBox.append(m_SearchStatusLabel);
-    m_SearchInputBox.append(m_BtnCloseSearch);
-    m_SearchBox.append(m_SearchInputBox);
 
     m_ReplaceEntry.set_placeholder_text(_("Ersetzen durch..."));
-    m_ReplaceEntry.set_tooltip_text("Ersetzungstext eingeben");
+    m_ReplaceEntry.set_tooltip_text(_("Ersetzungstext eingeben"));
     m_ReplaceEntry.set_hexpand(true);
     m_BtnReplace.set_label(_("Ersetzen"));
     m_BtnReplaceAll.set_label(_("Alle ersetzen"));
-    m_BtnReplace.set_tooltip_text("Aktuell markiertes Vorkommen ersetzen");
-    m_BtnReplaceAll.set_tooltip_text("Alle Vorkommen des Suchbegriffs im Dokument ersetzen");
+    m_BtnReplace.set_tooltip_text(_("Aktuell markiertes Vorkommen ersetzen"));
+    m_BtnReplaceAll.set_tooltip_text(_("Alle Vorkommen des Suchbegriffs im Dokument ersetzen"));
     m_BtnReplace.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::on_replace_current));
     m_BtnReplaceAll.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::on_replace_all));
 
@@ -361,7 +358,7 @@ void EditorView::open_file(const std::string& filepath) {
     auto close_btn = Gtk::manage(new Gtk::Button());
     close_btn->set_label("✕");
     close_btn->set_has_frame(false);
-    close_btn->set_tooltip_text("Reiter schließen (Strg+W)");
+    close_btn->set_tooltip_text(_("Reiter schließen (Strg+W)"));
 
     tab->header_box->append(*(tab->title_label));
     tab->header_box->append(*close_btn);
@@ -439,11 +436,11 @@ void EditorView::show_diff(const std::string& filepath, const std::string& diff_
 
     tab->header_box = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 6));
     tab->title_label = Gtk::manage(new Gtk::Label(tab->filename));
-    tab->title_label->set_tooltip_text("Git-Diff für: " + filepath);
+    tab->title_label->set_tooltip_text(Glib::ustring::compose(_("Git-Diff für: %1"), filepath));
     auto close_btn = Gtk::manage(new Gtk::Button());
     close_btn->set_label("✕");
     close_btn->set_has_frame(false);
-    close_btn->set_tooltip_text("Diff-Ansicht schließen (Strg+W)");
+    close_btn->set_tooltip_text(_("Diff-Ansicht schließen (Strg+W)"));
 
     tab->header_box->append(*(tab->title_label));
     tab->header_box->append(*close_btn);
@@ -530,7 +527,8 @@ void EditorView::update_tab_title(const std::shared_ptr<EditorTab>& tab) {
     std::string title = tab->filename;
     if (tab->is_modified && !tab->is_diff) title += "*";
     tab->title_label->set_text(title);
-    tab->title_label->set_tooltip_text(tab->filepath + (tab->is_modified ? " (ungespeichert)" : ""));
+    tab->title_label->set_tooltip_text(
+        tab->filepath + (tab->is_modified ? std::string(" ") + _("(ungespeichert)") : ""));
 }
 
 /**

@@ -18,8 +18,8 @@
  *
  * ================================================================================
  */
-
 #include "gui/dialogs/UndoDialog.hpp"
+#include "core/I18n.h"
 #include "core/AgentExecutor.hpp"
 #include "core/LogManager.h"
 #include "IniConfig.hpp"
@@ -99,7 +99,7 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     m_TreeModel = Gtk::TreeStore::create(m_Columns);
     m_TreeView.set_model(m_TreeModel);
     m_TreeView.set_headers_visible(true);
-    m_TreeView.set_tooltip_text("Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick zum Wiederherstellen");
+    m_TreeView.set_tooltip_text(_("Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick zum Wiederherstellen"));
 
     auto renderer_time = Gtk::manage(new Gtk::CellRendererText());
     int col_time_idx = m_TreeView.append_column("Zeitpunkt / Baseline", *renderer_time);
@@ -154,7 +154,6 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     auto selection = m_TreeView.get_selection();
     selection->set_mode(Gtk::SelectionMode::SINGLE);
     selection->signal_changed().connect(sigc::mem_fun(*this, &UndoDialog::onSelectionChanged));
-
     m_TreeView.signal_row_activated().connect([this](const Gtk::TreeModel::Path&, Gtk::TreeViewColumn*) {
         executeUndo();
     });
@@ -171,7 +170,7 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     m_BottomBox.set_margin_top(8);
 
     m_BtnDeleteAll.add_css_class("destructive-action");
-    m_BtnDeleteAll.set_tooltip_text("Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben");
+    m_BtnDeleteAll.set_tooltip_text(_("Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben"));
     m_BtnDeleteAll.signal_clicked().connect(sigc::mem_fun(*this, &UndoDialog::onDeleteAllCheckpoints));
 
     auto spacer = Gtk::manage(new Gtk::Box());
@@ -179,9 +178,9 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
 
     m_BtnUndo.set_sensitive(false);
     m_BtnUndo.add_css_class("suggested-action");
-    m_BtnUndo.set_tooltip_text("Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups werden verworfen)");
+    m_BtnUndo.set_tooltip_text(_("Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups werden verworfen)"));
 
-    m_BtnCancel.set_tooltip_text("Undo-Dialog schließen ohne Änderungen");
+    m_BtnCancel.set_tooltip_text(_("Undo-Dialog schließen ohne Änderungen"));
     m_BtnCancel.signal_clicked().connect([this]() {
         close();
     });
@@ -223,6 +222,7 @@ void UndoDialog::loadCheckpoints() {
                         details += "Makefile";
                     }
                     info.details = details.empty() ? "(leer)" : details;
+
                     checkpoints.push_back(std::move(info));
                 }
             }
@@ -297,7 +297,6 @@ void UndoDialog::onDeleteAllCheckpoints() {
 void UndoDialog::executeUndo() {
     auto selection = m_TreeView.get_selection();
     if (!selection) return;
-
     auto iter = selection->get_selected();
     if (!iter) return;
 
@@ -314,7 +313,6 @@ void UndoDialog::executeUndo() {
     // 2. Alle neueren Sicherungsordner (lexikografisch > selected_ts) in den Papierkorb verschieben
     std::filesystem::path bckRoot = std::filesystem::path(m_ProjectDir) / ".orchestrator" / "bck";
     size_t trashedCount = 0;
-
     if (std::filesystem::exists(bckRoot) && std::filesystem::is_directory(bckRoot)) {
         std::vector<std::filesystem::path> pathsToTrash;
         for (const auto& entry : std::filesystem::directory_iterator(bckRoot)) {
@@ -327,7 +325,6 @@ void UndoDialog::executeUndo() {
                 }
             }
         }
-
         for (const auto& p : pathsToTrash) {
             try {
                 auto gfile = Gio::File::create_for_path(p.string());
@@ -350,7 +347,6 @@ void UndoDialog::executeUndo() {
     if (m_OnUndoExecuted) {
         m_OnUndoExecuted(selected_ts, trashedCount);
     }
-
     close();
 }
 

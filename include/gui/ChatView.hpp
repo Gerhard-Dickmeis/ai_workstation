@@ -26,6 +26,7 @@ public:
 
     void append_message(const std::string& sender, const std::string& text, const std::string& raw_response = "");
     void show_red_flag_report(const RedFlagReport& report);
+    void update_llama_settings();
 
 private:
     static constexpr size_t MAX_HISTORY_MESSAGES = 20;
@@ -53,6 +54,7 @@ private:
     Gtk::Button m_BtnRollback;
     Gtk::Button m_BtnClearHistory;
     Gtk::CheckButton m_ChkIncludeContext;
+    Gtk::CheckButton m_ChkUseLlama;
     Gtk::Button m_BtnMic{"🎤"};
     Gtk::Button m_BtnSpeaker;
     Gtk::Label m_LblSpeaker;
@@ -79,5 +81,6 @@ private:
     bool m_VoiceEnabled{false};
     bool m_AutoSpeakEnabled{true};
     bool m_RedFlagActive{false};
+    bool m_UpdatingLlamaCheck{false};
     ai::voice::VoiceEngine* m_VoiceEngine{nullptr};
 };

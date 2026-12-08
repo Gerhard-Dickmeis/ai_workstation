@@ -213,6 +213,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
         "  background-color: transparent;"
         "  font-size: 13px;"
         "  line-height: 1.45;"
+        "  min-height: 20px;"
         "}"
         "textview.chat-thought-view, textview.chat-thought-view text {"
         "  background-color: rgba(127, 140, 141, 0.08);"
@@ -220,6 +221,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
         "  font-size: 12px;"
         "  line-height: 1.4;"
         "  border-radius: 4px;"
+        "  min-height: 20px;"
         "}"
     );
     Gtk::StyleContext::add_provider_for_display(
@@ -246,6 +248,21 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     m_ChkIncludeContext.set_tooltip_text(_("Hängt den Quellcode der aktuell im Editor aktiven Datei an jede Anfrage an"));
     m_TopBar.append(m_ChkIncludeContext);
     m_ChkIncludeContext.set_active(true);
+
+    // Lokales Llama-Checkbox
+    m_ChkUseLlama.set_label(_("Lokales Llama"));
+    m_ChkUseLlama.set_tooltip_text(_("Lokales LLaMA-Modell (Ollama) anstelle von Google Gemini verwenden"));
+    m_TopBar.append(m_ChkUseLlama);
+
+    m_ChkUseLlama.signal_toggled().connect([this]() {
+        if (m_UpdatingLlamaCheck) return;
+        auto iniPath = ConfigManager::getConfigFile();
+        IniConfig cfg;
+        if (cfg.load(iniPath.string())) {
+            cfg.set("General", "UseLlama", m_ChkUseLlama.get_active() ? "true" : "false");
+            cfg.save(iniPath.string());
+        }
+    });
 
     // Mikrofon-Button (Spracheingabe ab Cursor)
     m_BtnMic.set_label("🎤");
@@ -294,7 +311,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     append(m_TopBar);
 
     m_ScrolledWindow.set_child(m_MessageContainer);
-    m_ScrolledWindow.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
+    m_ScrolledWindow.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
     m_ScrolledWindow.set_vexpand(true);
     append(m_ScrolledWindow);
 
@@ -317,7 +334,28 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     m_ProjectDir = std::filesystem::current_path().string();
     setup_drag_and_drop();
     setup_clipboard_paste();
+    update_llama_settings();
     load_history();
+}
+
+void ChatView::update_llama_settings() {
+    auto iniPath = ConfigManager::getConfigFile();
+    IniConfig cfg;
+    bool loaded = cfg.load(iniPath.string());
+    bool hasLlamaSection = loaded && cfg.hasSection("Llama");
+
+    m_UpdatingLlamaCheck = true;
+    if (!hasLlamaSection) {
+        m_ChkUseLlama.set_sensitive(false);
+        m_ChkUseLlama.set_active(false);
+        m_ChkUseLlama.set_tooltip_text(_("Keine [Llama]-Einstellung in der projekt.ini vorhanden"));
+    } else {
+        m_ChkUseLlama.set_sensitive(true);
+        bool useLlama = cfg.get("General", "UseLlama", "false") == "true";
+        m_ChkUseLlama.set_active(useLlama);
+        m_ChkUseLlama.set_tooltip_text(_("Lokales LLaMA-Modell (Ollama) anstelle von Google Gemini verwenden"));
+    }
+    m_UpdatingLlamaCheck = false;
 }
 
 void ChatView::update_speaker_button_ui() {
@@ -425,13 +463,14 @@ void ChatView::load_history() {
             json j;
             ifs >> j;
             if (j.is_array()) {
+                bool useLlama = m_ChkUseLlama.get_sensitive() && m_ChkUseLlama.get_active();
                 for (const auto& item : j) {
                     if (item.contains("role") && item.contains("content")) {
                         std::string role = item["role"].get<std::string>();
                         std::string content = item["content"].get<std::string>();
                         m_History.push_back({role, content});
 
-                        std::string displaySender = (role == "assistant") ? "Gemini" : _("Du");
+                        std::string displaySender = (role == "assistant") ? (useLlama ? "Llama" : "Gemini") : _("Du");
                         append_message(displaySender, content, (role == "assistant") ? content : "");
                     }
                 }
@@ -466,6 +505,7 @@ void ChatView::on_clear_history_clicked() {
 
 void ChatView::set_project_dir(const std::string& dir) {
     m_ProjectDir = dir;
+    update_llama_settings();
     load_history();
 }
 
@@ -644,10 +684,13 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
     }
     save_history();
 
+    bool useLlama = m_ChkUseLlama.get_sensitive() && m_ChkUseLlama.get_active();
+    std::string providerName = useLlama ? "Llama" : "Gemini";
+
     auto waitingBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 4));
     waitingBox->set_margin_bottom(10);
-    auto lblSender = Gtk::manage(new Gtk::Label("Gemini", Gtk::Align::START));
-    lblSender->set_markup("<b>Gemini</b>");
+    auto lblSender = Gtk::manage(new Gtk::Label(providerName, Gtk::Align::START));
+    lblSender->set_markup("<b>" + providerName + "</b>");
     waitingBox->append(*lblSender);
     auto lblStatus = Gtk::manage(new Gtk::Label("", Gtk::Align::START));
     lblStatus->set_markup(std::string("⏳ <i>") + _("Generiert Antwort... bitte warten") + "</i>");
@@ -670,18 +713,29 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
         requestPayload.back().content = enrichedLastPrompt;
     }
 
-    std::thread([this, requestPayload, waitingBox]() {
+    std::thread([this, requestPayload, waitingBox, useLlama, providerName]() {
         try {
             IniConfig config;
             config.load(ConfigManager::getConfigFile().string());
-            std::string modelId = config.get("Gemini", "ModelId", "gemini-3.8-flash");
-            long timeout = config.get("Gemini", "Timeout Seconds", 180L);
 
-            GeminiClient client(modelId, false, "", timeout);
+            std::string modelId;
+            std::string endpoint = "http://localhost:11434/v1";
+            long timeout = 180L;
+
+            if (useLlama) {
+                modelId = config.get("Llama", "ModelId", "llama3");
+                endpoint = config.get("Llama", "Endpoint", "http://localhost:11434/v1");
+                timeout = config.get("Llama", "Timeout Seconds", 180L);
+            } else {
+                modelId = config.get("Gemini", "ModelId", "gemini-3.8-flash");
+                timeout = config.get("Gemini", "Timeout Seconds", 180L);
+            }
+
+            GeminiClient client(modelId, useLlama, endpoint, timeout);
             std::string systemPrompt = m_RoleManager.getRoleContent(core::RoleType::Chat);
             std::string response = client.generateContent(requestPayload, systemPrompt);
 
-            Glib::signal_idle().connect([this, waitingBox, response]() {
+            Glib::signal_idle().connect([this, waitingBox, response, providerName]() {
                 m_MessageContainer.remove(*waitingBox);
 
                 m_History.push_back({"assistant", response});
@@ -690,7 +744,7 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
                 }
                 save_history();
 
-                append_message("Gemini", response, response);
+                append_message(providerName, response, response);
                 m_BtnSend.set_sensitive(true);
                 m_BtnSend.set_tooltip_text(_("Prompt an das KI-Modell absenden"));
 
@@ -797,10 +851,13 @@ void ChatView::append_message(const std::string& sender, const std::string& text
     } else if (sender == "Gemini") {
         badgeColor = "#8e44ad";
         badgeLetter = "G";
-    } else if (sender == "Data") {
+    } else if (sender == "Llama") {
+        badgeColor = "#d35400";
+        badgeLetter = "L";
+    } else if (sender == _("Data")) {
         badgeColor = "#16a085";
         badgeLetter = "D";
-    } else if (sender == "System") {
+    } else if (sender == _("System")) {
         badgeColor = "#e67e22";
         badgeLetter = "S";
     }
@@ -859,6 +916,10 @@ void ChatView::append_message(const std::string& sender, const std::string& text
         tvRationale->set_right_margin(6);
         tvRationale->add_css_class("chat-thought-view");
 
+        if (!rationaleText.empty() && rationaleText.back() != '\n') {
+            rationaleText += "\n";
+        }
+
         auto bufferRat = tvRationale->get_buffer();
         if (bufferRat) {
             bufferRat->set_text(rationaleText);
@@ -882,6 +943,11 @@ void ChatView::append_message(const std::string& sender, const std::string& text
     tvMain->set_right_margin(4);
     tvMain->add_css_class("chat-line-view");
 
+    // Sicherstellen, dass auch einzeilige Antworten mit abschließendem Zeilenumbruch sauber gerendert werden
+    if (!mainText.empty() && mainText.back() != '\n') {
+        mainText += "\n";
+    }
+
     auto bufferMain = tvMain->get_buffer();
     if (bufferMain) {
         bufferMain->set_text(mainText);
@@ -890,8 +956,8 @@ void ChatView::append_message(const std::string& sender, const std::string& text
 
     rowBox->append(*tvMain);
 
-    // 4. Code-Übernahme-Aktion bei Gemini-Antworten (zeilenbasiert geprüft)
-    if (sender == "Gemini" && !raw_response.empty()) {
+    // 4. Code-Übernahme-Aktion bei Gemini- und Llama-Antworten (zeilenbasiert geprüft)
+    if ((sender == "Gemini" || sender == "Llama") && !raw_response.empty()) {
         auto detectedFiles = extract_files_line_by_line(raw_response);
         if (!detectedFiles.empty() || raw_response.find("```") != std::string::npos) {
             auto btnApply = Gtk::manage(new Gtk::Button(_("Änderungen in Quellcode übernehmen")));

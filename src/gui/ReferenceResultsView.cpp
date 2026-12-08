@@ -18,8 +18,8 @@
  *
  * ================================================================================
  */
-
 #include "gui/ReferenceResultsView.hpp"
+#include "core/I18n.h"
 #include <filesystem>
 #include <unordered_map>
 
@@ -66,7 +66,7 @@ ReferenceResultsView::ReferenceResultsView()
     m_TitleLabel.set_hexpand(true);
 
     m_BtnClose.set_has_frame(false);
-    m_BtnClose.set_tooltip_text("Referenzliste schließen (Esc)");
+    m_BtnClose.set_tooltip_text(_("Referenzliste schließen (Esc)"));
     m_BtnClose.signal_clicked().connect([this]() {
         clear_results();
         m_signal_close_requested.emit();
@@ -83,7 +83,7 @@ ReferenceResultsView::ReferenceResultsView()
     m_TreeView.set_enable_search(true);
     m_TreeView.set_search_column(m_Columns.m_col_location);
     m_TreeView.set_activate_on_single_click(true);
-    m_TreeView.set_tooltip_text("Referenzliste: Doppelklick oder Enter springt zur Quelltextposition (Esc zum Schließen)");
+    m_TreeView.set_tooltip_text(_("Referenzliste: Doppelklick oder Enter springt zur Quelltextposition (Esc zum Schließen)"));
 
     // Spalte 1: Symbol / Position
     auto renderer_loc = Gtk::manage(new Gtk::CellRendererText());
@@ -177,13 +177,11 @@ ReferenceResultsView::ReferenceResultsView()
 void ReferenceResultsView::activate_selected_row() {
     auto selection = m_TreeView.get_selection();
     if (!selection) return;
-
     auto iter = selection->get_selected();
     if (!iter) return;
 
     auto row = *iter;
     bool is_group = row[m_Columns.m_col_is_group];
-
     if (is_group) {
         auto path = m_TreeModel->get_path(iter);
         if (m_TreeView.row_expanded(path)) {
@@ -207,14 +205,13 @@ void ReferenceResultsView::set_results(const ReferenceSearchResult& results) {
     m_TreeModel->clear();
 
     std::string sym = results.symbol_name.empty() ? "Symbol" : Glib::Markup::escape_text(results.symbol_name);
-
     if (results.references.empty()) {
-        m_TitleLabel.set_markup("Keine Referenzen für '<b>" + sym + "</b>' gefunden.");
+        m_TitleLabel.set_markup("Keine Referenzen für ’<b>" + sym + "</b>’ gefunden.");
         set_visible(true);
         return;
     }
 
-    m_TitleLabel.set_markup("<b>" + std::to_string(results.references.size()) + "</b> Referenz(en) für '<b>" + sym + "</b>'");
+    m_TitleLabel.set_markup("<b>" + std::to_string(results.references.size()) + "</b> Referenz(en) für ’<b>" + sym + "</b>’");
 
     // Anzahl der Treffer je Datei vorab ermitteln
     std::unordered_map<std::string, size_t> file_counts;
@@ -231,11 +228,9 @@ void ReferenceResultsView::set_results(const ReferenceSearchResult& results) {
             last_file = ref.file_path;
             file_group_iter = m_TreeModel->append();
             auto row = *file_group_iter;
-
             std::filesystem::path p(ref.file_path);
             std::string filename = p.filename().string();
             size_t count = file_counts[ref.file_path];
-
             row[m_Columns.m_col_location] = filename + " (" + std::to_string(count) + " Treffer)";
             row[m_Columns.m_col_kind] = "";
             row[m_Columns.m_col_preview] = ref.file_path;
@@ -270,7 +265,6 @@ void ReferenceResultsView::set_results(const ReferenceSearchResult& results) {
             m_TreeView.get_selection()->select(first_group);
         }
     }
-
     m_TreeView.grab_focus();
 }
 

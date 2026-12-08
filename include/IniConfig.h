@@ -1,4 +1,3 @@
-
 /**
  * @file IniConfig.h
  * @brief Deklaration und Inline-Implementierung der INI-Konfigurationsverwaltungsklasse IniConfig.
@@ -51,6 +50,25 @@ public:
      * @return true bei erfolgreichem Speichern, sonst false.
      */
     bool save(const std::string& filename = "");
+
+    /**
+     * @brief Prüft, ob eine Sektion existiert und mindestens einen Key-Value-Eintrag enthält.
+     * @param section Name der Sektion.
+     * @return true, wenn die Sektion existiert und Einträge hat.
+     */
+    inline bool hasSection(const std::string& section) const {
+        auto secIt = std::find_if(sections_.begin(), sections_.end(), [&section](const Section& s) {
+            return s.name == section;
+        });
+        if (secIt != sections_.end()) {
+            for (const auto& el : secIt->elements) {
+                if (el.type == Element::KEY_VALUE) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     /**
      * @brief Liest einen String-Parameter aus einer Sektion.

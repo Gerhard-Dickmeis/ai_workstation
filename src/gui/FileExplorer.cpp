@@ -20,6 +20,7 @@
  */
 
 #include "gui/FileExplorer.hpp"
+#include "core/I18n.h"
 #include "ConfigManager.hpp"
 #include <giomm/file.h>
 #include <glibmm/datetime.h>
@@ -46,7 +47,7 @@ static std::vector<int> s_LastOrder;
 FileExplorer::FileExplorer() {
     m_TreeModel = Gtk::TreeStore::create(m_Columns);
     m_TreeView.set_model(m_TreeModel);
-    m_TreeView.set_tooltip_text("Projektbaum: Doppelklick zum Öffnen, Klick in Spalte 'Git' für Diff, Rechtsklick für Kontextmenü");
+    m_TreeView.set_tooltip_text(_("Projektbaum: Doppelklick zum Öffnen, Klick in Spalte 'Git' für Diff, Rechtsklick für Kontextmenü"));
 
     // Multi-Select Modus aktivieren
     m_TreeView.get_selection()->set_mode(Gtk::SelectionMode::MULTIPLE);
@@ -1259,16 +1260,16 @@ void FileExplorer::execute_new_file(const std::string& parent_dir) {
 
     auto entry = Gtk::manage(new Gtk::Entry());
     entry->set_placeholder_text("Dateiname (z.B. neu.cpp)");
-    entry->set_tooltip_text("Dateinamen für die neue Datei eingeben (z. B. main.cpp)");
+    entry->set_tooltip_text(_("Dateinamen für die neue Datei eingeben (z. B. main.cpp)"));
     entry->set_activates_default(true);
     box->append(*entry);
 
     auto btnBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 10));
     btnBox->set_halign(Gtk::Align::END);
     auto btnCancel = Gtk::manage(new Gtk::Button("Abbrechen"));
-    btnCancel->set_tooltip_text("Erstellung der Datei abbrechen");
+    btnCancel->set_tooltip_text(_("Erstellung der Datei abbrechen"));
     auto btnOk = Gtk::manage(new Gtk::Button("Erstellen"));
-    btnOk->set_tooltip_text("Neue Datei anlegen und im Editor öffnen");
+    btnOk->set_tooltip_text(_("Neue Datei anlegen und im Editor öffnen"));
 
     btnCancel->signal_clicked().connect([dialog]() {
         dialog->close();
@@ -1317,16 +1318,16 @@ void FileExplorer::execute_new_folder(const std::string& parent_dir) {
 
     auto entry = Gtk::manage(new Gtk::Entry());
     entry->set_placeholder_text("Ordnername");
-    entry->set_tooltip_text("Ordnernamen eingeben");
+    entry->set_tooltip_text(_("Ordnernamen eingeben"));
     entry->set_activates_default(true);
     box->append(*entry);
 
     auto btnBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 10));
     btnBox->set_halign(Gtk::Align::END);
     auto btnCancel = Gtk::manage(new Gtk::Button("Abbrechen"));
-    btnCancel->set_tooltip_text("Erstellung des Ordners abbrechen");
+    btnCancel->set_tooltip_text(_("Erstellung des Ordners abbrechen"));
     auto btnOk = Gtk::manage(new Gtk::Button("Erstellen"));
-    btnOk->set_tooltip_text("Neuen Ordner im Projektverzeichnis anlegen");
+    btnOk->set_tooltip_text(_("Neuen Ordner im Projektverzeichnis anlegen"));
 
     btnCancel->signal_clicked().connect([dialog]() {
         dialog->close();
@@ -1405,16 +1406,16 @@ void FileExplorer::execute_rename(const std::string& filepath) {
     std::filesystem::path fs_path(filepath);
     std::string current_name = fs_path.filename().string();
     entry->set_text(current_name);
-    entry->set_tooltip_text("Neuen Namen für die Datei oder den Ordner eingeben");
+    entry->set_tooltip_text(_("Neuen Namen für die Datei oder den Ordner eingeben"));
     entry->set_activates_default(true);
     box->append(*entry);
 
     auto btnBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 10));
     btnBox->set_halign(Gtk::Align::END);
     auto btnCancel = Gtk::manage(new Gtk::Button("Abbrechen"));
-    btnCancel->set_tooltip_text("Umbenennung abbrechen");
+    btnCancel->set_tooltip_text(_("Umbenennung abbrechen"));
     auto btnOk = Gtk::manage(new Gtk::Button("Umbenennen"));
-    btnOk->set_tooltip_text("Datei oder Ordner umbenennen");
+    btnOk->set_tooltip_text(_("Datei oder Ordner umbenennen"));
 
     btnCancel->signal_clicked().connect([dialog]() {
         dialog->close();

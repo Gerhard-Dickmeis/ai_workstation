@@ -88,7 +88,7 @@ OBJS = $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SRC_SRCS)) \
 # Executable Name und Pfad
 TARGET = $(BIN_DIR)/ai_workstation
 
-all: touch-buildinfo mo $(WHISPER_LIB) $(PIPER_STAMP) $(TARGET)
+all: touch-buildinfo mo $(TARGET)
 
 touch-buildinfo:
 	@touch $(SRC_DIR)/BuildInfo.cpp

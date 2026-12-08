@@ -763,3 +763,103 @@ msgstr "[*] File provided: "
 #: src/gui/ChatView.cpp:817
 msgid "[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt."
 msgstr "[*] Screenshot from clipboard received and attached."
+
+#: src/gui/ChatView.cpp:183
+msgid "Lokales Llama"
+msgstr "Local Llama"
+
+#: src/gui/ChatView.cpp:184
+msgid "Lokales LLaMA-Modell (Ollama) anstelle von Google Gemini verwenden"
+msgstr "Use local LLaMA model (Ollama) instead of Google Gemini"
+
+#: src/gui/ChatView.cpp:635
+msgid "Data"
+msgstr "Data"
+
+#: src/gui/ChatView.cpp:637
+msgid "System"
+msgstr "System"
+
+#: src/gui/EditorView.cpp
+msgid "Suchbegriff eingeben (Enter = Weitersuchen, Esc = Schließen)"
+msgstr "Enter search term (Enter = Find next, Esc = Close)"
+
+msgid "Nächstes Vorkommen des Suchbegriffs suchen (Enter)"
+msgstr "Find next occurrence of search term (Enter)"
+
+msgid "Suchleiste schließen (Esc)"
+msgstr "Close search bar (Esc)"
+
+msgid "Ersetzungstext eingeben"
+msgstr "Enter replacement text"
+
+msgid "Aktuell markiertes Vorkommen ersetzen"
+msgstr "Replace currently selected occurrence"
+
+msgid "Alle Vorkommen des Suchbegriffs im Dokument ersetzen"
+msgstr "Replace all occurrences of search term in document"
+
+msgid "Reiter schließen (Strg+W)"
+msgstr "Close tab (Ctrl+W)"
+
+#, c-format
+msgid "Git-Diff für: %1"
+msgstr "Git diff for: %1"
+
+msgid "Diff-Ansicht schließen (Strg+W)"
+msgstr "Close diff view (Ctrl+W)"
+
+msgid "(ungespeichert)"
+msgstr "(unsaved)"
+
+#: src/gui/MainWindow.cpp
+msgid "Mikrofon-Diktat an Cursorposition im Quelltext starten"
+msgstr "Start microphone dictation at cursor position in source code"
+
+msgid "Markierten Quelltext oder ab Cursorposition vorlesen"
+msgstr "Read selected source code or from cursor position aloud"
+
+msgid "Sprachausgabe stoppen (Vorlesen läuft...)"
+msgstr "Stop speech output (reading aloud...)"
+
+msgid "🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen"
+msgstr "🚩 Red flag active: Data needs consultation! Click to open status report in chat"
+
+msgid "KI-Chat-Bereich einblenden"
+msgstr "Show AI chat area"
+
+msgid "KI-Chat-Bereich ausblenden"
+msgstr "Hide AI chat area"
+
+msgid "Git-Repository-Status und aktiver Branch (Klicken zum Öffnen des Git-Panels)"
+msgstr "Git repository status and active branch (click to open Git panel)"
+
+msgid "Mikrofon-Diktat beenden (Sprachaufnahme läuft...)"
+msgstr "Stop microphone dictation (recording audio...)"
+
+msgid "Projekt-Dateibaum und Dateiverwaltung"
+msgstr "Project file tree and file management"
+
+msgid "Git-Versionskontrolle: Staging, Commits, Branches und Remote-Synchronisation (Strg+Alt+G)"
+msgstr "Git version control: staging, commits, branches, and remote synchronization (Ctrl+Alt+G)"
+
+msgid "Live-Protokoll der Workstation und Agenten-Aktivitäten"
+msgstr "Live log of the workstation and agent activities"
+
+msgid "Projektverzeichnis ist kein Git-Repository (Klicken zum Überprüfen)"
+msgstr "Project directory is not a Git repository (click to check)"
+
+#, c-format
+msgid "Git-Repository: %1\nBranch: %2"
+msgstr "Git repository: %1\nBranch: %2"
+
+#, c-format
+msgid "\nUpstream: %1"
+msgstr "\nUpstream: %1"
+
+#, c-format
+msgid "\nAhead: %1, Behind: %2"
+msgstr "\nAhead: %1, Behind: %2"
+
+msgid "\nStatus: Sauber"
+msgstr "\nStatus: Clean"
