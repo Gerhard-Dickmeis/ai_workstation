@@ -911,3 +911,203 @@ msgstr ""
 
 msgid "Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)"
 msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.hpp:24
+msgid "Internen Orchestrator nutzen"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.hpp:25
+msgid "Erfahrungsgedächtnis zurücksetzen"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.hpp:26
+msgid "Speichern"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.hpp:27
+msgid "Abbrechen"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:18
+msgid "Einstellungen & Erfahrungsgedächtnis"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:33
+msgid "Workflow & LLM"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:34
+msgid "Erfahrungsgedächtnis (Data)"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:40
+msgid "Konfiguration in der projekt.ini speichern und Dialog schließen"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:64
+msgid "Änderungen an den Einstellungen verwerfen"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:82
+msgid "Aktiviert: Orchestrator läuft als interner C++ Thread. Deaktiviert: Ausführung als separater Terminal-Subprozess"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:94
+msgid "Gemini Modell-ID:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:95
+msgid "Gemini Timeout (Sekunden):"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:96
+msgid "Llama Modell-ID:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:97
+msgid "Llama Endpunkt URL:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:98
+msgid "Llama Timeout (Sekunden):"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:99
+msgid "Autonomer Loop Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:100
+msgid "Architekt Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:101
+msgid "Developer Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:102
+msgid "Tester Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:103
+msgid "Dokumenter Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:104
+msgid "Orchestrator Binary:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:105
+msgid "Make Clean Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:106
+msgid "Make Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:107
+msgid "Make Debug Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:108
+msgid "Run Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:109
+msgid "Run Debug Befehl:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:110
+msgid "Manager Konzept:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:111
+msgid "Developer Konzept:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:112
+msgid "Testkonzept:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:113
+msgid "Dokumentation:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:114
+msgid "Task-Datei:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:115
+msgid "Requirements-Datei:"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:127
+msgid "Einstellung [%1] %2 (Standard: %3)"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:155
+msgid "Aktuelle Leitplanken, Reifegrade und Erfolgsbilanz des Data-Erfahrungsgedächtnisses"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:160
+msgid "Löscht alle gelernten Leitplanken und setzt Reifegrade aller Domänen auf 1 zurück"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:177
+msgid "DATA ERFAHRUNGSGEDÄCHTNIS & REIFEGRAD-ÜBERSICHT"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:181
+msgid "1 (Einsteiger / Hänschen)"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:182
+msgid "2 (Fortgeschritten)"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:183
+msgid "3 (Erfahren / Hans)"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:185
+msgid "Domäne:        %1"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:186
+msgid "Reifegrad:     %1"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:187
+msgid "Erfolgsbilanz: %1 Erfolge / %2 Fehlschläge"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:188
+msgid "Leitplanken (%1):"
+msgstr ""
+
+#: src/gui/dialogs/SettingsDialog.cpp:190
+msgid "(Noch keine Leitplanken hinterlegt)"
+msgstr ""
+
+msgid "Einstellungen"
+msgstr ""
+
+msgid "Beenden"
+msgstr ""
+
+msgid "Datei"
+msgstr ""
+
+msgid "Hilfe"
+msgstr ""
+
+msgid "Über"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Stopp"
+msgstr ""
+
+msgid "Bereit"
+msgstr ""

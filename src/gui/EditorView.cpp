@@ -135,34 +135,70 @@ EditorView::EditorView() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
         m_SignalActiveFileChanged.emit(current_path);
     }, false);
 
-    m_SearchBox.set_margin(8);
+    // Layout der Haupt-Suchbox konfigurieren
+    m_SearchBox.set_orientation(Gtk::Orientation::VERTICAL);
+    m_SearchBox.set_spacing(6);
+    m_SearchBox.set_margin_start(8);
+    m_SearchBox.set_margin_end(8);
+    m_SearchBox.set_margin_top(6);
+    m_SearchBox.set_margin_bottom(6);
+    m_SearchBox.set_hexpand(true);
+    m_SearchBox.set_vexpand(false);
     m_SearchBox.set_name("SearchBox");
+
+    // Suchen-Zeile (horizontal)
+    m_SearchInputBox.set_orientation(Gtk::Orientation::HORIZONTAL);
+    m_SearchInputBox.set_spacing(6);
+    m_SearchInputBox.set_hexpand(true);
+
     m_SearchEntry.set_placeholder_text(_("Suchen nach..."));
     m_SearchEntry.set_tooltip_text(_("Suchbegriff eingeben (Enter = Weitersuchen, Esc = Schließen)"));
+    m_SearchEntry.set_hexpand(true);
+    m_SearchEntry.set_size_request(240, -1);
+    m_SearchEntry.signal_activate().connect(sigc::mem_fun(*this, &EditorView::on_search_next));
+
     m_BtnFindNext.set_label(_("Weitersuchen"));
     m_BtnFindNext.set_tooltip_text(_("Nächstes Vorkommen des Suchbegriffs suchen (Enter)"));
     m_BtnFindNext.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::on_search_next));
-    m_SearchEntry.signal_activate().connect(sigc::mem_fun(*this, &EditorView::on_search_next));
 
+    m_SearchStatusLabel.set_margin_start(6);
+    m_SearchStatusLabel.set_margin_end(6);
+
+    m_BtnCloseSearch.set_label("✕");
     m_BtnCloseSearch.set_has_frame(false);
     m_BtnCloseSearch.set_tooltip_text(_("Suchleiste schließen (Esc)"));
     m_BtnCloseSearch.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::hide_search_bar));
+
     m_SearchInputBox.append(m_SearchEntry);
     m_SearchInputBox.append(m_BtnFindNext);
+    m_SearchInputBox.append(m_SearchStatusLabel);
+    m_SearchInputBox.append(m_BtnCloseSearch);
+
+    // Ersetzen-Zeile (horizontal)
+    m_ReplaceInputBox.set_orientation(Gtk::Orientation::HORIZONTAL);
+    m_ReplaceInputBox.set_spacing(6);
+    m_ReplaceInputBox.set_hexpand(true);
 
     m_ReplaceEntry.set_placeholder_text(_("Ersetzen durch..."));
     m_ReplaceEntry.set_tooltip_text(_("Ersetzungstext eingeben"));
     m_ReplaceEntry.set_hexpand(true);
+    m_ReplaceEntry.set_size_request(240, -1);
+    m_ReplaceEntry.signal_activate().connect(sigc::mem_fun(*this, &EditorView::on_replace_current));
+
     m_BtnReplace.set_label(_("Ersetzen"));
-    m_BtnReplaceAll.set_label(_("Alle ersetzen"));
     m_BtnReplace.set_tooltip_text(_("Aktuell markiertes Vorkommen ersetzen"));
-    m_BtnReplaceAll.set_tooltip_text(_("Alle Vorkommen des Suchbegriffs im Dokument ersetzen"));
     m_BtnReplace.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::on_replace_current));
+
+    m_BtnReplaceAll.set_label(_("Alle ersetzen"));
+    m_BtnReplaceAll.set_tooltip_text(_("Alle Vorkommen des Suchbegriffs im Dokument ersetzen"));
     m_BtnReplaceAll.signal_clicked().connect(sigc::mem_fun(*this, &EditorView::on_replace_all));
 
     m_ReplaceInputBox.append(m_ReplaceEntry);
     m_ReplaceInputBox.append(m_BtnReplace);
     m_ReplaceInputBox.append(m_BtnReplaceAll);
+
+    // Beide Zeilen zur SearchBox hinzufügen
+    m_SearchBox.append(m_SearchInputBox);
     m_SearchBox.append(m_ReplaceInputBox);
 
     m_SearchBox.set_visible(false);
@@ -611,6 +647,7 @@ void EditorView::show_search_bar(bool replace_mode) {
     m_ReplaceInputBox.set_visible(m_ReplaceMode);
     m_SearchBox.set_visible(true);
     m_SearchEntry.grab_focus();
+    m_SearchEntry.select_region(0, -1);
 }
 
 /**
@@ -618,6 +655,7 @@ void EditorView::show_search_bar(bool replace_mode) {
  */
 void EditorView::hide_search_bar() {
     m_SearchBox.set_visible(false);
+    m_SearchStatusLabel.set_text("");
     auto tab = get_current_tab();
     if (tab && tab->source_view_widget) {
         tab->source_view_widget->grab_focus();
@@ -656,15 +694,15 @@ void EditorView::on_search_next() {
     if (search_start.forward_search(query, Gtk::TextSearchFlags::CASE_INSENSITIVE, match_start, match_end)) {
         buffer->select_range(match_start, match_end);
         scroll_to_match();
-        m_SearchStatusLabel.set_text("Gefunden");
+        m_SearchStatusLabel.set_text(_("Gefunden"));
     } else {
         Gtk::TextIter start = buffer->begin();
         if (start.forward_search(query, Gtk::TextSearchFlags::CASE_INSENSITIVE, match_start, match_end)) {
             buffer->select_range(match_start, match_end);
             scroll_to_match();
-            m_SearchStatusLabel.set_text("Am Anfang fortgesetzt");
+            m_SearchStatusLabel.set_text(_("Am Anfang fortgesetzt"));
         } else {
-            m_SearchStatusLabel.set_text("Nicht gefunden");
+            m_SearchStatusLabel.set_text(_("Nicht gefunden"));
         }
     }
 }
@@ -736,7 +774,7 @@ void EditorView::on_replace_all() {
     }
     gtk_text_buffer_end_user_action(c_buffer);
 
-    m_SearchStatusLabel.set_text(std::to_string(count) + " ersetzt");
+    m_SearchStatusLabel.set_text(std::to_string(count) + " " + _("ersetzt"));
 }
 
 /**

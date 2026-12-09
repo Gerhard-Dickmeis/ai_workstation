@@ -863,3 +863,203 @@ msgstr "\nAhead: %1, Behind: %2"
 
 msgid "\nStatus: Sauber"
 msgstr "\nStatus: Clean"
+
+#: src/gui/dialogs/SettingsDialog.hpp:24
+msgid "Internen Orchestrator nutzen"
+msgstr "Use internal orchestrator"
+
+#: src/gui/dialogs/SettingsDialog.hpp:25
+msgid "Erfahrungsgedächtnis zurücksetzen"
+msgstr "Reset experience memory"
+
+#: src/gui/dialogs/SettingsDialog.hpp:26
+msgid "Speichern"
+msgstr "Save"
+
+#: src/gui/dialogs/SettingsDialog.hpp:27
+#msgid "Abbrechen"
+#msgstr "Cancel"
+
+#: src/gui/dialogs/SettingsDialog.cpp:18
+msgid "Einstellungen & Erfahrungsgedächtnis"
+msgstr "Settings & Experience Memory"
+
+#: src/gui/dialogs/SettingsDialog.cpp:33
+msgid "Workflow & LLM"
+msgstr "Workflow & LLM"
+
+#: src/gui/dialogs/SettingsDialog.cpp:34
+msgid "Erfahrungsgedächtnis (Data)"
+msgstr "Experience Memory (Data)"
+
+#: src/gui/dialogs/SettingsDialog.cpp:40
+msgid "Konfiguration in der projekt.ini speichern und Dialog schließen"
+msgstr "Save configuration to projekt.ini and close dialog"
+
+#: src/gui/dialogs/SettingsDialog.cpp:64
+msgid "Änderungen an den Einstellungen verwerfen"
+msgstr "Discard changes to settings"
+
+#: src/gui/dialogs/SettingsDialog.cpp:82
+msgid "Aktiviert: Orchestrator läuft als interner C++ Thread. Deaktiviert: Ausführung als separater Terminal-Subprozess"
+msgstr "Enabled: Orchestrator runs as internal C++ thread. Disabled: Execution as separate terminal subprocess"
+
+#: src/gui/dialogs/SettingsDialog.cpp:94
+msgid "Gemini Modell-ID:"
+msgstr "Gemini Model ID:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:95
+msgid "Gemini Timeout (Sekunden):"
+msgstr "Gemini Timeout (Seconds):"
+
+#: src/gui/dialogs/SettingsDialog.cpp:96
+msgid "Llama Modell-ID:"
+msgstr "Llama Model ID:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:97
+msgid "Llama Endpunkt URL:"
+msgstr "Llama Endpoint URL:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:98
+msgid "Llama Timeout (Sekunden):"
+msgstr "Llama Timeout (Seconds):"
+
+#: src/gui/dialogs/SettingsDialog.cpp:99
+msgid "Autonomer Loop Befehl:"
+msgstr "Autonomous Loop Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:100
+msgid "Architekt Befehl:"
+msgstr "Architect Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:101
+msgid "Developer Befehl:"
+msgstr "Developer Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:102
+msgid "Tester Befehl:"
+msgstr "Tester Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:103
+msgid "Dokumenter Befehl:"
+msgstr "Documenter Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:104
+msgid "Orchestrator Binary:"
+msgstr "Orchestrator Binary:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:105
+msgid "Make Clean Befehl:"
+msgstr "Make Clean Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:106
+msgid "Make Befehl:"
+msgstr "Make Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:107
+msgid "Make Debug Befehl:"
+msgstr "Make Debug Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:108
+msgid "Run Befehl:"
+msgstr "Run Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:109
+msgid "Run Debug Befehl:"
+msgstr "Run Debug Command:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:110
+msgid "Manager Konzept:"
+msgstr "Manager Concept:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:111
+msgid "Developer Konzept:"
+msgstr "Developer Concept:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:112
+msgid "Testkonzept:"
+msgstr "Test Concept:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:113
+msgid "Dokumentation:"
+msgstr "Documentation:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:114
+msgid "Task-Datei:"
+msgstr "Task File:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:115
+msgid "Requirements-Datei:"
+msgstr "Requirements File:"
+
+#: src/gui/dialogs/SettingsDialog.cpp:127
+msgid "Einstellung [%1] %2 (Standard: %3)"
+msgstr "Setting [%1] %2 (Default: %3)"
+
+#: src/gui/dialogs/SettingsDialog.cpp:155
+msgid "Aktuelle Leitplanken, Reifegrade und Erfolgsbilanz des Data-Erfahrungsgedächtnisses"
+msgstr "Current guardrails, maturity levels and track record of the Data experience memory"
+
+#: src/gui/dialogs/SettingsDialog.cpp:160
+msgid "Löscht alle gelernten Leitplanken und setzt Reifegrade aller Domänen auf 1 zurück"
+msgstr "Deletes all learned guardrails and resets maturity levels of all domains to 1"
+
+#: src/gui/dialogs/SettingsDialog.cpp:177
+msgid "DATA ERFAHRUNGSGEDÄCHTNIS & REIFEGRAD-ÜBERSICHT"
+msgstr "DATA EXPERIENCE MEMORY & MATURITY LEVEL OVERVIEW"
+
+#: src/gui/dialogs/SettingsDialog.cpp:181
+msgid "1 (Einsteiger / Hänschen)"
+msgstr "1 (Beginner / Novice)"
+
+#: src/gui/dialogs/SettingsDialog.cpp:182
+msgid "2 (Fortgeschritten)"
+msgstr "2 (Advanced)"
+
+#: src/gui/dialogs/SettingsDialog.cpp:183
+msgid "3 (Erfahren / Hans)"
+msgstr "3 (Experienced / Expert)"
+
+#: src/gui/dialogs/SettingsDialog.cpp:185
+msgid "Domäne:        %1"
+msgstr "Domain:        %1"
+
+#: src/gui/dialogs/SettingsDialog.cpp:186
+msgid "Reifegrad:     %1"
+msgstr "Maturity:      %1"
+
+#: src/gui/dialogs/SettingsDialog.cpp:187
+msgid "Erfolgsbilanz: %1 Erfolge / %2 Fehlschläge"
+msgstr "Track record:  %1 successes / %2 failures"
+
+#: src/gui/dialogs/SettingsDialog.cpp:188
+msgid "Leitplanken (%1):"
+msgstr "Guardrails (%1):"
+
+#: src/gui/dialogs/SettingsDialog.cpp:190
+msgid "(Noch keine Leitplanken hinterlegt)"
+msgstr "(No guardrails stored yet)"
+
+msgid "Einstellungen"
+msgstr "Settings"
+
+msgid "Beenden"
+msgstr "Quit"
+
+#msgid "Datei"
+#msgstr "File"
+
+#msgid "Hilfe"
+#msgstr "Help"
+
+msgid "Über"
+msgstr "About"
+
+msgid "Start"
+msgstr "Start"
+
+#msgid "Stopp"
+#msgstr "Stop"
+
+msgid "Bereit"
+msgstr "Ready"
