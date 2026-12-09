@@ -6,7 +6,7 @@ GIT_BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unkno
 BUILD_TIMESTAMP ?= $(shell date -u +"%Y-%m-%d %H:%M:%S UTC")
 
 PKG_NAME = ai_workstation
-PKG_VERSION = 2.2.0
+PKG_VERSION = 2.2.1
 PKG_RELEASE = 2
 
 BASE_DEFINES = -DAPP_NAME=\"$(PKG_NAME)\" \
