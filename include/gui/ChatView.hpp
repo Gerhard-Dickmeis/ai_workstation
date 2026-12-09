@@ -39,6 +39,7 @@ private:
     void apply_ai_files(const std::string& response);
     void setup_drag_and_drop();
     void setup_clipboard_paste();
+    void setup_text_tags();
     void handle_dropped_file(const std::string& filepath);
     void handle_clipboard_image(const Glib::RefPtr<Gdk::Texture>& texture);
 
@@ -60,7 +61,16 @@ private:
     Gtk::Label m_LblSpeaker;
 
     Gtk::ScrolledWindow m_ScrolledWindow;
-    Gtk::Box m_MessageContainer{Gtk::Orientation::VERTICAL, 6};
+    Gtk::TextView m_ChatTextView;
+    Glib::RefPtr<Gtk::TextBuffer> m_ChatBuffer;
+
+    Gtk::Box m_ActionBox{Gtk::Orientation::VERTICAL, 4};
+    Gtk::Button m_BtnApplyCode;
+    Gtk::Box m_RedFlagBox{Gtk::Orientation::HORIZONTAL, 6};
+    Gtk::Button m_BtnRedFlagOpt1;
+    Gtk::Button m_BtnRedFlagOpt2;
+    Gtk::Button m_BtnRedFlagOpt3;
+    Gtk::Label m_StatusLabel;
 
     Gtk::Box m_InputBox{Gtk::Orientation::HORIZONTAL, 6};
     Gtk::TextView m_InputTextView;
@@ -68,6 +78,7 @@ private:
 
     std::string m_ProjectDir;
     std::string m_LastBackupTimestamp;
+    std::string m_PendingCodeResponse;
     std::vector<ChatMessage> m_History;
 
     core::RoleManager m_RoleManager;

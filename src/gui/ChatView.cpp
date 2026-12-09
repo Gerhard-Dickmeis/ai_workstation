@@ -1,6 +1,7 @@
 /**
  * @file ChatView.cpp
- * @brief Implementierung der Klasse ChatView für den interaktiven, stateful KI-Chat.
+ * @brief Implementierung der Klasse ChatView für den interaktiven, stateful KI-Chat
+ *        mit einem read-only Editor-Textbereich zum nahtlosen Selektieren und Kopieren.
  * @author Gerhard Dickmeis
  * @date 2026-11-12
  */
@@ -23,17 +24,11 @@ using json = nlohmann::json;
 
 namespace {
 
-/**
- * @brief Struktur für zeilenbasiert extrahierte Dateiinhalte.
- */
 struct LineExtractedFile {
     std::string path;
     std::string content;
 };
 
-/**
- * @brief Hilfsfunktion zum horizontalen Trimmen von Whitespace (Leerzeichen und Tabs).
- */
 std::string trim_horizontal(const std::string& s) {
     auto start = s.find_first_not_of(" \t");
     if (start == std::string::npos) return "";
@@ -41,19 +36,11 @@ std::string trim_horizontal(const std::string& s) {
     return s.substr(start, end - start + 1);
 }
 
-/**
- * @brief Prüft, ob ein String mit einem bestimmten Suffix endet (C++17 kompatibel).
- */
 bool str_ends_with(const std::string& str, const std::string& suffix) {
     if (suffix.size() > str.size()) return false;
     return str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
-/**
- * @brief Rüstet ein Gtk::TextView mit Tastaturnavigation für Pfeil Oben/Unten aus.
- * Verhindert, dass vertikale GTK-Container die Tasten für Fokuswechsel abfangen,
- * und ermöglicht flüssiges Selektieren mit Shift + Pfeiltasten.
- */
 void enable_vertical_cursor_selection(Gtk::TextView* tv) {
     if (!tv) return;
     tv->set_focusable(true);
@@ -75,10 +62,6 @@ void enable_vertical_cursor_selection(Gtk::TextView* tv) {
     tv->add_controller(keyCtrl);
 }
 
-/**
- * @brief Zerlegt einen Text zeilenbasiert und extrahiert Dateiblöcke robust via State-Machine.
- * Verhindert das Zerreißen von Dateien, falls Marker selbst Teil des Dateiinhalts sind.
- */
 std::vector<LineExtractedFile> extract_files_line_by_line(const std::string& text) {
     std::vector<LineExtractedFile> files;
     std::vector<std::string> lines;
@@ -112,7 +95,6 @@ std::vector<LineExtractedFile> extract_files_line_by_line(const std::string& tex
                 current_content.clear();
                 in_file = true;
 
-                // Falls die Startzeile bereits Inhalt hinter der schließenden Klammer besitzt
                 auto close_tag = line.find('>');
                 if (close_tag != std::string::npos) {
                     std::string remainder = line.substr(close_tag + 1);
@@ -122,7 +104,6 @@ std::vector<LineExtractedFile> extract_files_line_by_line(const std::string& tex
                     }
                     std::string remainder_trimmed = trim_horizontal(remainder);
                     if (!remainder_trimmed.empty()) {
-                        // Prüfen, ob die Datei einzeilig direkt wieder geschlossen wird
                         if (remainder_trimmed.find("]]></file>") != std::string::npos || remainder_trimmed.find("</file>") != std::string::npos) {
                             auto end_pos = remainder.find("]]></file>");
                             if (end_pos == std::string::npos) end_pos = remainder.find("</file>");
@@ -139,11 +120,9 @@ std::vector<LineExtractedFile> extract_files_line_by_line(const std::string& tex
                 }
             }
         } else {
-            // Innerhalb des Dateiblocks: Marker im Dateiinhalt werden NICHT als Startmarker interpretiert.
-            // Nur eine explizite Schließsequenz beendet den Dateiblock.
             if (trimmed == "]]></file>" || trimmed == "</file>" || trimmed == "]]>") {
                 if (trimmed == "]]>" && (i + 1 < lines.size()) && trim_horizontal(lines[i + 1]) == "</file>") {
-                    i++; // Nachfolgende Tag-Zeile mit konsumieren
+                    i++;
                 }
                 files.push_back({current_path, current_content});
                 in_file = false;
@@ -172,9 +151,6 @@ std::vector<LineExtractedFile> extract_files_line_by_line(const std::string& tex
     return files;
 }
 
-/**
- * @brief Scrollt ein Gtk::ScrolledWindow zuverlässig an das untere Ende.
- */
 void schedule_scroll_to_bottom(Gtk::ScrolledWindow& scrolledWindow) {
     auto do_scroll = [&scrolledWindow]() {
         auto vadj = scrolledWindow.get_vadjustment();
@@ -200,28 +176,15 @@ void schedule_scroll_to_bottom(Gtk::ScrolledWindow& scrolledWindow) {
 
 } // namespace
 
-/**
- * @brief Konstruktor der ChatView-Klasse.
- */
 ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     set_margin(6);
 
-    // Globaler CSS-Provider für die zeilenbasierte TextView-Darstellung (selektierbar, kein harter Editor-Kasten)
     auto cssProvider = Gtk::CssProvider::create();
     cssProvider->load_from_string(
-        "textview.chat-line-view, textview.chat-line-view text {"
-        "  background-color: transparent;"
+        "textview.chat-editor-view, textview.chat-editor-view text {"
+        "  font-family: Monospace, monospace;"
         "  font-size: 13px;"
         "  line-height: 1.45;"
-        "  min-height: 20px;"
-        "}"
-        "textview.chat-thought-view, textview.chat-thought-view text {"
-        "  background-color: rgba(127, 140, 141, 0.08);"
-        "  font-style: italic;"
-        "  font-size: 12px;"
-        "  line-height: 1.4;"
-        "  border-radius: 4px;"
-        "  min-height: 20px;"
         "}"
     );
     Gtk::StyleContext::add_provider_for_display(
@@ -264,7 +227,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
         }
     });
 
-    // Mikrofon-Button (Spracheingabe ab Cursor)
+    // Mikrofon-Button
     m_BtnMic.set_label("🎤");
     m_BtnMic.set_visible(false);
     m_BtnMic.set_has_frame(false);
@@ -294,7 +257,7 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     });
     m_TopBar.append(m_BtnMic);
 
-    // Lautsprecher-Button (Automatisches Vorlesen an/aus toggle)
+    // Lautsprecher-Button
     m_BtnSpeaker.set_visible(false);
     m_BtnSpeaker.set_has_frame(false);
     m_LblSpeaker.set_use_markup(true);
@@ -310,11 +273,86 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
 
     append(m_TopBar);
 
-    m_ScrolledWindow.set_child(m_MessageContainer);
-    m_ScrolledWindow.set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+    // Read-Only Editor-Verlauf (Gtk::TextView) einrichten
+    m_ChatBuffer = Gtk::TextBuffer::create();
+    setup_text_tags();
+    m_ChatTextView.set_buffer(m_ChatBuffer);
+    m_ChatTextView.set_editable(false);
+    m_ChatTextView.set_cursor_visible(true);
+    m_ChatTextView.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
+    m_ChatTextView.set_left_margin(10);
+    m_ChatTextView.set_right_margin(10);
+    m_ChatTextView.set_top_margin(10);
+    m_ChatTextView.set_bottom_margin(10);
+    m_ChatTextView.set_monospace(true);
+    m_ChatTextView.add_css_class("chat-editor-view");
+    m_ChatTextView.set_tooltip_text(_("Chat-Verlauf (Read-Only Editor: Text frei selektier- und mit Strg+C kopierbar)"));
+    enable_vertical_cursor_selection(&m_ChatTextView);
+
+    m_ScrolledWindow.set_child(m_ChatTextView);
+    m_ScrolledWindow.set_policy(Gtk::PolicyType::AUTOMATIC, Gtk::PolicyType::AUTOMATIC);
     m_ScrolledWindow.set_vexpand(true);
+    m_ScrolledWindow.set_hexpand(true);
     append(m_ScrolledWindow);
 
+    // Aktions- und Statusbereich unter dem Editor-Chatverlauf
+    m_BtnApplyCode.set_label(_("✓ Änderungen in Quellcode übernehmen"));
+    m_BtnApplyCode.add_css_class("suggested-action");
+    m_BtnApplyCode.set_tooltip_text(_("Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und aktualisiert den Editor"));
+    m_BtnApplyCode.set_halign(Gtk::Align::START);
+    m_BtnApplyCode.set_visible(false);
+    m_BtnApplyCode.signal_clicked().connect([this]() {
+        if (!m_PendingCodeResponse.empty()) {
+            apply_ai_files(m_PendingCodeResponse);
+            m_PendingCodeResponse.clear();
+            m_BtnApplyCode.set_visible(false);
+        }
+    });
+    m_ActionBox.append(m_BtnApplyCode);
+
+    m_BtnRedFlagOpt1.set_label(_("[1] Mit Hinweis wiederholen"));
+    m_BtnRedFlagOpt1.set_tooltip_text(_("Setzt den Prompt auf 'Hinweis: ' – gib im Eingabefeld eine Instruktion zur Lösung ein"));
+    m_BtnRedFlagOpt1.signal_clicked().connect([this]() {
+        auto buffer = m_InputTextView.get_buffer();
+        buffer->set_text("Hinweis: ");
+        m_InputTextView.grab_focus();
+    });
+
+    m_BtnRedFlagOpt2.set_label(_("[2] Schritt überspringen"));
+    m_BtnRedFlagOpt2.set_tooltip_text(_("Überspringt die aktuelle Etappe und setzt die Arbeit mit dem nächsten Teilschritt fort"));
+    m_BtnRedFlagOpt2.signal_clicked().connect([this]() {
+        m_RedFlagActive = false;
+        m_RedFlagBox.set_visible(false);
+        append_message(_("Du"), _("[2] Diesen Teilschritt überspringen"));
+        if (m_RedFlagResolver) {
+            m_RedFlagResolver(2, "");
+        }
+    });
+
+    m_BtnRedFlagOpt3.set_label(_("[3] Rollback"));
+    m_BtnRedFlagOpt3.set_tooltip_text(_("Verwirft alle Änderungen dieses Teilschritts und stellt den vorherigen Sicherungspunkt wieder her"));
+    m_BtnRedFlagOpt3.signal_clicked().connect([this]() {
+        m_RedFlagActive = false;
+        m_RedFlagBox.set_visible(false);
+        append_message(_("Du"), _("[3] Rollback zum vorherigen Checkpoint"));
+        if (m_RedFlagResolver) {
+            m_RedFlagResolver(3, "");
+        }
+    });
+
+    m_RedFlagBox.append(m_BtnRedFlagOpt1);
+    m_RedFlagBox.append(m_BtnRedFlagOpt2);
+    m_RedFlagBox.append(m_BtnRedFlagOpt3);
+    m_RedFlagBox.set_visible(false);
+    m_ActionBox.append(m_RedFlagBox);
+
+    m_StatusLabel.set_halign(Gtk::Align::START);
+    m_StatusLabel.set_visible(false);
+    m_ActionBox.append(m_StatusLabel);
+
+    append(m_ActionBox);
+
+    // Eingabebereich
     m_InputTextView.set_vexpand(false);
     m_InputTextView.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
     m_InputTextView.set_tooltip_text(_("Prompt-Eingabe (Strg+V für Zwischenablage-Bilder, Drag-and-Drop für Dateien unterstützt)"));
@@ -336,6 +374,57 @@ ChatView::ChatView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
     setup_clipboard_paste();
     update_llama_settings();
     load_history();
+}
+
+void ChatView::setup_text_tags() {
+    if (!m_ChatBuffer) return;
+
+    auto tag_user = m_ChatBuffer->create_tag("sender_user");
+    tag_user->property_weight() = PANGO_WEIGHT_BOLD;
+    tag_user->property_foreground() = "#2980b9";
+
+    auto tag_gemini = m_ChatBuffer->create_tag("sender_gemini");
+    tag_gemini->property_weight() = PANGO_WEIGHT_BOLD;
+    tag_gemini->property_foreground() = "#8e44ad";
+
+    auto tag_llama = m_ChatBuffer->create_tag("sender_llama");
+    tag_llama->property_weight() = PANGO_WEIGHT_BOLD;
+    tag_llama->property_foreground() = "#d35400";
+
+    auto tag_data = m_ChatBuffer->create_tag("sender_data");
+    tag_data->property_weight() = PANGO_WEIGHT_BOLD;
+    tag_data->property_foreground() = "#16a085";
+
+    auto tag_system = m_ChatBuffer->create_tag("sender_system");
+    tag_system->property_weight() = PANGO_WEIGHT_BOLD;
+    tag_system->property_foreground() = "#e67e22";
+
+    auto tag_other = m_ChatBuffer->create_tag("sender_other");
+    tag_other->property_weight() = PANGO_WEIGHT_BOLD;
+    tag_other->property_foreground() = "#7f8c8d";
+
+    auto tag_timestamp = m_ChatBuffer->create_tag("timestamp");
+    tag_timestamp->property_foreground() = "#888888";
+    tag_timestamp->property_scale() = 0.88;
+
+    auto tag_divider = m_ChatBuffer->create_tag("divider");
+    tag_divider->property_foreground() = "#555555";
+
+    auto tag_thought = m_ChatBuffer->create_tag("thought");
+    tag_thought->property_style() = Pango::Style::ITALIC;
+    tag_thought->property_foreground() = "#95a5a6";
+
+    auto tag_code = m_ChatBuffer->create_tag("code_block");
+    tag_code->property_family() = "Monospace";
+    tag_code->property_background() = "rgba(0, 0, 0, 0.12)";
+
+    auto tag_rf_hdr = m_ChatBuffer->create_tag("red_flag_header");
+    tag_rf_hdr->property_foreground() = "#e74c3c";
+    tag_rf_hdr->property_weight() = PANGO_WEIGHT_BOLD;
+    tag_rf_hdr->property_scale() = 1.15;
+
+    auto tag_rf_bold = m_ChatBuffer->create_tag("red_flag_bold");
+    tag_rf_bold->property_weight() = PANGO_WEIGHT_BOLD;
 }
 
 void ChatView::update_llama_settings() {
@@ -447,9 +536,13 @@ void ChatView::save_history() {
 }
 
 void ChatView::load_history() {
-    while (auto* child = m_MessageContainer.get_first_child()) {
-        m_MessageContainer.remove(*child);
+    if (m_ChatBuffer) {
+        m_ChatBuffer->set_text("");
     }
+    m_PendingCodeResponse.clear();
+    m_BtnApplyCode.set_visible(false);
+    m_RedFlagBox.set_visible(false);
+    m_StatusLabel.set_visible(false);
     m_History.clear();
 
     if (m_ProjectDir.empty()) return;
@@ -485,9 +578,14 @@ void ChatView::load_history() {
 
 void ChatView::on_clear_history_clicked() {
     m_History.clear();
-    while (auto* child = m_MessageContainer.get_first_child()) {
-        m_MessageContainer.remove(*child);
+    if (m_ChatBuffer) {
+        m_ChatBuffer->set_text("");
     }
+    m_PendingCodeResponse.clear();
+    m_BtnApplyCode.set_visible(false);
+    m_RedFlagBox.set_visible(false);
+    m_StatusLabel.set_visible(false);
+
     auto sessionPath = get_session_file_path();
     if (std::filesystem::exists(sessionPath)) {
         try {
@@ -553,70 +651,44 @@ void ChatView::set_red_flag_resolver(std::function<void(int option, const std::s
 
 void ChatView::show_red_flag_report(const RedFlagReport& report) {
     m_RedFlagActive = true;
+    if (!m_ChatBuffer) return;
 
-    auto cardBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 8));
-    cardBox->set_margin_top(8);
-    cardBox->set_margin_bottom(12);
+    auto end_iter = m_ChatBuffer->end();
 
-    auto lblTitle = Gtk::manage(new Gtk::Label());
-    lblTitle->set_markup(std::string("<span foreground='#e74c3c' font='14' weight='bold'>") + _("🚩 4-PUNKTE-LAGEBERICHT: ROTE FAHNE") + "</span>");
-    lblTitle->set_halign(Gtk::Align::START);
-    cardBox->append(*lblTitle);
+    if (m_ChatBuffer->size() > 0) {
+        m_ChatBuffer->insert_with_tag(end_iter, "\n\n─────────────────────────────────────────────────────────────────\n", "divider");
+        end_iter = m_ChatBuffer->end();
+    }
 
-    std::string reportText =
-        "<b>" + std::string(_("1. Wo stehen wir?")) + "</b>\n" + report.currentPosition + "\n\n" +
-        "<b>" + std::string(_("2. Was ist das Problem?")) + "</b>\n" + report.problemDescription + "\n\n" +
-        "<b>" + std::string(_("3. Warum stoppe ich?")) + "</b>\n" + report.stopReason + "\n\n" +
-        "<b>" + std::string(_("4. Optionen zur Auswahl:")) + "</b>\n" +
-        _("  [1] Weiterer Versuch mit individuellem Hinweis") + "\n" +
-        _("  [2] Diesen Teilschritt überspringen und fortfahren") + "\n" +
-        _("  [3] Rollback zum vorherigen Checkpoint");
+    m_ChatBuffer->insert_with_tag(end_iter, std::string("🚩 ") + _("4-PUNKTE-LAGEBERICHT: ROTE FAHNE") + "\n\n", "red_flag_header");
+    end_iter = m_ChatBuffer->end();
 
-    auto lblContent = Gtk::manage(new Gtk::Label());
-    lblContent->set_markup(reportText);
-    lblContent->set_wrap(true);
-    lblContent->set_selectable(true);
-    lblContent->set_halign(Gtk::Align::START);
-    cardBox->append(*lblContent);
+    m_ChatBuffer->insert_with_tag(end_iter, std::string(_("1. Wo stehen wir?")) + "\n", "red_flag_bold");
+    end_iter = m_ChatBuffer->end();
+    m_ChatBuffer->insert(end_iter, report.currentPosition + "\n\n");
+    end_iter = m_ChatBuffer->end();
 
-    auto btnActionBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 8));
-    auto btnOption1 = Gtk::manage(new Gtk::Button(_("[1] Mit Hinweis wiederholen")));
-    btnOption1->set_tooltip_text(_("Setzt den Prompt auf 'Hinweis: ' – gib im Eingabefeld eine Instruktion zur Lösung ein"));
+    m_ChatBuffer->insert_with_tag(end_iter, std::string(_("2. Was ist das Problem?")) + "\n", "red_flag_bold");
+    end_iter = m_ChatBuffer->end();
+    m_ChatBuffer->insert(end_iter, report.problemDescription + "\n\n");
+    end_iter = m_ChatBuffer->end();
 
-    auto btnOption2 = Gtk::manage(new Gtk::Button(_("[2] Schritt überspringen")));
-    btnOption2->set_tooltip_text(_("Überspringt die aktuelle Etappe und setzt die Arbeit mit dem nächsten Teilschritt fort"));
+    m_ChatBuffer->insert_with_tag(end_iter, std::string(_("3. Warum stoppe ich?")) + "\n", "red_flag_bold");
+    end_iter = m_ChatBuffer->end();
+    m_ChatBuffer->insert(end_iter, report.stopReason + "\n\n");
+    end_iter = m_ChatBuffer->end();
 
-    auto btnOption3 = Gtk::manage(new Gtk::Button(_("[3] Rollback")));
-    btnOption3->set_tooltip_text(_("Verwirft alle Änderungen dieses Teilschritts und stellt den vorherigen Sicherungspunkt wieder her"));
+    m_ChatBuffer->insert_with_tag(end_iter, std::string(_("4. Optionen zur Auswahl:")) + "\n", "red_flag_bold");
+    end_iter = m_ChatBuffer->end();
+    m_ChatBuffer->insert(end_iter,
+        std::string(_("  [1] Weiterer Versuch mit individuellem Hinweis")) + "\n" +
+        std::string(_("  [2] Diesen Teilschritt überspringen und fortfahren")) + "\n" +
+        std::string(_("  [3] Rollback zum vorherigen Checkpoint")) + "\n"
+    );
 
-    btnOption1->signal_clicked().connect([this]() {
-        auto buffer = m_InputTextView.get_buffer();
-        buffer->set_text("Hinweis: ");
-        m_InputTextView.grab_focus();
-    });
+    m_RedFlagBox.set_visible(true);
 
-    btnOption2->signal_clicked().connect([this, cardBox]() {
-        m_RedFlagActive = false;
-        append_message(_("Du"), _("[2] Diesen Teilschritt überspringen"));
-        if (m_RedFlagResolver) {
-            m_RedFlagResolver(2, "");
-        }
-    });
-
-    btnOption3->signal_clicked().connect([this, cardBox]() {
-        m_RedFlagActive = false;
-        append_message(_("Du"), _("[3] Rollback zum vorherigen Checkpoint"));
-        if (m_RedFlagResolver) {
-            m_RedFlagResolver(3, "");
-        }
-    });
-
-    btnActionBox->append(*btnOption1);
-    btnActionBox->append(*btnOption2);
-    btnActionBox->append(*btnOption3);
-    cardBox->append(*btnActionBox);
-
-    m_MessageContainer.append(*cardBox);
+    m_ChatTextView.scroll_to(m_ChatBuffer->get_insert(), 0.0);
     schedule_scroll_to_bottom(m_ScrolledWindow);
 }
 
@@ -628,6 +700,7 @@ void ChatView::on_send_clicked() {
 
     if (m_RedFlagActive) {
         m_RedFlagActive = false;
+        m_RedFlagBox.set_visible(false);
         append_message(_("Du"), text);
 
         std::string trimmed = text;
@@ -687,15 +760,8 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
     bool useLlama = m_ChkUseLlama.get_sensitive() && m_ChkUseLlama.get_active();
     std::string providerName = useLlama ? "Llama" : "Gemini";
 
-    auto waitingBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 4));
-    waitingBox->set_margin_bottom(10);
-    auto lblSender = Gtk::manage(new Gtk::Label(providerName, Gtk::Align::START));
-    lblSender->set_markup("<b>" + providerName + "</b>");
-    waitingBox->append(*lblSender);
-    auto lblStatus = Gtk::manage(new Gtk::Label("", Gtk::Align::START));
-    lblStatus->set_markup(std::string("⏳ <i>") + _("Generiert Antwort... bitte warten") + "</i>");
-    waitingBox->append(*lblStatus);
-    m_MessageContainer.append(*waitingBox);
+    m_StatusLabel.set_markup(std::string("⏳ <i>") + _("Generiert Antwort... bitte warten") + "</i>");
+    m_StatusLabel.set_visible(true);
 
     schedule_scroll_to_bottom(m_ScrolledWindow);
 
@@ -713,7 +779,7 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
         requestPayload.back().content = enrichedLastPrompt;
     }
 
-    std::thread([this, requestPayload, waitingBox, useLlama, providerName]() {
+    std::thread([this, requestPayload, useLlama, providerName]() {
         try {
             IniConfig config;
             config.load(ConfigManager::getConfigFile().string());
@@ -735,8 +801,8 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
             std::string systemPrompt = m_RoleManager.getRoleContent(core::RoleType::Chat);
             std::string response = client.generateContent(requestPayload, systemPrompt);
 
-            Glib::signal_idle().connect([this, waitingBox, response, providerName]() {
-                m_MessageContainer.remove(*waitingBox);
+            Glib::signal_idle().connect([this, response, providerName]() {
+                m_StatusLabel.set_visible(false);
 
                 m_History.push_back({"assistant", response});
                 if (m_History.size() > MAX_HISTORY_MESSAGES) {
@@ -759,8 +825,8 @@ void ChatView::send_message_async(const std::string& user_text, const std::strin
             });
         } catch (const std::exception& e) {
             std::string err = e.what();
-            Glib::signal_idle().connect([this, waitingBox, err]() {
-                m_MessageContainer.remove(*waitingBox);
+            Glib::signal_idle().connect([this, err]() {
+                m_StatusLabel.set_visible(false);
                 append_message("System", std::string(_("Fehler bei KI-Anfrage: ")) + err);
                 m_BtnSend.set_sensitive(true);
                 m_BtnSend.set_tooltip_text(_("Prompt an das KI-Modell absenden"));
@@ -779,10 +845,8 @@ void ChatView::apply_ai_files(const std::string& response) {
     int updatedCount = 0;
     int blockedCount = 0;
 
-    // 1. Primär: Zeilenbasierte State-Machine-Extraktion (robust gegen Marker im Dateiinhalt)
     auto extractedFiles = extract_files_line_by_line(response);
 
-    // 2. Fallback auf Standard-FileExtractor, falls keine Blöcke erkannt wurden
     if (extractedFiles.empty()) {
         FileExtractor extractor("<file", "</file>", "<![CDATA[", "]]>");
         auto fallbackFiles = extractor.extract(response);
@@ -830,56 +894,31 @@ void ChatView::set_active_filepath_provider(std::function<std::string()> callbac
     m_ActiveFilepathProvider = callback;
 }
 
-/**
- * @brief Fügt eine Nachricht in den Chatverlauf ein.
- * Verwendet zeilenbasierte, frei selektierbare Text-Views mit Tastaturnavigation.
- */
 void ChatView::append_message(const std::string& sender, const std::string& text, const std::string& raw_response) {
-    auto rowBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 4));
-    rowBox->set_margin_bottom(10);
+    if (!m_ChatBuffer) return;
 
-    // 1. Kopfzeile mit Initialen-Badge, Name und Zeitstempel
-    auto headerBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 6));
-    headerBox->set_halign(Gtk::Align::START);
+    auto end_iter = m_ChatBuffer->end();
 
-    std::string badgeColor = "#7f8c8d";
-    std::string badgeLetter = sender.empty() ? "?" : sender.substr(0, 1);
-
-    if (sender == "Du" || sender == _("Du")) {
-        badgeColor = "#2980b9";
-        badgeLetter = "D";
-    } else if (sender == "Gemini") {
-        badgeColor = "#8e44ad";
-        badgeLetter = "G";
-    } else if (sender == "Llama") {
-        badgeColor = "#d35400";
-        badgeLetter = "L";
-    } else if (sender == _("Data")) {
-        badgeColor = "#16a085";
-        badgeLetter = "D";
-    } else if (sender == _("System")) {
-        badgeColor = "#e67e22";
-        badgeLetter = "S";
+    if (m_ChatBuffer->size() > 0) {
+        m_ChatBuffer->insert_with_tag(end_iter, "\n\n─────────────────────────────────────────────────────────────────\n", "divider");
+        end_iter = m_ChatBuffer->end();
     }
-
-    auto lblBadge = Gtk::manage(new Gtk::Label());
-    lblBadge->set_markup("<span background='" + badgeColor + "' foreground='white' font='9' weight='bold'> " + badgeLetter + " </span>");
-    headerBox->append(*lblBadge);
-
-    auto lblSender = Gtk::manage(new Gtk::Label());
-    lblSender->set_markup("<b>" + sender + "</b>");
-    headerBox->append(*lblSender);
 
     auto now = Glib::DateTime::create_now_local();
-    std::string timeStr = now.format("%H:%M");
-    if (!timeStr.empty()) {
-        auto lblTime = Gtk::manage(new Gtk::Label());
-        lblTime->set_markup("<span foreground='#888888' font='9'>[" + timeStr + "]</span>");
-        headerBox->append(*lblTime);
-    }
-    rowBox->append(*headerBox);
+    std::string timeStr = now.format("[%H:%M] ");
+    m_ChatBuffer->insert_with_tag(end_iter, timeStr, "timestamp");
+    end_iter = m_ChatBuffer->end();
 
-    // 2. Rationale / Denkprozess extrahieren und dezent als selektierbares TextView darstellen
+    std::string senderTag = "sender_other";
+    if (sender == "Du" || sender == _("Du")) senderTag = "sender_user";
+    else if (sender == "Gemini") senderTag = "sender_gemini";
+    else if (sender == "Llama") senderTag = "sender_llama";
+    else if (sender == "Data" || sender == _("Data")) senderTag = "sender_data";
+    else if (sender == "System" || sender == _("System")) senderTag = "sender_system";
+
+    m_ChatBuffer->insert_with_tag(end_iter, sender + ":\n", senderTag);
+    end_iter = m_ChatBuffer->end();
+
     std::string mainText = text;
     std::string rationaleText;
     std::regex thoughtRegex(R"(<thought>([\s\S]*?)</thought>)");
@@ -896,81 +935,45 @@ void ChatView::append_message(const std::string& sender, const std::string& text
     }
 
     if (!rationaleText.empty()) {
-        auto rationaleBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::VERTICAL, 2));
-        rationaleBox->set_margin_start(14);
-        rationaleBox->set_margin_bottom(4);
-
-        auto lblRationaleHeader = Gtk::manage(new Gtk::Label("", Gtk::Align::START));
-        lblRationaleHeader->set_markup(std::string("💭 <i>") + _("Gedankengang / Rationale:") + "</i>");
-        rationaleBox->append(*lblRationaleHeader);
-
-        auto tvRationale = Gtk::manage(new Gtk::TextView());
-        tvRationale->set_editable(false);
-        tvRationale->set_cursor_visible(true);
-        tvRationale->set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
-        tvRationale->set_hexpand(true);
-        tvRationale->set_vexpand(false);
-        tvRationale->set_top_margin(4);
-        tvRationale->set_bottom_margin(4);
-        tvRationale->set_left_margin(6);
-        tvRationale->set_right_margin(6);
-        tvRationale->add_css_class("chat-thought-view");
-
-        if (!rationaleText.empty() && rationaleText.back() != '\n') {
-            rationaleText += "\n";
+        auto first = rationaleText.find_first_not_of(" \t\n\r");
+        if (first != std::string::npos) {
+            auto last = rationaleText.find_last_not_of(" \t\n\r");
+            rationaleText = rationaleText.substr(first, last - first + 1);
         }
+        m_ChatBuffer->insert_with_tag(end_iter, "💭 " + std::string(_("Gedankengang:")) + "\n", "thought");
+        end_iter = m_ChatBuffer->end();
+        m_ChatBuffer->insert_with_tag(end_iter, rationaleText + "\n\n", "thought");
+        end_iter = m_ChatBuffer->end();
+    }
 
-        auto bufferRat = tvRationale->get_buffer();
-        if (bufferRat) {
-            bufferRat->set_text(rationaleText);
+    std::istringstream stream(mainText);
+    std::string line;
+    bool inCode = false;
+    while (std::getline(stream, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.rfind("```", 0) == 0) {
+            inCode = !inCode;
+            m_ChatBuffer->insert_with_tag(end_iter, line + "\n", "code_block");
+            end_iter = m_ChatBuffer->end();
+            continue;
         }
-        enable_vertical_cursor_selection(tvRationale);
-
-        rationaleBox->append(*tvRationale);
-        rowBox->append(*rationaleBox);
+        if (inCode) {
+            m_ChatBuffer->insert_with_tag(end_iter, line + "\n", "code_block");
+        } else {
+            m_ChatBuffer->insert(end_iter, line + "\n");
+        }
+        end_iter = m_ChatBuffer->end();
     }
 
-    // 3. Zeilenbasierte Ansicht des Haupttexts (voll selektier- und kopierbar mit Cursor)
-    auto tvMain = Gtk::manage(new Gtk::TextView());
-    tvMain->set_editable(false);
-    tvMain->set_cursor_visible(true);
-    tvMain->set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
-    tvMain->set_hexpand(true);
-    tvMain->set_vexpand(false);
-    tvMain->set_top_margin(4);
-    tvMain->set_bottom_margin(4);
-    tvMain->set_left_margin(4);
-    tvMain->set_right_margin(4);
-    tvMain->add_css_class("chat-line-view");
-
-    // Sicherstellen, dass auch einzeilige Antworten mit abschließendem Zeilenumbruch sauber gerendert werden
-    if (!mainText.empty() && mainText.back() != '\n') {
-        mainText += "\n";
-    }
-
-    auto bufferMain = tvMain->get_buffer();
-    if (bufferMain) {
-        bufferMain->set_text(mainText);
-    }
-    enable_vertical_cursor_selection(tvMain);
-
-    rowBox->append(*tvMain);
-
-    // 4. Code-Übernahme-Aktion bei Gemini- und Llama-Antworten (zeilenbasiert geprüft)
     if ((sender == "Gemini" || sender == "Llama") && !raw_response.empty()) {
         auto detectedFiles = extract_files_line_by_line(raw_response);
         if (!detectedFiles.empty() || raw_response.find("```") != std::string::npos) {
-            auto btnApply = Gtk::manage(new Gtk::Button(_("Änderungen in Quellcode übernehmen")));
-            btnApply->set_tooltip_text(_("Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und aktualisiert den Editor"));
-            btnApply->set_halign(Gtk::Align::START);
-            btnApply->signal_clicked().connect([this, raw_response]() {
-                apply_ai_files(raw_response);
-            });
-            rowBox->append(*btnApply);
+            m_PendingCodeResponse = raw_response;
+            m_BtnApplyCode.set_visible(true);
         }
     }
 
-    m_MessageContainer.append(*rowBox);
+    m_ChatTextView.scroll_to(m_ChatBuffer->get_insert(), 0.0);
     schedule_scroll_to_bottom(m_ScrolledWindow);
 }
 

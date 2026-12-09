@@ -64,6 +64,52 @@ int64_t get_file_modification_time(const std::string& file_path) {
     return sctp.time_since_epoch().count();
 }
 
+/**
+ * @brief Bereinigt einen String auf gültiges UTF-8 und ersetzt ungültige Bytefolgen
+ *        durch das Unicode Replacement Character (U+FFFD).
+ * @param input Eingabestring mit potenziell ungültigen Bytes.
+ * @return Gültiger UTF-8-String.
+ */
+std::string sanitize_utf8(const std::string& input) {
+    std::string out;
+    out.reserve(input.size());
+    const auto* bytes = reinterpret_cast<const unsigned char*>(input.data());
+    size_t i = 0;
+    const size_t n = input.size();
+
+    while (i < n) {
+        unsigned char c = bytes[i];
+        if (c < 0x80) {
+            out.push_back(static_cast<char>(c));
+            ++i;
+        } else if ((c & 0xE0) == 0xC0 && i + 1 < n &&
+                   (bytes[i + 1] & 0xC0) == 0x80 &&
+                   (c >= 0xC2)) {
+            out.append(input, i, 2);
+            i += 2;
+        } else if ((c & 0xF0) == 0xE0 && i + 2 < n &&
+                   (bytes[i + 1] & 0xC0) == 0x80 &&
+                   (bytes[i + 2] & 0xC0) == 0x80 &&
+                   !(c == 0xE0 && bytes[i + 1] < 0xA0) &&
+                   !(c == 0xED && bytes[i + 1] >= 0xA0)) {
+            out.append(input, i, 3);
+            i += 3;
+        } else if ((c & 0xF8) == 0xF0 && i + 3 < n &&
+                   (bytes[i + 1] & 0xC0) == 0x80 &&
+                   (bytes[i + 2] & 0xC0) == 0x80 &&
+                   (bytes[i + 3] & 0xC0) == 0x80 &&
+                   !(c == 0xF0 && bytes[i + 1] < 0x90) &&
+                   !(c == 0xF4 && bytes[i + 1] > 0x8F)) {
+            out.append(input, i, 4);
+            i += 4;
+        } else {
+            out.append("\xEF\xBF\xBD");
+            ++i;
+        }
+    }
+    return out;
+}
+
 } // anonymer Namespace
 
 // ================================================================================
@@ -222,43 +268,52 @@ void SymbolReferenceStore::clear() {
 }
 
 bool SymbolReferenceStore::save_to_file(const std::filesystem::path& file_path, const std::unordered_map<std::string, int64_t>& file_timestamps) const {
-    nlohmann::json root;
-    root["version"] = 1;
+    try {
+        nlohmann::json root;
+        root["version"] = 1;
 
-    nlohmann::json files_json = nlohmann::json::object();
-    for (const auto& [f, ts] : file_timestamps) {
-        files_json[f] = ts;
-    }
-    root["files"] = files_json;
-
-    std::shared_lock<std::shared_mutex> lock(m_index_mutex);
-
-    nlohmann::json symbols_json = nlohmann::json::object();
-    for (const auto& [usr, items] : m_usr_references) {
-        nlohmann::json arr = nlohmann::json::array();
-        for (const auto& item : items) {
-            nlohmann::json obj;
-            obj["file"] = item.file_path;
-            obj["line"] = item.line;
-            obj["col"] = item.column;
-            obj["kind"] = static_cast<int>(item.kind);
-            obj["name"] = item.symbol_name;
-            obj["preview"] = item.line_preview;
-            arr.push_back(std::move(obj));
+        nlohmann::json files_json = nlohmann::json::object();
+        for (const auto& [f, ts] : file_timestamps) {
+            files_json[sanitize_utf8(f)] = ts;
         }
-        symbols_json[usr] = std::move(arr);
-    }
-    root["symbols"] = std::move(symbols_json);
+        root["files"] = std::move(files_json);
 
-    std::error_code ec;
-    std::filesystem::create_directories(file_path.parent_path(), ec);
+        std::shared_lock<std::shared_mutex> lock(m_index_mutex);
 
-    std::ofstream ofs(file_path);
-    if (!ofs.is_open()) {
+        nlohmann::json symbols_json = nlohmann::json::object();
+        for (const auto& [usr, items] : m_usr_references) {
+            nlohmann::json arr = nlohmann::json::array();
+            for (const auto& item : items) {
+                nlohmann::json obj;
+                obj["file"] = sanitize_utf8(item.file_path);
+                obj["line"] = item.line;
+                obj["col"] = item.column;
+                obj["kind"] = static_cast<int>(item.kind);
+                obj["name"] = sanitize_utf8(item.symbol_name);
+                obj["preview"] = sanitize_utf8(item.line_preview);
+                arr.push_back(std::move(obj));
+            }
+            symbols_json[sanitize_utf8(usr)] = std::move(arr);
+        }
+        root["symbols"] = std::move(symbols_json);
+
+        std::error_code ec;
+        std::filesystem::create_directories(file_path.parent_path(), ec);
+
+        std::ofstream ofs(file_path);
+        if (!ofs.is_open()) {
+            return false;
+        }
+        std::string dumped = root.dump(2, ' ', false, nlohmann::json::error_handler_t::replace);
+        ofs << dumped;
+        return static_cast<bool>(ofs);
+    } catch (const std::exception& e) {
+        std::cerr << "[SymbolReferenceStore] Fehler beim Speichern des Index-Caches: " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "[SymbolReferenceStore] Unbekannter Fehler beim Speichern des Index-Caches." << std::endl;
         return false;
     }
-    ofs << root.dump(2);
-    return true;
 }
 
 bool SymbolReferenceStore::load_from_file(const std::filesystem::path& file_path, std::unordered_map<std::string, int64_t>& out_file_timestamps) {
@@ -285,7 +340,9 @@ bool SymbolReferenceStore::load_from_file(const std::filesystem::path& file_path
     std::unordered_map<std::string, int64_t> loaded_timestamps;
     if (root.contains("files") && root["files"].is_object()) {
         for (auto it = root["files"].begin(); it != root["files"].end(); ++it) {
-            loaded_timestamps[it.key()] = it.value().get<int64_t>();
+            if (it.value().is_number_integer()) {
+                loaded_timestamps[it.key()] = it.value().get<int64_t>();
+            }
         }
     }
 
@@ -300,6 +357,7 @@ bool SymbolReferenceStore::load_from_file(const std::filesystem::path& file_path
 
             auto& ref_vec = m_usr_references[usr];
             for (const auto& el : it.value()) {
+                if (!el.is_object()) continue;
                 ReferenceItem item;
                 item.file_path = el.value("file", "");
                 item.line = el.value("line", 0);
