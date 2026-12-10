@@ -1432,3 +1432,11 @@ msgstr ""
 #: include/gui/dialogs/SettingsDialog.hpp:73
 msgid "Speichern"
 msgstr ""
+
+#: src/gui/dialogs/LicenseDialog.cpp 85
+msgid "Schließen"
+msgstr ""
+
+#: src/gui/dialogs/LicenseDialog.cpp 64
+msgid "Lizenz und Haftungsausschluss"
+msgstr ""

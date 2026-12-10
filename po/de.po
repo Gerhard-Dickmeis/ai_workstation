@@ -1432,3 +1432,11 @@ msgstr "Erfahrungsgedächtnis zurücksetzen"
 #: include/gui/dialogs/SettingsDialog.hpp:73
 msgid "Speichern"
 msgstr "Speichern"
+
+#: src/gui/dialogs/LicenseDialog.cpp 85
+msgid "Schließen"
+msgstr "Schließen"
+
+#: src/gui/dialogs/LicenseDialog.cpp 64
+msgid "Lizenz und Haftungsausschluss"
+msgstr "Lizenz und Haftungsausschluss"
