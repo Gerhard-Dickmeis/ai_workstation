@@ -86,6 +86,7 @@ std::string formatTimestamp(const std::string& ts) {
 
 UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, UndoExecutedCallback on_undo_executed)
     : m_ProjectDir(project_dir), m_OnUndoExecuted(std::move(on_undo_executed)) {
+    // ToDo: Internationalisierung
     set_title("Projektstand wiederherstellen (Undo)");
     set_modal(true);
     set_transient_for(parent);
@@ -221,6 +222,7 @@ void UndoDialog::loadCheckpoints() {
                         if (!details.empty()) details += ", ";
                         details += "Makefile";
                     }
+                    // ToDo: Internationalisierung
                     info.details = details.empty() ? "(leer)" : details;
 
                     checkpoints.push_back(std::move(info));
@@ -235,6 +237,7 @@ void UndoDialog::loadCheckpoints() {
     });
 
     if (checkpoints.empty()) {
+        // ToDo: Internationalisierung
         m_StatusLabel.set_text("Keine Sicherungspunkte (Checkpoints) in .orchestrator/bck vorhanden.");
         m_StatusLabel.set_visible(true);
         m_BtnUndo.set_sensitive(false);
@@ -277,16 +280,19 @@ void UndoDialog::onDeleteAllCheckpoints() {
             auto gfile = Gio::File::create_for_path(bckRoot.string());
             if (gfile && gfile->query_exists()) {
                 gfile->trash();
+                // ToDo: Internationalisierung
                 core::LogManager::getInstance().logInfo(
                     "Alle Rollback-Ordner in " + bckRoot.string() + " wurden in den Papierkorb verschoben."
                 );
             }
         } catch (const Glib::Error& ge) {
             core::LogManager::getInstance().logWarning(
+                // ToDo: Internationalisierung
                 "Fehler beim Verschieben des Rollback-Ordners in den Papierkorb: " + std::string(ge.what())
             );
         } catch (const std::exception& e) {
             core::LogManager::getInstance().logWarning(
+                // ToDo: Internationalisierung
                 "Fehler beim Verschieben des Rollback-Ordners in den Papierkorb: " + std::string(e.what())
             );
         }
@@ -334,10 +340,12 @@ void UndoDialog::executeUndo() {
                 }
             } catch (const Glib::Error& ge) {
                 core::LogManager::getInstance().logWarning(
+                    // ToDo: Internationalisierung
                     "Konnte Ordner nicht in Papierkorb verschieben: " + p.string() + " (" + ge.what() + ")"
                 );
             } catch (const std::exception& e) {
                 core::LogManager::getInstance().logWarning(
+                    // ToDo: Internationalisierung
                     "Fehler beim Verschieben in den Papierkorb: " + p.string() + " (" + e.what() + ")"
                 );
             }

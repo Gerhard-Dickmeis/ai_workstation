@@ -76,6 +76,7 @@ private:
     Gtk::TreeView m_TreeView;
 
     Gtk::Box m_MainBox{Gtk::Orientation::VERTICAL, 10};
+    // ToDo: Internationalisierung
     Gtk::Label m_HeaderLabel{"Wähle einen Sicherungspunkt aus, zu dem zurückgekehrt werden soll:", Gtk::Align::START};
     Gtk::ScrolledWindow m_ScrolledWindow;
     Gtk::Label m_StatusLabel{"Keine Sicherungspunkte vorhanden.", Gtk::Align::START};

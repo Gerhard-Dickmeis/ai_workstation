@@ -371,6 +371,7 @@ void EditorView::open_file(const std::string& filepath) {
     }
 
     if (native_menu) {
+        // ToDo: Internationalisierung
         g_menu_append(native_menu, "Gehe nach Deklaration", "editor.go-to-declaration");
         g_menu_append(native_menu, "Gehe nach Implementation", "editor.go-to-implementation");
         g_menu_append(native_menu, "Alle Referenzen suchen (Shift+F12)", "editor.find-references");
@@ -579,6 +580,7 @@ void EditorView::request_close_tab(const std::shared_ptr<EditorTab>& tab) {
     }
 
     if (tab->is_modified) {
+        // ToDo: Internationalisierung
         auto dialog = Gtk::AlertDialog::create("Ungespeicherte Änderungen");
         dialog->set_message("Die Datei \"" + tab->filename + "\" wurde verändert.");
         dialog->set_detail("Möchtest du die Änderungen vor dem Schließen speichern?");
@@ -962,6 +964,7 @@ void EditorView::close_all_tabs_with_prompt(std::function<void(bool)> callback) 
         if (!tab->is_diff && tab->is_modified) { has_unsaved = true; break; }
     }
     if (has_unsaved) {
+        // ToDo: Internationalisierung    
         auto dialog = Gtk::AlertDialog::create("Ungespeicherte Änderungen");
         dialog->set_message("Es gibt ungespeicherte Änderungen in offenen Tabs.");
         dialog->set_detail("Möchtest du fortfahren?");

@@ -56,12 +56,14 @@ LogAnalyzerDialog::LogAnalyzerDialog(Gtk::Window& parent, LiveLogProvider log_pr
 
     m_BtnAnalyzeLive.signal_clicked().connect([this]() {
         if (m_LogProvider) {
+            // ToDo: Internationalisierung
             runAnalysis(m_LogProvider(), "Workstation Live-Log");
         }
     });
 
     m_BtnOpenFile.signal_clicked().connect([this]() {
         auto file_dialog = Gtk::FileDialog::create();
+        // ToDo: Internationalisierung
         file_dialog->set_title("Log-Datei auswählen");
         try {
             auto cur_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
@@ -83,6 +85,7 @@ LogAnalyzerDialog::LogAnalyzerDialog(Gtk::Window& parent, LiveLogProvider log_pr
     });
 
     if (m_LogProvider) {
+        // ToDo: Internationalisierung
         runAnalysis(m_LogProvider(), "Workstation Live-Log");
     }
 }

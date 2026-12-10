@@ -54,6 +54,7 @@ private:
 
     Gtk::Box m_MainBox{Gtk::Orientation::VERTICAL, 10};                    ///< Haupt-Container für das vertikale Layout.
     Gtk::Box m_TopBar{Gtk::Orientation::HORIZONTAL, 8};                    ///< Obere Leiste mit Aktionsschaltflächen.
+    // ToDo: Internationalisierung
     Gtk::Button m_BtnAnalyzeLive{"Aktuelles Workstation-Log analysieren"}; ///< Schaltfläche zur Analyse des aktuellen Logs.
     Gtk::Button m_BtnOpenFile{"Log-Datei öffnen..."};                      ///< Schaltfläche zum Öffnen einer externen Logdatei via Dateidialog.
 

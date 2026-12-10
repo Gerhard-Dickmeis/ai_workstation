@@ -39,7 +39,7 @@ public:
 
 private:
     BaselineCreatedCallback m_Callback;
-
+    // ToDo: Internationalisierung
     Gtk::Box m_MainBox{Gtk::Orientation::VERTICAL, 10};
     Gtk::Label m_Label{"Name der Baseline eingeben:", Gtk::Align::START};
     Gtk::Entry m_Entry;
