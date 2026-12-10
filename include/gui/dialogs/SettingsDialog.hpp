@@ -1,5 +1,6 @@
 #pragma once
 
+#include <glibmm/i18n.h>
 #include <gtkmm/window.h>
 #include <gtkmm/box.h>
 #include <gtkmm/grid.h>
@@ -52,7 +53,7 @@ private:
 
     // Tab 1: Konfiguration
     Gtk::Box m_ConfigTabBox{Gtk::Orientation::VERTICAL, 14};
-    Gtk::CheckButton m_ChkInternal{"Internen C++ Orchestrator verwenden (Thread-Modus)"};
+    Gtk::CheckButton m_ChkInternal{_("Internen C++ Orchestrator verwenden (Thread-Modus)")};
     Gtk::Box m_ColumnsBox{Gtk::Orientation::HORIZONTAL, 24};
     Gtk::Grid m_GridLeft;
     Gtk::Grid m_GridRight;
@@ -63,13 +64,13 @@ private:
     Gtk::ScrolledWindow m_ExpScrolledWindow;
     Gtk::TextView m_ExpTextView;
     Gtk::Box m_ExpActionBox{Gtk::Orientation::HORIZONTAL, 8};
-    Gtk::Button m_BtnResetExp{"Erfahrungsgedächtnis zurücksetzen"};
+    Gtk::Button m_BtnResetExp{_("Erfahrungsgedächtnis zurücksetzen")};
     ExperienceStore m_ExpStore;
 
     // Bottom Bar
     Gtk::Box m_BtnBox{Gtk::Orientation::HORIZONTAL, 10};
-    Gtk::Button m_BtnCancel{"Abbrechen"};
-    Gtk::Button m_BtnSave{"Speichern"};
+    Gtk::Button m_BtnCancel{_("Abbrechen")};
+    Gtk::Button m_BtnSave{_("Speichern")};
 };
 
 } // namespace gui::dialogs

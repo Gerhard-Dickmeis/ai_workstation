@@ -119,7 +119,7 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
     callbacks.on_file_open = [this]() { on_file_open(); };
     callbacks.on_file_save = [this]() {
         m_EditorView.save_current_file();
-        logMessage("[*] Datei gespeichert.\n");
+        logMessage(_("[*] Datei gespeichert.\n"));
         m_FileExplorer.refresh_tree();
         m_GitPanel.refresh();
         updateGitBranchStatus();
@@ -257,9 +257,9 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
 
     callbacks.on_help_about = [this]() {
         std::string about_text =
-            "AI Engineering Workstation\n"
-            "Autor: Gerhard Dickmeis\n\n"
-            "Modulare C++/GTKmm 4 Entwicklungsumgebung für KI-Agenten und interaktive Sitzungen.\n\n" +
+            _("AI Engineering Workstation\n"
+              "Autor: Gerhard Dickmeis\n\n"
+              "Modulare C++/GTKmm 4 Entwicklungsumgebung für KI-Agenten und interaktive Sitzungen.\n\n") +
             BuildInfo::getSummary();
         auto dialog = Gtk::AlertDialog::create(about_text);
         dialog->show(*this);
@@ -273,7 +273,7 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
 
     callbacks.on_help_settings = [this]() {
         auto dialog = new gui::dialogs::SettingsDialog(*this, [this]() {
-            logMessage("[*] Einstellungen und Orchestrator-Modus in projekt.ini aktualisiert.\n");
+            logMessage(_("[*] Einstellungen und Orchestrator-Modus in projekt.ini aktualisiert.\n"));
             m_ChatView.update_llama_settings();
         });
         dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
@@ -298,14 +298,13 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         logMessage("[Voice] " + status + "\n");
         if (m_VoiceEngine) {
             Glib::signal_idle().connect([this]() {
-                // In m_VoiceEngine->set_status_callback:
-				if (m_VoiceEngine && m_VoiceEngine->is_speaking()) {
-					m_BtnSpeaker.add_css_class("workflow-running");
-					m_BtnSpeaker.set_tooltip_text(_("Sprachausgabe stoppen (Vorlesen läuft...)"));
-				} else {
-					m_BtnSpeaker.remove_css_class("workflow-running");
-					m_BtnSpeaker.set_tooltip_text(_("Markierten Quelltext oder ab Cursorposition vorlesen"));
-				}
+                if (m_VoiceEngine && m_VoiceEngine->is_speaking()) {
+                    m_BtnSpeaker.add_css_class("workflow-running");
+                    m_BtnSpeaker.set_tooltip_text(_("Sprachausgabe stoppen (Vorlesen läuft...)"));
+                } else {
+                    m_BtnSpeaker.remove_css_class("workflow-running");
+                    m_BtnSpeaker.set_tooltip_text(_("Markierten Quelltext oder ab Cursorposition vorlesen"));
+                }
                 return false;
             });
         }
@@ -313,8 +312,10 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
 
     m_ChatView.set_voice_enabled(m_VoiceSystemEnabled, m_VoiceEngine.get());
     m_ChatView.set_red_flag_resolver([this](int option, const std::string& hint) {
-        logMessage("[*] Rote-Fahne-Auflösung übermittelt: Option " + std::to_string(option) +
-                   (hint.empty() ? "" : " | Hinweis: " + hint) + "\n");
+        logMessage(Glib::ustring::compose(
+            _("[*] Rote-Fahne-Auflösung übermittelt: Option %1%2\n"),
+            option,
+            (hint.empty() ? "" : Glib::ustring::compose(_(" | Hinweis: %1"), hint))));
         m_WorkflowController->resumeOrchestratorAsync(option, hint);
     });
 
@@ -503,13 +504,15 @@ void MainWindow::setupUI() {
         m_FileExplorer.refresh_tree();
         auto st = m_GitController.getStatus();
         if (st.is_repo) {
-            std::string msg = "[Git] Repository: " + m_GitController.getRepoPath() +
-                              "\n      Branch: " + st.current_branch +
-                              (st.upstream_branch.empty() ? "" : " (Upstream: " + st.upstream_branch + ")") +
-                              ", Geänderte Dateien: " + std::to_string(st.files.size()) + "\n";
+            std::string msg = Glib::ustring::compose(
+                _("[Git] Repository: %1\n      Branch: %2%3, Geänderte Dateien: %4\n"),
+                m_GitController.getRepoPath(),
+                st.current_branch,
+                (st.upstream_branch.empty() ? "" : Glib::ustring::compose(_(" (Upstream: %1)"), st.upstream_branch)),
+                st.files.size());
             logMessage(msg);
         } else {
-            logMessage("[Git] Aktuelles Verzeichnis ist kein Git-Repository.\n");
+            logMessage(_("[Git] Aktuelles Verzeichnis ist kein Git-Repository.\n"));
         }
     });
     m_Toolbar.append(m_BtnGitBranch);
@@ -523,11 +526,11 @@ void MainWindow::setupUI() {
             m_VoiceEngine->stop_listening();
             m_BtnMic.remove_css_class("workflow-running");
             m_BtnMic.set_tooltip_text(_("Mikrofon-Diktat an Cursorposition im Quelltext starten"));
-            logMessage("[Voice] Diktat beendet.\n");
+            logMessage(_("[Voice] Diktat beendet.\n"));
         } else {
             auto tab = m_EditorView.get_current_tab();
             if (!tab || !tab->text_buffer) {
-                logMessage("[Voice] Kein aktiver Editor-Tab für Diktat.\n");
+                logMessage(_("[Voice] Kein aktiver Editor-Tab für Diktat.\n"));
                 return;
             }
 
@@ -551,7 +554,7 @@ void MainWindow::setupUI() {
             m_VoiceEngine->start_listening();
             m_BtnMic.add_css_class("workflow-running");
             m_BtnMic.set_tooltip_text(_("Mikrofon-Diktat beenden (Sprachaufnahme läuft...)"));
-            logMessage("[Voice] Diktat im Editor gestartet...\n");
+            logMessage(_("[Voice] Diktat im Editor gestartet...\n"));
         }
     });
     m_Toolbar.append(m_BtnMic);
@@ -682,7 +685,7 @@ void MainWindow::setupUI() {
 
     m_ChatView.set_file_reloader([this](const std::string& filepath) {
         m_EditorView.open_file(filepath);
-        logMessage("[*] Editor für Datei neu geladen: " + filepath + "\n");
+        logMessage(Glib::ustring::compose(_("[*] Editor für Datei neu geladen: %1\n"), filepath));
         m_FileExplorer.refresh_tree();
         m_GitPanel.refresh();
         updateGitBranchStatus();
@@ -692,7 +695,7 @@ void MainWindow::setupUI() {
         auto tab = m_EditorView.get_current_tab();
         if (tab && tab->text_buffer) {
             tab->text_buffer->insert_at_cursor(code);
-            logMessage("[*] KI-Code-Vorschlag in aktiven Editor übernommen.\n");
+            logMessage(_("[*] KI-Code-Vorschlag in aktiven Editor übernommen.\n"));
         }
     });
 
@@ -712,7 +715,7 @@ void MainWindow::setupUI() {
     m_RightPaned.set_end_child(m_LogFrame);
 
     auto logBuffer = m_LogTextView.get_buffer();
-    logBuffer->set_text("[*] AI Engineering Workstation erfolgreich gestartet.\n[*] Warte auf Aktionen...\n");
+    logBuffer->set_text(_("[*] AI Engineering Workstation erfolgreich gestartet.\n[*] Warte auf Aktionen...\n"));
 
     logBuffer->signal_changed().connect([this]() {
         Glib::signal_idle().connect([this]() {
@@ -772,21 +775,21 @@ void MainWindow::updateGitBranchStatus() {
 
     m_BtnGitBranch.set_label(labelText);
 
-	Glib::ustring tooltip = Glib::ustring::compose(_("Git-Repository: %1\nBranch: %2"), currentProject, branchName);
-	if (!status.upstream_branch.empty()) {
-		tooltip += Glib::ustring::compose(_("\nUpstream: %1"), status.upstream_branch);
-	}
-	if (status.ahead > 0 || status.behind > 0) {
-		tooltip += Glib::ustring::compose(_("\nAhead: %1, Behind: %2"), status.ahead, status.behind);
-	}
-	if (status.is_clean()) {
-		tooltip += _("\nStatus: Sauber");
-	} else {
-		tooltip += Glib::ustring::compose(
-		    _("\nStatus: %1 modifizierte/ungetrackte Datei(en)"), status.files.size());
-	}
-	tooltip += _("\n(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)");
-	m_BtnGitBranch.set_tooltip_text(tooltip);
+    Glib::ustring tooltip = Glib::ustring::compose(_("Git-Repository: %1\nBranch: %2"), currentProject, branchName);
+    if (!status.upstream_branch.empty()) {
+        tooltip += Glib::ustring::compose(_("\nUpstream: %1"), status.upstream_branch);
+    }
+    if (status.ahead > 0 || status.behind > 0) {
+        tooltip += Glib::ustring::compose(_("\nAhead: %1, Behind: %2"), status.ahead, status.behind);
+    }
+    if (status.is_clean()) {
+        tooltip += _("\nStatus: Sauber");
+    } else {
+        tooltip += Glib::ustring::compose(
+            _("\nStatus: %1 modifizierte/ungetrackte Datei(en)"), status.files.size());
+    }
+    tooltip += _("\n(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)");
+    m_BtnGitBranch.set_tooltip_text(tooltip);
     bool hasStaged = false;
     for (const auto& f : status.files) {
         if (f.staged) {
@@ -804,8 +807,8 @@ void MainWindow::on_toggle_chat() {
     bool active = m_BtnToggleChat.get_active();
     m_ChatView.set_visible(active);
     m_BtnToggleChat.set_tooltip_text(
-    active ? _("KI-Chat-Bereich ausblenden") : _("KI-Chat-Bereich einblenden"));
-    logMessage(active ? "[*] KI-Chat-Fenster geöffnet.\n" : "[*] KI-Chat-Fenster geschlossen.\n");
+        active ? _("KI-Chat-Bereich ausblenden") : _("KI-Chat-Bereich einblenden"));
+    logMessage(active ? _("[*] KI-Chat-Fenster geöffnet.\n") : _("[*] KI-Chat-Fenster geschlossen.\n"));
 }
 
 void MainWindow::on_red_flag_clicked() {
@@ -817,13 +820,14 @@ void MainWindow::on_red_flag_clicked() {
     auto report = Orchestrator::loadRedFlagReport(projectDir);
 
     m_BtnToggleChat.set_active(true);
-    m_BtnToggleChat.set_tooltip_text("KI-Chat-Bereich ausblenden");
+    m_BtnToggleChat.set_tooltip_text(_("KI-Chat-Bereich ausblenden"));
     m_ChatView.set_visible(true);
     m_ChatView.show_red_flag_report(report);
 
     if (m_VoiceSystemEnabled && m_VoiceEngine) {
-        std::string speech = "Data meldet eine rote Fahne in Schritt " + std::to_string(report.stepId) +
-                             ". " + report.stopReason + ". Bitte wähle eine Option im Chat.";
+        std::string speech = Glib::ustring::compose(
+            _("Data meldet eine rote Fahne in Schritt %1. %2. Bitte wähle eine Option im Chat."),
+            report.stepId, report.stopReason);
         m_VoiceEngine->speak(speech);
     }
 }
@@ -849,8 +853,9 @@ void MainWindow::on_file_open() {
 void MainWindow::on_tool_undo() {
     std::string projectDir = m_ProjectManager.getCurrentProjectPath();
     auto dialog = new gui::dialogs::UndoDialog(*this, projectDir, [this](const std::string& selected_ts, size_t trashed_count) {
-        logMessage("[*] Rollback auf Sicherungspunkt " + selected_ts + " erfolgreich ausgeführt. " +
-                   std::to_string(trashed_count) + " neuere Sicherung(en) in den Papierkorb verschoben.\n");
+        logMessage(Glib::ustring::compose(
+            _("[*] Rollback auf Sicherungspunkt %1 erfolgreich ausgeführt. %2 neuere Sicherung(en) in den Papierkorb verschoben.\n"),
+            selected_ts, trashed_count));
         m_FileExplorer.refresh_tree();
         m_GitPanel.refresh();
         updateToolSensitivities();
@@ -876,7 +881,9 @@ void MainWindow::on_tool_baseline() {
         IniConfig config;
         AgentExecutor executor(projectDir, config);
         std::string identifier = executor.createBaseline(baseline_name);
-        logMessage("[*] Baseline '" + baseline_name + "' erfolgreich erstellt (Rollback-Segment: " + identifier + ").\n");
+        logMessage(Glib::ustring::compose(
+            _("[*] Baseline '%1' erfolgreich erstellt (Rollback-Segment: %2).\n"),
+            baseline_name, identifier));
     });
     dialog->signal_close_request().connect([dialog]() {
         delete dialog;
@@ -887,7 +894,7 @@ void MainWindow::on_tool_baseline() {
 
 void MainWindow::on_select_audio_device() {
     auto dialog = new gui::dialogs::AudioDeviceDialog(*this, [this](const std::string&, const std::string& display_name) {
-        logMessage("[Voice] Ausgabegerät gewechselt auf: " + display_name + "\n");
+        logMessage(Glib::ustring::compose(_("[Voice] Ausgabegerät gewechselt auf: %1\n"), display_name));
     });
     dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
     dialog->present();
@@ -943,15 +950,15 @@ void MainWindow::open_file_with_appropriate_viewer(const std::string& filepath) 
     }
 
     if (is_external) {
-        logMessage("[*] Starte externen Viewer für: " + filepath + "\n");
+        logMessage(Glib::ustring::compose(_("[*] Starte externen Viewer für: %1\n"), filepath));
         std::string cmd = "xdg-open \"" + filepath + "\" &";
         std::system(cmd.c_str());
     } else {
         if (std::filesystem::exists(filepath)) {
             m_EditorView.open_file(filepath);
-            logMessage("[*] Datei im Editor geöffnet: " + filepath + "\n");
+            logMessage(Glib::ustring::compose(_("[*] Datei im Editor geöffnet: %1\n"), filepath));
         } else {
-            logMessage("[!] Datei existiert nicht: " + filepath + "\n");
+            logMessage(Glib::ustring::compose(_("[!] Datei existiert nicht: %1\n"), filepath));
         }
     }
 }
@@ -961,7 +968,7 @@ void MainWindow::show_git_diff_for_file(const std::string& filepath, bool staged
     m_GitController.setRepoPath(repoPath);
 
     if (!m_GitController.isGitRepo()) {
-        logMessage("[Git] Verzeichnis ist kein Git-Repository: " + repoPath + "\n");
+        logMessage(Glib::ustring::compose(_("[Git] Verzeichnis ist kein Git-Repository: %1\n"), repoPath));
         return;
     }
 
@@ -975,7 +982,7 @@ void MainWindow::show_git_diff_for_file(const std::string& filepath, bool staged
     }
 
     if (relPath.rfind("..", 0) == 0) {
-        logMessage("[Git] Datei liegt außerhalb des Repositories: " + filepath + "\n");
+        logMessage(Glib::ustring::compose(_("[Git] Datei liegt außerhalb des Repositories: %1\n"), filepath));
         return;
     }
 
@@ -985,10 +992,10 @@ void MainWindow::show_git_diff_for_file(const std::string& filepath, bool staged
     }
 
     if (diffText.empty()) {
-        diffText = "--- Keine ungespeicherten oder gestagten Änderungen für '" + relPath + "' ---\n";
+        diffText = Glib::ustring::compose(_("--- Keine ungespeicherten oder gestagten Änderungen für '%1' ---\n"), relPath);
     }
 
-    logMessage("[Git] Diff angezeigt für: " + relPath + "\n");
+    logMessage(Glib::ustring::compose(_("[Git] Diff angezeigt für: %1\n"), relPath));
     m_EditorView.show_diff(relPath, diffText);
 }
 
@@ -997,7 +1004,7 @@ void MainWindow::on_project_new() {
         if (!should_close) return;
 
         auto dialog = Gtk::FileDialog::create();
-        dialog->set_title("Projektverzeichnis auswählen oder erstellen");
+        dialog->set_title(_("Projektverzeichnis auswählen oder erstellen"));
 
         try {
             auto current_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
@@ -1023,7 +1030,7 @@ void MainWindow::on_project_new() {
                     }
                 }
             } catch (const Glib::Error& err) {
-                logMessage("[!] Projektauswahl abgebrochen: " + std::string(err.what()) + "\n");
+                logMessage(Glib::ustring::compose(_("[!] Projektauswahl abgebrochen: %1\n"), std::string(err.what())));
             }
         });
     });
@@ -1034,7 +1041,7 @@ void MainWindow::on_project_switch() {
         if (!should_close) return;
 
         auto dialog = Gtk::FileDialog::create();
-        dialog->set_title("Bestehendes Projektverzeichnis auswählen");
+        dialog->set_title(_("Bestehendes Projektverzeichnis auswählen"));
 
         try {
             auto current_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
@@ -1057,7 +1064,7 @@ void MainWindow::on_project_switch() {
                     }
                 }
             } catch (const Glib::Error& err) {
-                logMessage("[!] Projektwechsel abgebrochen: " + std::string(err.what()) + "\n");
+                logMessage(Glib::ustring::compose(_("[!] Projektwechsel abgebrochen: %1\n"), std::string(err.what())));
             }
         });
     });
@@ -1068,7 +1075,7 @@ void MainWindow::on_project_edit_requirements() {
     if (!std::filesystem::exists(reqPath)) {
         m_ProjectManager.initProjectStructure();
     }
-    logMessage("[*] Öffne Anforderungsdatei: " + reqPath + "\n");
+    logMessage(Glib::ustring::compose(_("[*] Öffne Anforderungsdatei: %1\n"), reqPath));
     m_EditorView.open_file(reqPath);
 }
 
@@ -1084,12 +1091,12 @@ bool MainWindow::checkOrchestratorStatus() {
     bool redFlag = Orchestrator::hasActiveRedFlag(m_ProjectManager.getCurrentProjectPath());
     m_BtnRedFlag.set_visible(redFlag);
     if (redFlag) {
-    m_BtnRedFlag.add_css_class("red-flag-button");
-    m_BtnRedFlag.set_tooltip_text(_("🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen"));
-	} else {
-		m_BtnRedFlag.remove_css_class("red-flag-button");
-		m_BtnRedFlag.set_tooltip_text(_("Keine Rote Fahne aktiv"));
-	}
+        m_BtnRedFlag.add_css_class("red-flag-button");
+        m_BtnRedFlag.set_tooltip_text(_("🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen"));
+    } else {
+        m_BtnRedFlag.remove_css_class("red-flag-button");
+        m_BtnRedFlag.set_tooltip_text(_("Keine Rote Fahne aktiv"));
+    }
 
     if (++m_GitCheckCounter % 4 == 0) {
         updateGitBranchStatus();
@@ -1099,41 +1106,41 @@ bool MainWindow::checkOrchestratorStatus() {
 }
 
 void MainWindow::updateWorkflowButtons(bool isRunning) {
-   if (isRunning) {
-		m_BtnOrchestrator.set_label(_("Aufgabe stoppen"));
-		m_BtnOrchestrator.set_tooltip_text(_("Laufenden Orchestrator-Workflow stoppen und abbrechen"));
-		m_BtnOrchestrator.set_sensitive(true);
-		m_BtnManager.set_sensitive(false);
-		m_BtnManager.set_tooltip_text(_("Architekt (inaktiv: Workflow läuft bereits)"));
-		m_BtnDeveloper.set_sensitive(false);
-		m_BtnDeveloper.set_tooltip_text(_("Developer (inaktiv: Workflow läuft bereits)"));
-		m_BtnTester.set_sensitive(false);
-		m_BtnTester.set_tooltip_text(_("Tester (inaktiv: Workflow läuft bereits)"));
-		m_BtnDoc.set_sensitive(false);
-		m_BtnDoc.set_tooltip_text(_("Dokumenter (inaktiv: Workflow läuft bereits)"));
-		m_BtnLoop.set_sensitive(false);
-		m_BtnLoop.set_tooltip_text(_("Loop (inaktiv: Workflow läuft bereits)"));
-	} else {
-		m_BtnOrchestrator.set_label(_("Aufgabe starten"));
-		m_BtnOrchestrator.set_tooltip_text(
-		    _("Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via Orchestrator"));
-		m_BtnOrchestrator.set_sensitive(true);
-		m_BtnManager.set_sensitive(true);
-		m_BtnManager.set_tooltip_text(
-		    _("Startet den Architekten zur Konzeption und Etappenplanung (docs/manager_concept.md)"));
-		m_BtnDeveloper.set_sensitive(true);
-		m_BtnDeveloper.set_tooltip_text(
-		    _("Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts"));
-		m_BtnTester.set_sensitive(true);
-		m_BtnTester.set_tooltip_text(
-		    _("Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)"));
-		m_BtnDoc.set_sensitive(true);
-		m_BtnDoc.set_tooltip_text(
-		    _("Generiert die technische Projektdokumentation (docs/documentation.pdf)"));
-		m_BtnLoop.set_sensitive(true);
-		m_BtnLoop.set_tooltip_text(
-		    _("Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)"));
-	}
+    if (isRunning) {
+        m_BtnOrchestrator.set_label(_("Aufgabe stoppen"));
+        m_BtnOrchestrator.set_tooltip_text(_("Laufenden Orchestrator-Workflow stoppen und abbrechen"));
+        m_BtnOrchestrator.set_sensitive(true);
+        m_BtnManager.set_sensitive(false);
+        m_BtnManager.set_tooltip_text(_("Architekt (inaktiv: Workflow läuft bereits)"));
+        m_BtnDeveloper.set_sensitive(false);
+        m_BtnDeveloper.set_tooltip_text(_("Developer (inaktiv: Workflow läuft bereits)"));
+        m_BtnTester.set_sensitive(false);
+        m_BtnTester.set_tooltip_text(_("Tester (inaktiv: Workflow läuft bereits)"));
+        m_BtnDoc.set_sensitive(false);
+        m_BtnDoc.set_tooltip_text(_("Dokumenter (inaktiv: Workflow läuft bereits)"));
+        m_BtnLoop.set_sensitive(false);
+        m_BtnLoop.set_tooltip_text(_("Loop (inaktiv: Workflow läuft bereits)"));
+    } else {
+        m_BtnOrchestrator.set_label(_("Aufgabe starten"));
+        m_BtnOrchestrator.set_tooltip_text(
+            _("Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via Orchestrator"));
+        m_BtnOrchestrator.set_sensitive(true);
+        m_BtnManager.set_sensitive(true);
+        m_BtnManager.set_tooltip_text(
+            _("Startet den Architekten zur Konzeption und Etappenplanung (docs/manager_concept.md)"));
+        m_BtnDeveloper.set_sensitive(true);
+        m_BtnDeveloper.set_tooltip_text(
+            _("Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts"));
+        m_BtnTester.set_sensitive(true);
+        m_BtnTester.set_tooltip_text(
+            _("Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)"));
+        m_BtnDoc.set_sensitive(true);
+        m_BtnDoc.set_tooltip_text(
+            _("Generiert die technische Projektdokumentation (docs/documentation.pdf)"));
+        m_BtnLoop.set_sensitive(true);
+        m_BtnLoop.set_tooltip_text(
+            _("Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)"));
+    }
     if (m_ActionManager) {
         m_ActionManager->updateWorkflowSensitivities(isRunning);
     }
@@ -1157,7 +1164,7 @@ void MainWindow::updateWorkflowButtons(bool isRunning) {
 void MainWindow::on_file_save_as() {
     auto current_tab = m_EditorView.get_current_tab();
     if (!current_tab) {
-        logMessage("[!] Keine aktive Datei zum Speichern gefunden.\n");
+        logMessage(_("[!] Keine aktive Datei zum Speichern gefunden.\n"));
         return;
     }
 
@@ -1180,17 +1187,17 @@ void MainWindow::on_file_save_as() {
                         outFile << content;
                         outFile.close();
                         m_EditorView.save_as_current_file(filePath);
-                        logMessage("[*] Datei erfolgreich gespeichert unter: " + filePath + "\n");
+                        logMessage(Glib::ustring::compose(_("[*] Datei erfolgreich gespeichert unter: %1\n"), filePath));
                         m_FileExplorer.refresh_tree();
                         m_GitPanel.refresh();
                         updateGitBranchStatus();
                     } else {
-                        logMessage("[!] Fehler beim Schreiben der Datei: " + filePath + "\n");
+                        logMessage(Glib::ustring::compose(_("[!] Fehler beim Schreiben der Datei: %1\n"), filePath));
                     }
                 }
             }
         } catch (const Glib::Error& err) {
-            logMessage("[!] Speichern unter abgebrochen: " + std::string(err.what()) + "\n");
+            logMessage(Glib::ustring::compose(_("[!] Speichern unter abgebrochen: %1\n"), std::string(err.what())));
         }
     });
 }
@@ -1202,7 +1209,7 @@ void MainWindow::on_menu_file_print() {
 void MainWindow::on_voice_read_selection() {
     auto tab = m_EditorView.get_current_tab();
     if (!tab || !tab->text_buffer) {
-        logMessage("[Voice] Kein aktiver Editor-Tab zum Vorlesen.\n");
+        logMessage(_("[Voice] Kein aktiver Editor-Tab zum Vorlesen.\n"));
         return;
     }
 
@@ -1232,16 +1239,16 @@ void MainWindow::on_voice_read_selection() {
 void MainWindow::on_voice_dictate_at_cursor() {
     auto tab = m_EditorView.get_current_tab();
     if (!tab || !tab->text_buffer) {
-        logMessage("[Voice] Kein aktiver Editor-Tab für Diktat.\n");
+        logMessage(_("[Voice] Kein aktiver Editor-Tab für Diktat.\n"));
         return;
     }
 
     if (!m_VoiceEngine) {
-        logMessage("[Voice] VoiceEngine nicht initialisiert.\n");
+        logMessage(_("[Voice] VoiceEngine nicht initialisiert.\n"));
         return;
     }
 
-    logMessage("[Voice] Diktat im Editor gestartet... Sprich jetzt.\n");
+    logMessage(_("[Voice] Diktat im Editor gestartet... Sprich jetzt.\n"));
 
     m_VoiceEngine->set_transcription_callback([this, tab](const std::string& text) {
         Glib::signal_idle().connect([this, tab, text]() {
