@@ -1416,3 +1416,19 @@ msgstr ""
 #: src/gui/dialogs/UndoDialog.cpp:184
 msgid "Undo-Dialog schließen ohne Änderungen"
 msgstr ""
+
+#: include/gui/dialogs/SettingsDialog.hpp:56
+msgid "Internen C++ Orchestrator verwenden (Thread-Modus)"
+msgstr ""
+
+#: include/gui/dialogs/SettingsDialog.hpp:67
+msgid "Erfahrungsgedächtnis zurücksetzen"
+msgstr ""
+
+#: include/gui/dialogs/SettingsDialog.hpp:72
+#msgid "Abbrechen"
+#msgstr ""
+
+#: include/gui/dialogs/SettingsDialog.hpp:73
+msgid "Speichern"
+msgstr ""

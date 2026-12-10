@@ -1437,3 +1437,15 @@ msgstr "Roll back project state to the selected checkpoint (newer backups will b
 #: src/gui/dialogs/UndoDialog.cpp:184
 msgid "Undo-Dialog schließen ohne Änderungen"
 msgstr "Close Undo dialog without changes"
+
+#: include/gui/dialogs/SettingsDialog.hpp:67
+msgid "Erfahrungsgedächtnis zurücksetzen"
+msgstr "Reset experience memory"
+
+#: include/gui/dialogs/SettingsDialog.hpp:72
+#msgid "Abbrechen"
+#msgstr "Cancel"
+
+#: include/gui/dialogs/SettingsDialog.hpp:73
+msgid "Speichern"
+msgstr "Save"
