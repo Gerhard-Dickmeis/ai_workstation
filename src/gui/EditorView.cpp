@@ -321,7 +321,7 @@ void EditorView::open_file(const std::string& filepath) {
     try {
         content = Glib::file_get_contents(filepath);
     } catch (const Glib::Error& ex) {
-        std::cerr << "[!] Konnte Datei nicht lesen: " << ex.what() << std::endl;
+        std::cerr << Glib::ustring::compose(_("[!] Konnte Datei nicht lesen: %1"), ex.what()) << std::endl;
         return;
     }
 
@@ -371,10 +371,9 @@ void EditorView::open_file(const std::string& filepath) {
     }
 
     if (native_menu) {
-        // ToDo: Internationalisierung
-        g_menu_append(native_menu, "Gehe nach Deklaration", "editor.go-to-declaration");
-        g_menu_append(native_menu, "Gehe nach Implementation", "editor.go-to-implementation");
-        g_menu_append(native_menu, "Alle Referenzen suchen (Shift+F12)", "editor.find-references");
+        g_menu_append(native_menu, _("Gehe nach Deklaration"), "editor.go-to-declaration");
+        g_menu_append(native_menu, _("Gehe nach Implementation"), "editor.go-to-implementation");
+        g_menu_append(native_menu, _("Alle Referenzen suchen (Shift+F12)"), "editor.find-references");
     }
 
     tab->scrolled_window.set_child(*tab->source_view_widget);
@@ -459,7 +458,7 @@ void EditorView::show_diff(const std::string& filepath, const std::string& diff_
 
     auto tab = std::make_shared<EditorTab>();
     tab->filepath = diff_id;
-    tab->filename = "Diff: " + Glib::path_get_basename(filepath);
+    tab->filename = std::string(_("Diff: ")) + Glib::path_get_basename(filepath);
     tab->source_buffer = source_buffer;
     tab->text_buffer = Glib::wrap(GTK_TEXT_BUFFER(source_buffer));
     tab->source_view_widget = Glib::wrap(GTK_WIDGET(source_view_widget));
@@ -541,7 +540,7 @@ void EditorView::save_tab_file(const std::shared_ptr<EditorTab>& tab) {
             }
         }
     } catch (const std::exception& ex) {
-        std::cerr << "[!] Fehler beim Speichern: " << ex.what() << std::endl;
+        std::cerr << Glib::ustring::compose(_("[!] Fehler beim Speichern: %1"), ex.what()) << std::endl;
     }
 }
 
@@ -580,11 +579,10 @@ void EditorView::request_close_tab(const std::shared_ptr<EditorTab>& tab) {
     }
 
     if (tab->is_modified) {
-        // ToDo: Internationalisierung
-        auto dialog = Gtk::AlertDialog::create("Ungespeicherte Änderungen");
-        dialog->set_message("Die Datei \"" + tab->filename + "\" wurde verändert.");
-        dialog->set_detail("Möchtest du die Änderungen vor dem Schließen speichern?");
-        dialog->set_buttons({"Abbrechen", "Speichern", "Verwerfen"});
+        auto dialog = Gtk::AlertDialog::create(_("Ungespeicherte Änderungen"));
+        dialog->set_message(Glib::ustring::compose(_("Die Datei \"%1\" wurde verändert."), tab->filename));
+        dialog->set_detail(_("Möchtest du die Änderungen vor dem Schließen speichern?"));
+        dialog->set_buttons({_("Abbrechen"), _("Speichern"), _("Verwerfen")});
         dialog->set_cancel_button(0);
         dialog->set_default_button(1);
 
@@ -785,7 +783,7 @@ void EditorView::on_replace_all() {
 void EditorView::print_document() {
     auto tab = get_current_tab();
     if (!tab || !tab->text_buffer) {
-        std::cerr << "[!] Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden." << std::endl;
+        std::cerr << _("[!] Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden.") << std::endl;
         return;
     }
 
@@ -846,7 +844,7 @@ void EditorView::print_document() {
                 cr->move_to(36.0, 36.0);
                 layout->show_in_cairo_context(cr);
             } catch (const std::exception& ex) {
-                std::cerr << "[!] Fehler beim Rendern von Seite " << page_nr << ": " << ex.what() << std::endl;
+                std::cerr << Glib::ustring::compose(_("[!] Fehler beim Rendern von Seite %1: %2"), page_nr, ex.what()) << std::endl;
             }
         });
 
@@ -860,12 +858,12 @@ void EditorView::print_document() {
         }
 
         if (result == Gtk::PrintOperation::Result::APPLY) {
-            std::cout << "[*] Druckvorgang erfolgreich an CUPS übergeben." << std::endl;
+            std::cout << _("[*] Druckvorgang erfolgreich an CUPS übergeben.") << std::endl;
         } else if (result == Gtk::PrintOperation::Result::ERROR) {
-            std::cerr << "[!] Druckoperation mit Fehler abgebrochen." << std::endl;
+            std::cerr << _("[!] Druckoperation mit Fehler abgebrochen.") << std::endl;
         }
     } catch (const std::exception& ex) {
-        std::cerr << "[!] Ausnahme im Druck-Workflow: " << ex.what() << std::endl;
+        std::cerr << Glib::ustring::compose(_("[!] Ausnahme im Druck-Workflow: %1"), ex.what()) << std::endl;
     }
 }
 
@@ -875,7 +873,7 @@ void EditorView::print_document() {
 void EditorView::preview_document() {
     auto tab = get_current_tab();
     if (!tab || !tab->text_buffer) {
-        std::cerr << "[!] Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden." << std::endl;
+        std::cerr << _("[!] Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden.") << std::endl;
         return;
     }
 
@@ -939,7 +937,7 @@ void EditorView::preview_document() {
                 cr->move_to(36.0, 36.0);
                 layout->show_in_cairo_context(cr);
             } catch (const std::exception& ex) {
-                std::cerr << "[!] Fehler beim Rendern der Vorschau-Seite " << page_nr << ": " << ex.what() << std::endl;
+                std::cerr << Glib::ustring::compose(_("[!] Fehler beim Rendern der Vorschau-Seite %1: %2"), page_nr, ex.what()) << std::endl;
             }
         });
 
@@ -947,10 +945,10 @@ void EditorView::preview_document() {
         if (result == Gtk::PrintOperation::Result::APPLY) {
             std::string cmd = "xdg-open \"" + preview_path + "\" &";
             (void)std::system(cmd.c_str());
-            std::cout << "[*] Vorschau erfolgreich generiert und geöffnet." << std::endl;
+            std::cout << _("[*] Vorschau erfolgreich generiert und geöffnet.") << std::endl;
         }
     } catch (const std::exception& ex) {
-        std::cerr << "[!] Ausnahme in der Vorschau: " << ex.what() << std::endl;
+        std::cerr << Glib::ustring::compose(_("[!] Ausnahme in der Vorschau: %1"), ex.what()) << std::endl;
     }
 }
 
@@ -964,11 +962,10 @@ void EditorView::close_all_tabs_with_prompt(std::function<void(bool)> callback) 
         if (!tab->is_diff && tab->is_modified) { has_unsaved = true; break; }
     }
     if (has_unsaved) {
-        // ToDo: Internationalisierung    
-        auto dialog = Gtk::AlertDialog::create("Ungespeicherte Änderungen");
-        dialog->set_message("Es gibt ungespeicherte Änderungen in offenen Tabs.");
-        dialog->set_detail("Möchtest du fortfahren?");
-        dialog->set_buttons({"Abbrechen", "Fortfahren"});
+        auto dialog = Gtk::AlertDialog::create(_("Ungespeicherte Änderungen"));
+        dialog->set_message(_("Es gibt ungespeicherte Änderungen in offenen Tabs."));
+        dialog->set_detail(_("Möchtest du fortfahren?"));
+        dialog->set_buttons({_("Abbrechen"), _("Fortfahren")});
         
         Gtk::Window* parent = dynamic_cast<Gtk::Window*>(get_root());
         if (parent) {
@@ -1035,8 +1032,10 @@ void EditorView::set_project_root(const std::filesystem::path& root) {
     if (m_ClangNavigator) {
         m_ClangNavigator->signal_indexing_finished().connect([](size_t symbols, size_t refs) {
             core::LogManager::getInstance().logInfo(
-                "Symbol-Indexierung abgeschlossen: " + std::to_string(symbols) +
-                " Symbole, " + std::to_string(refs) + " Referenzen erfasst."
+                Glib::ustring::compose(
+                    _("Symbol-Indexierung abgeschlossen: %1 Symbole, %2 Referenzen erfasst."),
+                    symbols, refs
+                )
             );
         });
     }

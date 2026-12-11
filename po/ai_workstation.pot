@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 18:51+0100\n"
-"PO-Revision-Date: 2026-12-10 18:51+0100\n"
+"POT-Creation-Date: 2026-12-11 15:42+0100\n"
+"PO-Revision-Date: 2026-12-11 15:42+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: ai_workstation.pot\n"
@@ -217,7 +217,8 @@ msgstr ""
 msgid "Push (⬆)\tCtrl+Alt+P"
 msgstr ""
 
-#: src/gui/ActionManager.cpp:195 src/gui/MainWindow.cpp:591
+#: src/gui/ActionManager.cpp:195 src/gui/FileExplorer.cpp:114
+#: src/gui/MainWindow.cpp:591
 msgid "Git"
 msgstr ""
 
@@ -502,40 +503,219 @@ msgstr ""
 msgid "Alle Vorkommen des Suchbegriffs im Dokument ersetzen"
 msgstr ""
 
-#: src/gui/EditorView.cpp:398
+#: src/gui/EditorView.cpp:324
+msgid "[!] Konnte Datei nicht lesen: %1"
+msgstr ""
+
+#: src/gui/EditorView.cpp:374
+msgid "Gehe nach Deklaration"
+msgstr ""
+
+#: src/gui/EditorView.cpp:375
+msgid "Gehe nach Implementation"
+msgstr ""
+
+#: src/gui/EditorView.cpp:376
+msgid "Alle Referenzen suchen (Shift+F12)"
+msgstr ""
+
+#: src/gui/EditorView.cpp:397
 msgid "Reiter schließen (Strg+W)"
 msgstr ""
 
-#: src/gui/EditorView.cpp:476
+#: src/gui/EditorView.cpp:461
+msgid "Diff: "
+msgstr ""
+
+#: src/gui/EditorView.cpp:475
 msgid "Git-Diff für: %1"
 msgstr ""
 
-#: src/gui/EditorView.cpp:480
+#: src/gui/EditorView.cpp:479
 msgid "Diff-Ansicht schließen (Strg+W)"
 msgstr ""
 
-#: src/gui/EditorView.cpp:568
+#: src/gui/EditorView.cpp:543
+msgid "[!] Fehler beim Speichern: %1"
+msgstr ""
+
+#: src/gui/EditorView.cpp:567
 msgid "(ungespeichert)"
 msgstr ""
 
-#: src/gui/EditorView.cpp:699
+#: src/gui/EditorView.cpp:582 src/gui/EditorView.cpp:965
+msgid "Ungespeicherte Änderungen"
+msgstr ""
+
+#: src/gui/EditorView.cpp:583
+msgid "Die Datei \"%1\" wurde verändert."
+msgstr ""
+
+#: src/gui/EditorView.cpp:584
+msgid "Möchtest du die Änderungen vor dem Schließen speichern?"
+msgstr ""
+
+#: src/gui/EditorView.cpp:585 src/gui/EditorView.cpp:968
+#: src/gui/FileExplorer.cpp:1269 src/gui/FileExplorer.cpp:1327
+#: src/gui/FileExplorer.cpp:1415 src/gui/GitPanel.cpp:317
+#: src/gui/GitPanel.cpp:688
+msgid "Abbrechen"
+msgstr ""
+
+#: src/gui/EditorView.cpp:585
+msgid "Speichern"
+msgstr ""
+
+#: src/gui/EditorView.cpp:585 src/gui/GitPanel.cpp:317
+msgid "Verwerfen"
+msgstr ""
+
+#: src/gui/EditorView.cpp:697
 msgid "Gefunden"
 msgstr ""
 
-#: src/gui/EditorView.cpp:705
+#: src/gui/EditorView.cpp:703
 msgid "Am Anfang fortgesetzt"
 msgstr ""
 
-#: src/gui/EditorView.cpp:707
+#: src/gui/EditorView.cpp:705
 msgid "Nicht gefunden"
 msgstr ""
 
-#: src/gui/EditorView.cpp:779
+#: src/gui/EditorView.cpp:777
 msgid "ersetzt"
+msgstr ""
+
+#: src/gui/EditorView.cpp:786
+msgid "[!] Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
+msgstr ""
+
+#: src/gui/EditorView.cpp:847
+msgid "[!] Fehler beim Rendern von Seite %1: %2"
+msgstr ""
+
+#: src/gui/EditorView.cpp:861
+msgid "[*] Druckvorgang erfolgreich an CUPS übergeben."
+msgstr ""
+
+#: src/gui/EditorView.cpp:863
+msgid "[!] Druckoperation mit Fehler abgebrochen."
+msgstr ""
+
+#: src/gui/EditorView.cpp:866
+msgid "[!] Ausnahme im Druck-Workflow: %1"
+msgstr ""
+
+#: src/gui/EditorView.cpp:876
+msgid "[!] Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
+msgstr ""
+
+#: src/gui/EditorView.cpp:940
+msgid "[!] Fehler beim Rendern der Vorschau-Seite %1: %2"
+msgstr ""
+
+#: src/gui/EditorView.cpp:948
+msgid "[*] Vorschau erfolgreich generiert und geöffnet."
+msgstr ""
+
+#: src/gui/EditorView.cpp:951
+msgid "[!] Ausnahme in der Vorschau: %1"
+msgstr ""
+
+#: src/gui/EditorView.cpp:966
+msgid "Es gibt ungespeicherte Änderungen in offenen Tabs."
+msgstr ""
+
+#: src/gui/EditorView.cpp:967
+msgid "Möchtest du fortfahren?"
+msgstr ""
+
+#: src/gui/EditorView.cpp:968
+msgid "Fortfahren"
+msgstr ""
+
+#: src/gui/EditorView.cpp:1036
+msgid "Symbol-Indexierung abgeschlossen: %1 Symbole, %2 Referenzen erfasst."
 msgstr ""
 
 #: src/gui/FileExplorer.cpp:50
 msgid "Projektbaum: Doppelklick zum Öffnen, Klick in Spalte 'Git' für Diff, Rechtsklick für Kontextmenü"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:57
+msgid "Projektstruktur"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:163
+msgid "Geändert am"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:189
+msgid "Größe"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:886
+msgid ".. (übergeordnetes Verzeichnis)"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:981
+msgid "Enthält modifizierte Dateien"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1199
+msgid "Öffnen\tCtrl+O"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1201
+msgid "Git Diff anzeigen"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1203
+msgid "Speichern als...\tCtrl+S"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1205
+msgid "Umbenennen...\tCtrl+R"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1209
+msgid "Neue Datei..."
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1210
+msgid "Neuer Ordner..."
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1211
+msgid "Neu\tCtrl+N"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1214
+msgid "Kopieren\tCtrl+C"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1215
+msgid "Ausschneiden\tCtrl+X"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1219
+msgid "Einfügen\tCtrl+V"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1224
+msgid "Ausgewählte löschen ("
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1225
+msgid "Löschen\tEntf"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1249
+msgid "Neue Datei erstellen"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1262
+msgid "Dateiname (z.B. neu.cpp)"
 msgstr ""
 
 #: src/gui/FileExplorer.cpp:1263
@@ -546,8 +726,25 @@ msgstr ""
 msgid "Erstellung der Datei abbrechen"
 msgstr ""
 
+#: src/gui/FileExplorer.cpp:1271 src/gui/FileExplorer.cpp:1329
+#: src/gui/GitPanel.cpp:690
+msgid "Erstellen"
+msgstr ""
+
 #: src/gui/FileExplorer.cpp:1272
 msgid "Neue Datei anlegen und im Editor öffnen"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1288
+msgid "[!] Fehler beim Erstellen der Datei: "
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1307
+msgid "Neuen Ordner erstellen"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1320
+msgid "Ordnername"
 msgstr ""
 
 #: src/gui/FileExplorer.cpp:1321
@@ -562,6 +759,18 @@ msgstr ""
 msgid "Neuen Ordner im Projektverzeichnis anlegen"
 msgstr ""
 
+#: src/gui/FileExplorer.cpp:1344
+msgid "[!] Fehler beim Erstellen des Ordners: "
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1363
+msgid "Datei kopieren / Speichern als..."
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1389
+msgid "Datei umbenennen"
+msgstr ""
+
 #: src/gui/FileExplorer.cpp:1409
 msgid "Neuen Namen für die Datei oder den Ordner eingeben"
 msgstr ""
@@ -570,8 +779,24 @@ msgstr ""
 msgid "Umbenennung abbrechen"
 msgstr ""
 
+#: src/gui/FileExplorer.cpp:1417
+msgid "Umbenennen"
+msgstr ""
+
 #: src/gui/FileExplorer.cpp:1418
 msgid "Datei oder Ordner umbenennen"
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1433
+msgid "[!] Fehler beim Umbenennen: "
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1469
+msgid "[!] Fehler beim Verschieben in den Papierkorb (GLib): "
+msgstr ""
+
+#: src/gui/FileExplorer.cpp:1471
+msgid "[!] Fehler beim Verschieben in den Papierkorb: "
 msgstr ""
 
 #: src/gui/GitPanel.cpp:52
@@ -682,14 +907,6 @@ msgstr ""
 msgid "Möchtest du alle lokalen Änderungen unwiderruflich verwerfen?"
 msgstr ""
 
-#: src/gui/GitPanel.cpp:317 src/gui/GitPanel.cpp:688
-msgid "Abbrechen"
-msgstr ""
-
-#: src/gui/GitPanel.cpp:317
-msgid "Verwerfen"
-msgstr ""
-
 #: src/gui/GitPanel.cpp:360
 msgid "Fehler bei 'git init'!"
 msgstr ""
@@ -780,10 +997,6 @@ msgstr ""
 
 #: src/gui/GitPanel.cpp:689
 msgid "Branch-Erstellung abbrechen"
-msgstr ""
-
-#: src/gui/GitPanel.cpp:690
-msgid "Erstellen"
 msgstr ""
 
 #: src/gui/GitPanel.cpp:691
@@ -1217,11 +1430,19 @@ msgstr ""
 msgid "Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
 msgstr ""
 
+#: src/gui/dialogs/LicenseDialog.cpp:64
+msgid "Lizenz und Haftungsausschluss"
+msgstr ""
+
 #: src/gui/dialogs/LicenseDialog.cpp:78
 msgid "Volltext der MIT-Lizenz und des Haftungsausschlusses"
 msgstr ""
 
 #: src/gui/dialogs/LicenseDialog.cpp:85
+msgid "Schließen"
+msgstr ""
+
+#: src/gui/dialogs/LicenseDialog.cpp:86
 msgid "Lizenzdialog schließen"
 msgstr ""
 
@@ -1415,28 +1636,4 @@ msgstr ""
 
 #: src/gui/dialogs/UndoDialog.cpp:184
 msgid "Undo-Dialog schließen ohne Änderungen"
-msgstr ""
-
-#: include/gui/dialogs/SettingsDialog.hpp:56
-msgid "Internen C++ Orchestrator verwenden (Thread-Modus)"
-msgstr ""
-
-#: include/gui/dialogs/SettingsDialog.hpp:67
-msgid "Erfahrungsgedächtnis zurücksetzen"
-msgstr ""
-
-#: include/gui/dialogs/SettingsDialog.hpp:72
-#msgid "Abbrechen"
-#msgstr ""
-
-#: include/gui/dialogs/SettingsDialog.hpp:73
-msgid "Speichern"
-msgstr ""
-
-#: src/gui/dialogs/LicenseDialog.cpp 85
-msgid "Schließen"
-msgstr ""
-
-#: src/gui/dialogs/LicenseDialog.cpp 64
-msgid "Lizenz und Haftungsausschluss"
 msgstr ""
