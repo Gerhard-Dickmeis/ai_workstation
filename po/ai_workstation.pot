@@ -1482,6 +1482,10 @@ msgstr ""
 msgid "Änderungen an den Einstellungen verwerfen"
 msgstr ""
 
+#: src/gui/dialogs/SettingsDialog.cpp:67
+msgid "Erfahrungsgedächtnis zurücksetzen"
+msgstr ""
+
 #: src/gui/dialogs/SettingsDialog.cpp:86
 msgid "Aktiviert: Orchestrator läuft als interner C++ Thread. Deaktiviert: Ausführung als separater Terminal-Subprozess"
 msgstr ""

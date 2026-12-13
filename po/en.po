@@ -1503,6 +1503,10 @@ msgstr "Save configuration to projekt.ini and close dialog"
 msgid "Änderungen an den Einstellungen verwerfen"
 msgstr "Discard settings changes"
 
+#: src/gui/dialogs/SettingsDialog.cpp:67
+msgid "Erfahrungsgedächtnis zurücksetzen"
+msgstr "Reset Experience Memory"
+
 #: src/gui/dialogs/SettingsDialog.cpp:86
 msgid "Aktiviert: Orchestrator läuft als interner C++ Thread. Deaktiviert: Ausführung als separater Terminal-Subprozess"
 msgstr "Enabled: Orchestrator runs as internal C++ thread. Disabled: Execution as separate terminal sub-process"
