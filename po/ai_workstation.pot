@@ -1,18 +1,18 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
+# This file is distributed under the same license as the ai_workstation package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: ai_workstation 2.2.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 15:42+0100\n"
-"PO-Revision-Date: 2026-12-11 15:42+0100\n"
+"POT-Creation-Date: 2026-12-11 15:58+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: ai_workstation.pot\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -217,8 +217,8 @@ msgstr ""
 msgid "Push (⬆)\tCtrl+Alt+P"
 msgstr ""
 
-#: src/gui/ActionManager.cpp:195 src/gui/FileExplorer.cpp:114
-#: src/gui/MainWindow.cpp:591
+#: src/gui/ActionManager.cpp:195 src/gui/MainWindow.cpp:591
+#: src/gui/FileExplorer.cpp:114
 msgid "Git"
 msgstr ""
 
@@ -238,225 +238,351 @@ msgstr ""
 msgid "Hilfe"
 msgstr ""
 
-#: src/gui/ChatView.cpp:197
-msgid "↩ Rollback"
+#: src/gui/MainWindow.cpp:28
+msgid "AI Engineering Workstation"
 msgstr ""
 
-#: src/gui/ChatView.cpp:198 src/gui/ChatView.cpp:637
-msgid "Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine Sicherung vorhanden)"
+#: src/gui/MainWindow.cpp:122
+msgid "[*] Datei gespeichert.\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:204
-msgid "🗑 Verlauf leeren"
+#: src/gui/MainWindow.cpp:206 src/gui/MainWindow.cpp:522
+#: src/gui/MainWindow.cpp:528
+msgid "Mikrofon-Diktat an Cursorposition im Quelltext starten"
 msgstr ""
 
-#: src/gui/ChatView.cpp:205
-msgid "Löscht den Chatverlauf und verschiebt die Sitzung in den Papierkorb"
+#: src/gui/MainWindow.cpp:207 src/gui/MainWindow.cpp:306
+#: src/gui/MainWindow.cpp:564
+msgid "Markierten Quelltext oder ab Cursorposition vorlesen"
 msgstr ""
 
-#: src/gui/ChatView.cpp:210
-msgid "Kontext anhängen"
+#: src/gui/MainWindow.cpp:260
+msgid ""
+"AI Engineering Workstation\n"
+"Autor: Gerhard Dickmeis\n"
+"\n"
+"Modulare C++/GTKmm 4 Entwicklungsumgebung für KI-Agenten und interaktive "
+"Sitzungen.\n"
+"\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:211
-msgid "Hängt den Quellcode der aktuell im Editor aktiven Datei an jede Anfrage an"
+#: src/gui/MainWindow.cpp:276
+msgid "[*] Einstellungen und Orchestrator-Modus in projekt.ini aktualisiert.\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:216
-msgid "Lokales Llama"
+#: src/gui/MainWindow.cpp:303
+msgid "Sprachausgabe stoppen (Vorlesen läuft...)"
 msgstr ""
 
-#: src/gui/ChatView.cpp:217 src/gui/ChatView.cpp:445
-msgid "Lokales LLaMA-Modell (Ollama) anstelle von Google Gemini verwenden"
+#: src/gui/MainWindow.cpp:316
+msgid "[*] Rote-Fahne-Auflösung übermittelt: Option %1%2\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:234 src/gui/ChatView.cpp:241
-msgid "Spracheingabe per Mikrofon in das Chat-Eingabefeld starten"
+#: src/gui/MainWindow.cpp:318
+msgid " | Hinweis: %1"
 msgstr ""
 
-#: src/gui/ChatView.cpp:255
-msgid "Spracheingabe stoppen (Aufnahme aktiv...)"
+#: src/gui/MainWindow.cpp:470 src/gui/MainWindow.cpp:1124
+msgid "Aufgabe starten"
 msgstr ""
 
-#: src/gui/ChatView.cpp:289
-msgid "Chat-Verlauf (Read-Only Editor: Text frei selektier- und mit Strg+C kopierbar)"
+#: src/gui/MainWindow.cpp:484
+msgid "🚩 Rote Fahne: Data benötigt Rücksprache"
 msgstr ""
 
-#: src/gui/ChatView.cpp:299
-msgid "✓ Änderungen in Quellcode übernehmen"
+#: src/gui/MainWindow.cpp:486 src/gui/MainWindow.cpp:1095
+msgid ""
+"🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im "
+"Chat zu öffnen"
 msgstr ""
 
-#: src/gui/ChatView.cpp:301
-msgid "Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und aktualisiert den Editor"
+#: src/gui/MainWindow.cpp:490
+msgid "KI-Chat"
 msgstr ""
 
-#: src/gui/ChatView.cpp:313
-msgid "[1] Mit Hinweis wiederholen"
+#: src/gui/MainWindow.cpp:492 src/gui/MainWindow.cpp:810
+msgid "KI-Chat-Bereich einblenden"
 msgstr ""
 
-#: src/gui/ChatView.cpp:314
-msgid "Setzt den Prompt auf 'Hinweis: ' – gib im Eingabefeld eine Instruktion zur Lösung ein"
+#: src/gui/MainWindow.cpp:497 src/gui/MainWindow.cpp:740
+msgid "⎇ (kein Git)"
 msgstr ""
 
-#: src/gui/ChatView.cpp:321
-msgid "[2] Schritt überspringen"
+#: src/gui/MainWindow.cpp:499
+msgid ""
+"Git-Repository-Status und aktiver Branch (Klicken zum Öffnen des Git-Panels)"
 msgstr ""
 
-#: src/gui/ChatView.cpp:322
-msgid "Überspringt die aktuelle Etappe und setzt die Arbeit mit dem nächsten Teilschritt fort"
+#: src/gui/MainWindow.cpp:508
+msgid ""
+"[Git] Repository: %1\n"
+"      Branch: %2%3, Geänderte Dateien: %4\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:326 src/gui/ChatView.cpp:337 src/gui/ChatView.cpp:566
-#: src/gui/ChatView.cpp:704 src/gui/ChatView.cpp:735 src/gui/ChatView.cpp:913
-msgid "Du"
+#: src/gui/MainWindow.cpp:511
+msgid " (Upstream: %1)"
 msgstr ""
 
-#: src/gui/ChatView.cpp:326
-msgid "[2] Diesen Teilschritt überspringen"
+#: src/gui/MainWindow.cpp:515
+msgid "[Git] Aktuelles Verzeichnis ist kein Git-Repository.\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:332
-msgid "[3] Rollback"
+#: src/gui/MainWindow.cpp:529
+msgid "[Voice] Diktat beendet.\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:333
-msgid "Verwirft alle Änderungen dieses Teilschritts und stellt den vorherigen Sicherungspunkt wieder her"
+#: src/gui/MainWindow.cpp:533 src/gui/MainWindow.cpp:1242
+msgid "[Voice] Kein aktiver Editor-Tab für Diktat.\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:337
-msgid "[3] Rollback zum vorherigen Checkpoint"
+#: src/gui/MainWindow.cpp:556
+msgid "Mikrofon-Diktat beenden (Sprachaufnahme läuft...)"
 msgstr ""
 
-#: src/gui/ChatView.cpp:358
-msgid "Prompt-Eingabe (Strg+V für Zwischenablage-Bilder, Drag-and-Drop für Dateien unterstützt)"
+#: src/gui/MainWindow.cpp:557
+msgid "[Voice] Diktat im Editor gestartet...\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:365
-msgid "Senden ➤"
+#: src/gui/MainWindow.cpp:586
+msgid "Dateien"
 msgstr ""
 
-#: src/gui/ChatView.cpp:366 src/gui/ChatView.cpp:815 src/gui/ChatView.cpp:832
-msgid "Prompt an das KI-Modell absenden"
+#: src/gui/MainWindow.cpp:587
+msgid "Projekt-Dateibaum und Dateiverwaltung"
 msgstr ""
 
-#: src/gui/ChatView.cpp:440
-msgid "Keine [Llama]-Einstellung in der projekt.ini vorhanden"
+#: src/gui/MainWindow.cpp:592
+msgid ""
+"Git-Versionskontrolle: Staging, Commits, Branches und Remote-Synchronisation "
+"(Strg+Alt+G)"
 msgstr ""
 
-#: src/gui/ChatView.cpp:454
-msgid "Automatische Sprachausgabe: Aktiviert (Klicken zum Stummschalten)"
+#: src/gui/MainWindow.cpp:688
+msgid "[*] Editor für Datei neu geladen: %1\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:457
-msgid "Automatische Sprachausgabe: Stummgeschaltet (Klicken zum Aktivieren)"
+#: src/gui/MainWindow.cpp:698
+msgid "[*] KI-Code-Vorschlag in aktiven Editor übernommen.\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:601
-msgid "[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben."
+#: src/gui/MainWindow.cpp:709 src/gui/MainWindow.cpp:713
+msgid "Live-Protokoll der Workstation und Agenten-Aktivitäten"
 msgstr ""
 
-#: src/gui/ChatView.cpp:635
-msgid "↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: "
+#: src/gui/MainWindow.cpp:718
+msgid ""
+"[*] AI Engineering Workstation erfolgreich gestartet.\n"
+"[*] Warte auf Aktionen...\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:663
-msgid "4-PUNKTE-LAGEBERICHT: ROTE FAHNE"
+#: src/gui/MainWindow.cpp:741
+msgid "Projektverzeichnis ist kein Git-Repository (Klicken zum Überprüfen)"
 msgstr ""
 
-#: src/gui/ChatView.cpp:666
-msgid "1. Wo stehen wir?"
+#: src/gui/MainWindow.cpp:778
+msgid ""
+"Git-Repository: %1\n"
+"Branch: %2"
 msgstr ""
 
-#: src/gui/ChatView.cpp:671
-msgid "2. Was ist das Problem?"
+#: src/gui/MainWindow.cpp:780
+msgid ""
+"\n"
+"Upstream: %1"
 msgstr ""
 
-#: src/gui/ChatView.cpp:676
-msgid "3. Warum stoppe ich?"
+#: src/gui/MainWindow.cpp:783
+msgid ""
+"\n"
+"Ahead: %1, Behind: %2"
 msgstr ""
 
-#: src/gui/ChatView.cpp:681
-msgid "4. Optionen zur Auswahl:"
+#: src/gui/MainWindow.cpp:786
+msgid ""
+"\n"
+"Status: Sauber"
 msgstr ""
 
-#: src/gui/ChatView.cpp:684
-msgid "  [1] Weiterer Versuch mit individuellem Hinweis"
+#: src/gui/MainWindow.cpp:789
+msgid ""
+"\n"
+"Status: %1 modifizierte/ungetrackte Datei(en)"
 msgstr ""
 
-#: src/gui/ChatView.cpp:685
-msgid "  [2] Diesen Teilschritt überspringen und fortfahren"
+#: src/gui/MainWindow.cpp:791
+msgid ""
+"\n"
+"(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)"
 msgstr ""
 
-#: src/gui/ChatView.cpp:686
-msgid "  [3] Rollback zum vorherigen Checkpoint"
+#: src/gui/MainWindow.cpp:810 src/gui/MainWindow.cpp:823
+msgid "KI-Chat-Bereich ausblenden"
 msgstr ""
 
-#: src/gui/ChatView.cpp:724
-msgid "Verstanden. Ich nehme die Arbeit an dieser Etappe mit deinem Hinweis wieder auf..."
+#: src/gui/MainWindow.cpp:811
+msgid "[*] KI-Chat-Fenster geöffnet.\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:741
-msgid "KI-Antwort wird generiert... bitte warten"
+#: src/gui/MainWindow.cpp:811
+msgid "[*] KI-Chat-Fenster geschlossen.\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:763
-msgid "Generiert Antwort... bitte warten"
+#: src/gui/MainWindow.cpp:829
+msgid ""
+"Data meldet eine rote Fahne in Schritt %1. %2. Bitte wähle eine Option im "
+"Chat."
 msgstr ""
 
-#: src/gui/ChatView.cpp:769
-msgid "Bitte warten..."
+#: src/gui/MainWindow.cpp:857
+msgid ""
+"[*] Rollback auf Sicherungspunkt %1 erfolgreich ausgeführt. %2 neuere "
+"Sicherung(en) in den Papierkorb verschoben.\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:830
-msgid "Fehler bei KI-Anfrage: "
+#: src/gui/MainWindow.cpp:885
+msgid "[*] Baseline '%1' erfolgreich erstellt (Rollback-Segment: %2).\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:844
-msgid "Stellt den Quellcode-Stand vor der letzten Änderung wieder her (Checkpoint: "
+#: src/gui/MainWindow.cpp:897
+msgid "[Voice] Ausgabegerät gewechselt auf: %1\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:882
-msgid "Quelldatei(en) übernommen und Editor aktualisiert."
+#: src/gui/MainWindow.cpp:953
+msgid "[*] Starte externen Viewer für: %1\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:884
-msgid "ungültige Einträge ignoriert"
+#: src/gui/MainWindow.cpp:959
+msgid "[*] Datei im Editor geöffnet: %1\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:916
-msgid "Data"
+#: src/gui/MainWindow.cpp:961
+msgid "[!] Datei existiert nicht: %1\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:917
-msgid "System"
+#: src/gui/MainWindow.cpp:971
+msgid "[Git] Verzeichnis ist kein Git-Repository: %1\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:943
-msgid "Gedankengang:"
+#: src/gui/MainWindow.cpp:985
+msgid "[Git] Datei liegt außerhalb des Repositories: %1\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:1024
-msgid "[*] Quell-/Textdatei erfolgreich geladen: "
+#: src/gui/MainWindow.cpp:995
+msgid "--- Keine ungespeicherten oder gestagten Änderungen für '%1' ---\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:1026
-msgid "[!] Konnte Datei nicht lesen: "
+#: src/gui/MainWindow.cpp:998
+msgid "[Git] Diff angezeigt für: %1\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:1043
-msgid "[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: "
+#: src/gui/MainWindow.cpp:1007
+msgid "Projektverzeichnis auswählen oder erstellen"
 msgstr ""
 
-#: src/gui/ChatView.cpp:1046
-msgid "[!] Konnte keinen Text aus PDF extrahieren: "
+#: src/gui/MainWindow.cpp:1033
+msgid "[!] Projektauswahl abgebrochen: %1\n"
 msgstr ""
 
-#: src/gui/ChatView.cpp:1050
-msgid "[*] Datei bereitgestellt: "
+#: src/gui/MainWindow.cpp:1044
+msgid "Bestehendes Projektverzeichnis auswählen"
 msgstr ""
 
-#: src/gui/ChatView.cpp:1082
-msgid "[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt."
+#: src/gui/MainWindow.cpp:1067
+msgid "[!] Projektwechsel abgebrochen: %1\n"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1078
+msgid "[*] Öffne Anforderungsdatei: %1\n"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1098
+msgid "Keine Rote Fahne aktiv"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1110
+msgid "Aufgabe stoppen"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1111
+msgid "Laufenden Orchestrator-Workflow stoppen und abbrechen"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1114
+msgid "Architekt (inaktiv: Workflow läuft bereits)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1116
+msgid "Developer (inaktiv: Workflow läuft bereits)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1118
+msgid "Tester (inaktiv: Workflow läuft bereits)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1120
+msgid "Dokumenter (inaktiv: Workflow läuft bereits)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1122
+msgid "Loop (inaktiv: Workflow läuft bereits)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1126
+msgid ""
+"Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via "
+"Orchestrator"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1130
+msgid ""
+"Startet den Architekten zur Konzeption und Etappenplanung (docs/"
+"manager_concept.md)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1133
+msgid "Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1136
+msgid ""
+"Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1139
+msgid "Generiert die technische Projektdokumentation (docs/documentation.pdf)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1142
+msgid ""
+"Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1167
+msgid "[!] Keine aktive Datei zum Speichern gefunden.\n"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1190
+msgid "[*] Datei erfolgreich gespeichert unter: %1\n"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1195
+msgid "[!] Fehler beim Schreiben der Datei: %1\n"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1200
+msgid "[!] Speichern unter abgebrochen: %1\n"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1212
+msgid "[Voice] Kein aktiver Editor-Tab zum Vorlesen.\n"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1247
+msgid "[Voice] VoiceEngine nicht initialisiert.\n"
+msgstr ""
+
+#: src/gui/MainWindow.cpp:1251
+msgid "[Voice] Diktat im Editor gestartet... Sprich jetzt.\n"
 msgstr ""
 
 #: src/gui/EditorView.cpp:154
@@ -639,7 +765,9 @@ msgid "Symbol-Indexierung abgeschlossen: %1 Symbole, %2 Referenzen erfasst."
 msgstr ""
 
 #: src/gui/FileExplorer.cpp:50
-msgid "Projektbaum: Doppelklick zum Öffnen, Klick in Spalte 'Git' für Diff, Rechtsklick für Kontextmenü"
+msgid ""
+"Projektbaum: Doppelklick zum Öffnen, Klick in Spalte 'Git' für Diff, "
+"Rechtsklick für Kontextmenü"
 msgstr ""
 
 #: src/gui/FileExplorer.cpp:57
@@ -864,7 +992,9 @@ msgid "Alle Dateien aus dem Staging-Bereich entfernen"
 msgstr ""
 
 #: src/gui/GitPanel.cpp:123
-msgid "Git-Änderungen: Doppelklick oder Enter zum Stagen/Unstagen, Rechtsklick für Optionen"
+msgid ""
+"Git-Änderungen: Doppelklick oder Enter zum Stagen/Unstagen, Rechtsklick für "
+"Optionen"
 msgstr ""
 
 #: src/gui/GitPanel.cpp:147
@@ -1067,335 +1197,271 @@ msgstr ""
 msgid "Fehler beim Erstellen des Commits."
 msgstr ""
 
-#: src/gui/MainWindow.cpp:28
-msgid "AI Engineering Workstation"
+#: src/gui/ChatView.cpp:197
+msgid "↩ Rollback"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:122
-msgid "[*] Datei gespeichert.\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:206 src/gui/MainWindow.cpp:522
-#: src/gui/MainWindow.cpp:528
-msgid "Mikrofon-Diktat an Cursorposition im Quelltext starten"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:207 src/gui/MainWindow.cpp:306
-#: src/gui/MainWindow.cpp:564
-msgid "Markierten Quelltext oder ab Cursorposition vorlesen"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:260
+#: src/gui/ChatView.cpp:198 src/gui/ChatView.cpp:637
 msgid ""
-"AI Engineering Workstation\n"
-"Autor: Gerhard Dickmeis\n"
-"\n"
-"Modulare C++/GTKmm 4 Entwicklungsumgebung für KI-Agenten und interaktive Sitzungen.\n"
-"\n"
+"Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine "
+"Sicherung vorhanden)"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:276
-msgid "[*] Einstellungen und Orchestrator-Modus in projekt.ini aktualisiert.\n"
+#: src/gui/ChatView.cpp:204
+msgid "🗑 Verlauf leeren"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:303
-msgid "Sprachausgabe stoppen (Vorlesen läuft...)"
+#: src/gui/ChatView.cpp:205
+msgid "Löscht den Chatverlauf und verschiebt die Sitzung in den Papierkorb"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:316
-msgid "[*] Rote-Fahne-Auflösung übermittelt: Option %1%2\n"
+#: src/gui/ChatView.cpp:210
+msgid "Kontext anhängen"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:318
-msgid " | Hinweis: %1"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:470 src/gui/MainWindow.cpp:1124
-msgid "Aufgabe starten"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:484
-msgid "🚩 Rote Fahne: Data benötigt Rücksprache"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:486 src/gui/MainWindow.cpp:1095
-msgid "🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:490
-msgid "KI-Chat"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:492 src/gui/MainWindow.cpp:810
-msgid "KI-Chat-Bereich einblenden"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:497 src/gui/MainWindow.cpp:740
-msgid "⎇ (kein Git)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:499
-msgid "Git-Repository-Status und aktiver Branch (Klicken zum Öffnen des Git-Panels)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:508
+#: src/gui/ChatView.cpp:211
 msgid ""
-"[Git] Repository: %1\n"
-"      Branch: %2%3, Geänderte Dateien: %4\n"
+"Hängt den Quellcode der aktuell im Editor aktiven Datei an jede Anfrage an"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:511
-msgid " (Upstream: %1)"
+#: src/gui/ChatView.cpp:216
+msgid "Lokales Llama"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:515
-msgid "[Git] Aktuelles Verzeichnis ist kein Git-Repository.\n"
+#: src/gui/ChatView.cpp:217 src/gui/ChatView.cpp:445
+msgid "Lokales LLaMA-Modell (Ollama) anstelle von Google Gemini verwenden"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:529
-msgid "[Voice] Diktat beendet.\n"
+#: src/gui/ChatView.cpp:234 src/gui/ChatView.cpp:241
+msgid "Spracheingabe per Mikrofon in das Chat-Eingabefeld starten"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:533 src/gui/MainWindow.cpp:1242
-msgid "[Voice] Kein aktiver Editor-Tab für Diktat.\n"
+#: src/gui/ChatView.cpp:255
+msgid "Spracheingabe stoppen (Aufnahme aktiv...)"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:556
-msgid "Mikrofon-Diktat beenden (Sprachaufnahme läuft...)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:557
-msgid "[Voice] Diktat im Editor gestartet...\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:586
-msgid "Dateien"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:587
-msgid "Projekt-Dateibaum und Dateiverwaltung"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:592
-msgid "Git-Versionskontrolle: Staging, Commits, Branches und Remote-Synchronisation (Strg+Alt+G)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:688
-msgid "[*] Editor für Datei neu geladen: %1\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:698
-msgid "[*] KI-Code-Vorschlag in aktiven Editor übernommen.\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:709 src/gui/MainWindow.cpp:713
-msgid "Live-Protokoll der Workstation und Agenten-Aktivitäten"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:718
+#: src/gui/ChatView.cpp:289
 msgid ""
-"[*] AI Engineering Workstation erfolgreich gestartet.\n"
-"[*] Warte auf Aktionen...\n"
+"Chat-Verlauf (Read-Only Editor: Text frei selektier- und mit Strg+C "
+"kopierbar)"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:741
-msgid "Projektverzeichnis ist kein Git-Repository (Klicken zum Überprüfen)"
+#: src/gui/ChatView.cpp:299
+msgid "✓ Änderungen in Quellcode übernehmen"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:778
+#: src/gui/ChatView.cpp:301
 msgid ""
-"Git-Repository: %1\n"
-"Branch: %2"
+"Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und "
+"aktualisiert den Editor"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:780
+#: src/gui/ChatView.cpp:313
+msgid "[1] Mit Hinweis wiederholen"
+msgstr ""
+
+#: src/gui/ChatView.cpp:314
 msgid ""
-"\n"
-"Upstream: %1"
+"Setzt den Prompt auf 'Hinweis: ' – gib im Eingabefeld eine Instruktion zur "
+"Lösung ein"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:783
+#: src/gui/ChatView.cpp:321
+msgid "[2] Schritt überspringen"
+msgstr ""
+
+#: src/gui/ChatView.cpp:322
 msgid ""
-"\n"
-"Ahead: %1, Behind: %2"
+"Überspringt die aktuelle Etappe und setzt die Arbeit mit dem nächsten "
+"Teilschritt fort"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:786
+#: src/gui/ChatView.cpp:326 src/gui/ChatView.cpp:337 src/gui/ChatView.cpp:566
+#: src/gui/ChatView.cpp:704 src/gui/ChatView.cpp:735 src/gui/ChatView.cpp:913
+msgid "Du"
+msgstr ""
+
+#: src/gui/ChatView.cpp:326
+msgid "[2] Diesen Teilschritt überspringen"
+msgstr ""
+
+#: src/gui/ChatView.cpp:332
+msgid "[3] Rollback"
+msgstr ""
+
+#: src/gui/ChatView.cpp:333
 msgid ""
-"\n"
-"Status: Sauber"
+"Verwirft alle Änderungen dieses Teilschritts und stellt den vorherigen "
+"Sicherungspunkt wieder her"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:789
+#: src/gui/ChatView.cpp:337
+msgid "[3] Rollback zum vorherigen Checkpoint"
+msgstr ""
+
+#: src/gui/ChatView.cpp:358
 msgid ""
-"\n"
-"Status: %1 modifizierte/ungetrackte Datei(en)"
+"Prompt-Eingabe (Strg+V für Zwischenablage-Bilder, Drag-and-Drop für Dateien "
+"unterstützt)"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:791
+#: src/gui/ChatView.cpp:365
+msgid "Senden ➤"
+msgstr ""
+
+#: src/gui/ChatView.cpp:366 src/gui/ChatView.cpp:815 src/gui/ChatView.cpp:832
+msgid "Prompt an das KI-Modell absenden"
+msgstr ""
+
+#: src/gui/ChatView.cpp:440
+msgid "Keine [Llama]-Einstellung in der projekt.ini vorhanden"
+msgstr ""
+
+#: src/gui/ChatView.cpp:454
+msgid "Automatische Sprachausgabe: Aktiviert (Klicken zum Stummschalten)"
+msgstr ""
+
+#: src/gui/ChatView.cpp:457
+msgid "Automatische Sprachausgabe: Stummgeschaltet (Klicken zum Aktivieren)"
+msgstr ""
+
+#: src/gui/ChatView.cpp:601
+msgid "[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben."
+msgstr ""
+
+#: src/gui/ChatView.cpp:635
+msgid "↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: "
+msgstr ""
+
+#: src/gui/ChatView.cpp:663
+msgid "4-PUNKTE-LAGEBERICHT: ROTE FAHNE"
+msgstr ""
+
+#: src/gui/ChatView.cpp:666
+msgid "1. Wo stehen wir?"
+msgstr ""
+
+#: src/gui/ChatView.cpp:671
+msgid "2. Was ist das Problem?"
+msgstr ""
+
+#: src/gui/ChatView.cpp:676
+msgid "3. Warum stoppe ich?"
+msgstr ""
+
+#: src/gui/ChatView.cpp:681
+msgid "4. Optionen zur Auswahl:"
+msgstr ""
+
+#: src/gui/ChatView.cpp:684
+msgid "  [1] Weiterer Versuch mit individuellem Hinweis"
+msgstr ""
+
+#: src/gui/ChatView.cpp:685
+msgid "  [2] Diesen Teilschritt überspringen und fortfahren"
+msgstr ""
+
+#: src/gui/ChatView.cpp:686
+msgid "  [3] Rollback zum vorherigen Checkpoint"
+msgstr ""
+
+#: src/gui/ChatView.cpp:724
 msgid ""
-"\n"
-"(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)"
+"Verstanden. Ich nehme die Arbeit an dieser Etappe mit deinem Hinweis wieder "
+"auf..."
 msgstr ""
 
-#: src/gui/MainWindow.cpp:810 src/gui/MainWindow.cpp:823
-msgid "KI-Chat-Bereich ausblenden"
+#: src/gui/ChatView.cpp:741
+msgid "KI-Antwort wird generiert... bitte warten"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:811
-msgid "[*] KI-Chat-Fenster geöffnet.\n"
+#: src/gui/ChatView.cpp:763
+msgid "Generiert Antwort... bitte warten"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:811
-msgid "[*] KI-Chat-Fenster geschlossen.\n"
+#: src/gui/ChatView.cpp:769
+msgid "Bitte warten..."
 msgstr ""
 
-#: src/gui/MainWindow.cpp:829
-msgid "Data meldet eine rote Fahne in Schritt %1. %2. Bitte wähle eine Option im Chat."
+#: src/gui/ChatView.cpp:830
+msgid "Fehler bei KI-Anfrage: "
 msgstr ""
 
-#: src/gui/MainWindow.cpp:857
-msgid "[*] Rollback auf Sicherungspunkt %1 erfolgreich ausgeführt. %2 neuere Sicherung(en) in den Papierkorb verschoben.\n"
+#: src/gui/ChatView.cpp:844
+msgid ""
+"Stellt den Quellcode-Stand vor der letzten Änderung wieder her (Checkpoint: "
 msgstr ""
 
-#: src/gui/MainWindow.cpp:885
-msgid "[*] Baseline '%1' erfolgreich erstellt (Rollback-Segment: %2).\n"
+#: src/gui/ChatView.cpp:882
+msgid "Quelldatei(en) übernommen und Editor aktualisiert."
 msgstr ""
 
-#: src/gui/MainWindow.cpp:897
-msgid "[Voice] Ausgabegerät gewechselt auf: %1\n"
+#: src/gui/ChatView.cpp:884
+msgid "ungültige Einträge ignoriert"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:953
-msgid "[*] Starte externen Viewer für: %1\n"
+#: src/gui/ChatView.cpp:916
+msgid "Data"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:959
-msgid "[*] Datei im Editor geöffnet: %1\n"
+#: src/gui/ChatView.cpp:917
+msgid "System"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:961
-msgid "[!] Datei existiert nicht: %1\n"
+#: src/gui/ChatView.cpp:943
+msgid "Gedankengang:"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:971
-msgid "[Git] Verzeichnis ist kein Git-Repository: %1\n"
+#: src/gui/ChatView.cpp:1024
+msgid "[*] Quell-/Textdatei erfolgreich geladen: "
 msgstr ""
 
-#: src/gui/MainWindow.cpp:985
-msgid "[Git] Datei liegt außerhalb des Repositories: %1\n"
+#: src/gui/ChatView.cpp:1026
+msgid "[!] Konnte Datei nicht lesen: "
 msgstr ""
 
-#: src/gui/MainWindow.cpp:995
-msgid "--- Keine ungespeicherten oder gestagten Änderungen für '%1' ---\n"
+#: src/gui/ChatView.cpp:1043
+msgid "[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: "
 msgstr ""
 
-#: src/gui/MainWindow.cpp:998
-msgid "[Git] Diff angezeigt für: %1\n"
+#: src/gui/ChatView.cpp:1046
+msgid "[!] Konnte keinen Text aus PDF extrahieren: "
 msgstr ""
 
-#: src/gui/MainWindow.cpp:1007
-msgid "Projektverzeichnis auswählen oder erstellen"
+#: src/gui/ChatView.cpp:1050
+msgid "[*] Datei bereitgestellt: "
 msgstr ""
 
-#: src/gui/MainWindow.cpp:1033
-msgid "[!] Projektauswahl abgebrochen: %1\n"
+#: src/gui/ChatView.cpp:1082
+msgid "[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt."
 msgstr ""
 
-#: src/gui/MainWindow.cpp:1044
-msgid "Bestehendes Projektverzeichnis auswählen"
+#: src/gui/ReferenceResultsView.cpp:37
+msgid "Deklaration"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:1067
-msgid "[!] Projektwechsel abgebrochen: %1\n"
+#: src/gui/ReferenceResultsView.cpp:38
+msgid "Definition"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:1078
-msgid "[*] Öffne Anforderungsdatei: %1\n"
+#: src/gui/ReferenceResultsView.cpp:39
+msgid "Aufruf"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:1098
-msgid "Keine Rote Fahne aktiv"
+#: src/gui/ReferenceResultsView.cpp:40
+msgid "Typverwendung"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:1110
-msgid "Aufgabe stoppen"
+#: src/gui/ReferenceResultsView.cpp:41
+msgid "Lesend"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:1111
-msgid "Laufenden Orchestrator-Workflow stoppen und abbrechen"
+#: src/gui/ReferenceResultsView.cpp:42
+msgid "Schreibend"
 msgstr ""
 
-#: src/gui/MainWindow.cpp:1114
-msgid "Architekt (inaktiv: Workflow läuft bereits)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1116
-msgid "Developer (inaktiv: Workflow läuft bereits)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1118
-msgid "Tester (inaktiv: Workflow läuft bereits)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1120
-msgid "Dokumenter (inaktiv: Workflow läuft bereits)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1122
-msgid "Loop (inaktiv: Workflow läuft bereits)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1126
-msgid "Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via Orchestrator"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1130
-msgid "Startet den Architekten zur Konzeption und Etappenplanung (docs/manager_concept.md)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1133
-msgid "Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1136
-msgid "Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1139
-msgid "Generiert die technische Projektdokumentation (docs/documentation.pdf)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1142
-msgid "Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1167
-msgid "[!] Keine aktive Datei zum Speichern gefunden.\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1190
-msgid "[*] Datei erfolgreich gespeichert unter: %1\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1195
-msgid "[!] Fehler beim Schreiben der Datei: %1\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1200
-msgid "[!] Speichern unter abgebrochen: %1\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1212
-msgid "[Voice] Kein aktiver Editor-Tab zum Vorlesen.\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1247
-msgid "[Voice] VoiceEngine nicht initialisiert.\n"
-msgstr ""
-
-#: src/gui/MainWindow.cpp:1251
-msgid "[Voice] Diktat im Editor gestartet... Sprich jetzt.\n"
+#: src/gui/ReferenceResultsView.cpp:44
+msgid "Referenz"
 msgstr ""
 
 #: src/gui/ReferenceResultsView.cpp:69
@@ -1406,60 +1472,36 @@ msgstr ""
 msgid "Referenzliste: Doppelklick oder Enter springt zur Quelltextposition (Esc zum Schließen)"
 msgstr ""
 
-#: src/gui/dialogs/AudioDeviceDialog.cpp:104
-msgid "ALSA-Wiedergabegerät für die Sprachausgabe (Piper TTS) auswählen"
+#: src/gui/ReferenceResultsView.cpp:90
+msgid "Position / Datei"
 msgstr ""
 
-#: src/gui/dialogs/AudioDeviceDialog.cpp:122
-msgid "Ausgewähltes Audiogerät in projekt.ini übernehmen und aktivieren"
+#: src/gui/ReferenceResultsView.cpp:110
+msgid "Art"
 msgstr ""
 
-#: src/gui/dialogs/AudioDeviceDialog.cpp:141
-msgid "Geräteauswahl abbrechen und bisheriges Gerät beibehalten"
+#: src/gui/ReferenceResultsView.cpp:129
+msgid "Code-Ausschnitt"
 msgstr ""
 
-#: src/gui/dialogs/BaselineDialog.cpp:25
-msgid "Eindeutigen Bezeichner für diese Code-Baseline eingeben (z. B. Milestone_1)"
+#: src/gui/ReferenceResultsView.cpp:207
+msgid "Symbol"
 msgstr ""
 
-#: src/gui/dialogs/BaselineDialog.cpp:32
-msgid "Erstellung der Baseline abbrechen"
+#: src/gui/ReferenceResultsView.cpp:209
+msgid "Keine Referenzen für ’<b>%1</b>’ gefunden."
 msgstr ""
 
-#: src/gui/dialogs/BaselineDialog.cpp:37
-msgid "Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
+#: src/gui/ReferenceResultsView.cpp:215
+msgid "<b>%1</b> Referenz(en) für ’<b>%2</b>’"
 msgstr ""
 
-#: src/gui/dialogs/LicenseDialog.cpp:64
-msgid "Lizenz und Haftungsausschluss"
+#: src/gui/ReferenceResultsView.cpp:238
+msgid "%1 (%2 Treffer)"
 msgstr ""
 
-#: src/gui/dialogs/LicenseDialog.cpp:78
-msgid "Volltext der MIT-Lizenz und des Haftungsausschlusses"
-msgstr ""
-
-#: src/gui/dialogs/LicenseDialog.cpp:85
-msgid "Schließen"
-msgstr ""
-
-#: src/gui/dialogs/LicenseDialog.cpp:86
-msgid "Lizenzdialog schließen"
-msgstr ""
-
-#: src/gui/dialogs/LogAnalyzerDialog.cpp:33
-msgid "Aktuell im Hauptfenster sichtbares Protokoll auswerten und Diagnosebericht erstellen"
-msgstr ""
-
-#: src/gui/dialogs/LogAnalyzerDialog.cpp:34
-msgid "Eine externe .log- oder Textdatei zur Diagnose und Fehlersuche auswählen"
-msgstr ""
-
-#: src/gui/dialogs/LogAnalyzerDialog.cpp:45
-msgid "Statistische Auswertung und gefundene Fehler/Warnungen"
-msgstr ""
-
-#: src/gui/dialogs/LogAnalyzerDialog.cpp:50
-msgid "Log-Analyse-Dialog schließen"
+#: src/gui/ReferenceResultsView.cpp:250
+msgid "Zeile %1, Spalte %2"
 msgstr ""
 
 #: src/gui/dialogs/SettingsDialog.cpp:23
@@ -1482,12 +1524,10 @@ msgstr ""
 msgid "Änderungen an den Einstellungen verwerfen"
 msgstr ""
 
-#: src/gui/dialogs/SettingsDialog.cpp:67
-msgid "Erfahrungsgedächtnis zurücksetzen"
-msgstr ""
-
 #: src/gui/dialogs/SettingsDialog.cpp:86
-msgid "Aktiviert: Orchestrator läuft als interner C++ Thread. Deaktiviert: Ausführung als separater Terminal-Subprozess"
+msgid ""
+"Aktiviert: Orchestrator läuft als interner C++ Thread. Deaktiviert: "
+"Ausführung als separater Terminal-Subprozess"
 msgstr ""
 
 #: src/gui/dialogs/SettingsDialog.cpp:98
@@ -1583,11 +1623,15 @@ msgid "Einstellung [%1] %2 (Standard: %3)"
 msgstr ""
 
 #: src/gui/dialogs/SettingsDialog.cpp:159
-msgid "Aktuelle Leitplanken, Reifegrade und Erfolgsbilanz des Data-Erfahrungsgedächtnisses"
+msgid ""
+"Aktuelle Leitplanken, Reifegrade und Erfolgsbilanz des Data-"
+"Erfahrungsgedächtnisses"
 msgstr ""
 
 #: src/gui/dialogs/SettingsDialog.cpp:164
-msgid "Löscht alle gelernten Leitplanken und setzt Reifegrade aller Domänen auf 1 zurück"
+msgid ""
+"Löscht alle gelernten Leitplanken und setzt Reifegrade aller Domänen auf 1 "
+"zurück"
 msgstr ""
 
 #: src/gui/dialogs/SettingsDialog.cpp:181
@@ -1626,18 +1670,84 @@ msgstr ""
 msgid "(Noch keine Leitplanken hinterlegt)"
 msgstr ""
 
+#: src/gui/dialogs/AudioDeviceDialog.cpp:104
+msgid "ALSA-Wiedergabegerät für die Sprachausgabe (Piper TTS) auswählen"
+msgstr ""
+
+#: src/gui/dialogs/AudioDeviceDialog.cpp:122
+msgid "Ausgewähltes Audiogerät in projekt.ini übernehmen und aktivieren"
+msgstr ""
+
+#: src/gui/dialogs/AudioDeviceDialog.cpp:141
+msgid "Geräteauswahl abbrechen und bisheriges Gerät beibehalten"
+msgstr ""
+
+#: src/gui/dialogs/LicenseDialog.cpp:64
+msgid "Lizenz und Haftungsausschluss"
+msgstr ""
+
+#: src/gui/dialogs/LicenseDialog.cpp:78
+msgid "Volltext der MIT-Lizenz und des Haftungsausschlusses"
+msgstr ""
+
+#: src/gui/dialogs/LicenseDialog.cpp:85
+msgid "Schließen"
+msgstr ""
+
+#: src/gui/dialogs/LicenseDialog.cpp:86
+msgid "Lizenzdialog schließen"
+msgstr ""
+
 #: src/gui/dialogs/UndoDialog.cpp:103
-msgid "Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick zum Wiederherstellen"
+msgid ""
+"Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick "
+"zum Wiederherstellen"
 msgstr ""
 
 #: src/gui/dialogs/UndoDialog.cpp:174
-msgid "Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben"
+msgid ""
+"Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben"
 msgstr ""
 
 #: src/gui/dialogs/UndoDialog.cpp:182
-msgid "Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups werden verworfen)"
+msgid ""
+"Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups "
+"werden verworfen)"
 msgstr ""
 
 #: src/gui/dialogs/UndoDialog.cpp:184
 msgid "Undo-Dialog schließen ohne Änderungen"
+msgstr ""
+
+#: src/gui/dialogs/LogAnalyzerDialog.cpp:33
+msgid ""
+"Aktuell im Hauptfenster sichtbares Protokoll auswerten und Diagnosebericht "
+"erstellen"
+msgstr ""
+
+#: src/gui/dialogs/LogAnalyzerDialog.cpp:34
+msgid ""
+"Eine externe .log- oder Textdatei zur Diagnose und Fehlersuche auswählen"
+msgstr ""
+
+#: src/gui/dialogs/LogAnalyzerDialog.cpp:45
+msgid "Statistische Auswertung und gefundene Fehler/Warnungen"
+msgstr ""
+
+#: src/gui/dialogs/LogAnalyzerDialog.cpp:50
+msgid "Log-Analyse-Dialog schließen"
+msgstr ""
+
+#: src/gui/dialogs/BaselineDialog.cpp:25
+msgid ""
+"Eindeutigen Bezeichner für diese Code-Baseline eingeben (z. B. Milestone_1)"
+msgstr ""
+
+#: src/gui/dialogs/BaselineDialog.cpp:32
+msgid "Erstellung der Baseline abbrechen"
+msgstr ""
+
+#: src/gui/dialogs/BaselineDialog.cpp:37
+msgid ""
+"Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
 msgstr ""
