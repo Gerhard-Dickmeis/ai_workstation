@@ -61,7 +61,7 @@ const char* const kLicenseText =
  * @param parent Referenz auf das übergeordnete GTK-Hauptfenster.
  */
 LicenseDialog::LicenseDialog(Gtk::Window& parent) {
-    set_title("Lizenz und Haftungsausschluss");
+    set_title(_("Lizenz und Haftungsausschluss"));
     set_modal(true);
     set_transient_for(parent);
     set_default_size(720, 520);
@@ -82,6 +82,7 @@ LicenseDialog::LicenseDialog(Gtk::Window& parent) {
     m_MainBox.append(m_ScrolledWindow);
 
     m_BottomBox.set_halign(Gtk::Align::END);
+    m_BtnClose.set_label(_("Schließen"));
     m_BtnClose.set_tooltip_text(_("Lizenzdialog schließen"));
     m_BtnClose.signal_clicked().connect([this]() {
         close();

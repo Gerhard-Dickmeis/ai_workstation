@@ -54,7 +54,7 @@ FileExplorer::FileExplorer() {
 
     // Spalte 0: Name (mit visueller Farbcodierung nach Git-Status)
     auto renderer_name = Gtk::manage(new Gtk::CellRendererText());
-    int col_name_idx = m_TreeView.append_column("Projektstruktur", *renderer_name);
+    int col_name_idx = m_TreeView.append_column(_("Projektstruktur"), *renderer_name);
     m_ColName = m_TreeView.get_column(col_name_idx - 1);
     if (m_ColName) {
         m_ColName->set_reorderable(true);
@@ -111,7 +111,7 @@ FileExplorer::FileExplorer() {
     // Spalte 1: Git-Status-Kürzel
     auto renderer_git = Gtk::manage(new Gtk::CellRendererText());
     renderer_git->property_alignment() = Pango::Alignment::CENTER;
-    int col_git_idx = m_TreeView.append_column("Git", *renderer_git);
+    int col_git_idx = m_TreeView.append_column(_("Git"), *renderer_git);
     m_ColGit = m_TreeView.get_column(col_git_idx - 1);
     if (m_ColGit) {
         m_ColGit->set_reorderable(true);
@@ -160,7 +160,7 @@ FileExplorer::FileExplorer() {
 
     // Spalte 2: Änderungsdatum
     auto renderer_time = Gtk::manage(new Gtk::CellRendererText());
-    int col_time_idx = m_TreeView.append_column("Geändert am", *renderer_time);
+    int col_time_idx = m_TreeView.append_column(_("Geändert am"), *renderer_time);
     m_ColTime = m_TreeView.get_column(col_time_idx - 1);
     if (m_ColTime) {
         m_ColTime->set_reorderable(true);
@@ -186,7 +186,7 @@ FileExplorer::FileExplorer() {
 
     // Spalte 3: Dateigröße
     auto renderer_size = Gtk::manage(new Gtk::CellRendererText());
-    int col_size_idx = m_TreeView.append_column("Größe", *renderer_size);
+    int col_size_idx = m_TreeView.append_column(_("Größe"), *renderer_size);
     m_ColSize = m_TreeView.get_column(col_size_idx - 1);
     if (m_ColSize) {
         m_ColSize->set_reorderable(true);
@@ -883,7 +883,7 @@ void FileExplorer::populate_tree(const std::string& directory_path, const Gtk::T
                 auto parent_path = dir_path.parent_path().string();
                 auto iter = m_TreeModel->append();
                 auto row = *iter;
-                row[m_Columns.m_col_name] = ".. (übergeordnetes Verzeichnis)";
+                row[m_Columns.m_col_name] = _(".. (übergeordnetes Verzeichnis)");
                 row[m_Columns.m_col_path] = parent_path;
                 row[m_Columns.m_col_is_file] = false;
                 row[m_Columns.m_col_is_parent_link] = true;
@@ -978,7 +978,7 @@ void FileExplorer::populate_tree(const std::string& directory_path, const Gtk::T
             } else {
                 if (m_GitModifiedDirs.find(norm_full_path) != m_GitModifiedDirs.end()) {
                     git_code = "•";
-                    git_desc = "Enthält modifizierte Dateien";
+                    git_desc = _("Enthält modifizierte Dateien");
                 }
             }
 
@@ -1196,33 +1196,33 @@ void FileExplorer::on_right_click_gesture(int, double x, double y) {
 
     if (m_ContextMenuTargetPaths.size() == 1) {
         if (single_is_file) {
-            menu->append("Öffnen\tCtrl+O", "fe.open");
+            menu->append(_("Öffnen\tCtrl+O"), "fe.open");
             if (m_GitController.isGitRepo()) {
-                menu->append("Git Diff anzeigen", "fe.diff");
+                menu->append(_("Git Diff anzeigen"), "fe.diff");
             }
-            menu->append("Speichern als...\tCtrl+S", "fe.save-as");
+            menu->append(_("Speichern als...\tCtrl+S"), "fe.save-as");
         }
-        menu->append("Umbenennen...\tCtrl+R", "fe.rename");
+        menu->append(_("Umbenennen...\tCtrl+R"), "fe.rename");
     }
 
     auto submenu_new = Gio::Menu::create();
-    submenu_new->append("Neue Datei...", "fe.new-file");
-    submenu_new->append("Neuer Ordner...", "fe.new-folder");
-    menu->append_submenu("Neu\tCtrl+N", submenu_new);
+    submenu_new->append(_("Neue Datei..."), "fe.new-file");
+    submenu_new->append(_("Neuer Ordner..."), "fe.new-folder");
+    menu->append_submenu(_("Neu\tCtrl+N"), submenu_new);
 
     if (!m_ContextMenuTargetPaths.empty()) {
-        menu->append("Kopieren\tCtrl+C", "fe.copy");
-        menu->append("Ausschneiden\tCtrl+X", "fe.cut");
+        menu->append(_("Kopieren\tCtrl+C"), "fe.copy");
+        menu->append(_("Ausschneiden\tCtrl+X"), "fe.cut");
     }
 
     if (!m_CopiedPaths.empty() || !m_CutPaths.empty()) {
-        menu->append("Einfügen\tCtrl+V", "fe.paste");
+        menu->append(_("Einfügen\tCtrl+V"), "fe.paste");
     }
 
     if (!m_ContextMenuTargetPaths.empty()) {
         std::string delete_label = m_ContextMenuTargetPaths.size() > 1 
-            ? "Ausgewählte löschen (" + std::to_string(m_ContextMenuTargetPaths.size()) + ")\tEntf" 
-            : "Löschen\tEntf";
+            ? std::string(_("Ausgewählte löschen (")) + std::to_string(m_ContextMenuTargetPaths.size()) + ")\tEntf" 
+            : _("Löschen\tEntf");
         menu->append(delete_label, "fe.delete");
     }
 
@@ -1246,7 +1246,7 @@ void FileExplorer::on_right_click_gesture(int, double x, double y) {
  */
 void FileExplorer::execute_new_file(const std::string& parent_dir) {
     auto dialog = new Gtk::Window();
-    dialog->set_title("Neue Datei erstellen");
+    dialog->set_title(_("Neue Datei erstellen"));
     dialog->set_default_size(350, 120);
     dialog->set_modal(true);
 
@@ -1259,16 +1259,16 @@ void FileExplorer::execute_new_file(const std::string& parent_dir) {
     dialog->set_child(*box);
 
     auto entry = Gtk::manage(new Gtk::Entry());
-    entry->set_placeholder_text("Dateiname (z.B. neu.cpp)");
+    entry->set_placeholder_text(_("Dateiname (z.B. neu.cpp)"));
     entry->set_tooltip_text(_("Dateinamen für die neue Datei eingeben (z. B. main.cpp)"));
     entry->set_activates_default(true);
     box->append(*entry);
 
     auto btnBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 10));
     btnBox->set_halign(Gtk::Align::END);
-    auto btnCancel = Gtk::manage(new Gtk::Button("Abbrechen"));
+    auto btnCancel = Gtk::manage(new Gtk::Button(_("Abbrechen")));
     btnCancel->set_tooltip_text(_("Erstellung der Datei abbrechen"));
-    auto btnOk = Gtk::manage(new Gtk::Button("Erstellen"));
+    auto btnOk = Gtk::manage(new Gtk::Button(_("Erstellen")));
     btnOk->set_tooltip_text(_("Neue Datei anlegen und im Editor öffnen"));
 
     btnCancel->signal_clicked().connect([dialog]() {
@@ -1285,7 +1285,7 @@ void FileExplorer::execute_new_file(const std::string& parent_dir) {
                 ofs.close();
                 execute_open(new_path.string());
             } catch (const std::exception& e) {
-                std::cerr << "[!] Fehler beim Erstellen der Datei: " << e.what() << std::endl;
+                std::cerr << _("[!] Fehler beim Erstellen der Datei: ") << e.what() << std::endl;
             }
         }
         dialog->close();
@@ -1304,7 +1304,7 @@ void FileExplorer::execute_new_file(const std::string& parent_dir) {
  */
 void FileExplorer::execute_new_folder(const std::string& parent_dir) {
     auto dialog = new Gtk::Window();
-    dialog->set_title("Neuen Ordner erstellen");
+    dialog->set_title(_("Neuen Ordner erstellen"));
     dialog->set_default_size(350, 120);
     dialog->set_modal(true);
 
@@ -1317,16 +1317,16 @@ void FileExplorer::execute_new_folder(const std::string& parent_dir) {
     dialog->set_child(*box);
 
     auto entry = Gtk::manage(new Gtk::Entry());
-    entry->set_placeholder_text("Ordnername");
+    entry->set_placeholder_text(_("Ordnername"));
     entry->set_tooltip_text(_("Ordnernamen eingeben"));
     entry->set_activates_default(true);
     box->append(*entry);
 
     auto btnBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 10));
     btnBox->set_halign(Gtk::Align::END);
-    auto btnCancel = Gtk::manage(new Gtk::Button("Abbrechen"));
+    auto btnCancel = Gtk::manage(new Gtk::Button(_("Abbrechen")));
     btnCancel->set_tooltip_text(_("Erstellung des Ordners abbrechen"));
-    auto btnOk = Gtk::manage(new Gtk::Button("Erstellen"));
+    auto btnOk = Gtk::manage(new Gtk::Button(_("Erstellen")));
     btnOk->set_tooltip_text(_("Neuen Ordner im Projektverzeichnis anlegen"));
 
     btnCancel->signal_clicked().connect([dialog]() {
@@ -1341,7 +1341,7 @@ void FileExplorer::execute_new_folder(const std::string& parent_dir) {
             try {
                 std::filesystem::create_directories(new_path);
             } catch (const std::exception& e) {
-                std::cerr << "[!] Fehler beim Erstellen des Ordners: " << e.what() << std::endl;
+                std::cerr << _("[!] Fehler beim Erstellen des Ordners: ") << e.what() << std::endl;
             }
         }
         dialog->close();
@@ -1360,7 +1360,7 @@ void FileExplorer::execute_new_folder(const std::string& parent_dir) {
  */
 void FileExplorer::execute_save_as(const std::string& filepath) {
     auto dialog = Gtk::FileDialog::create();
-    dialog->set_title("Datei kopieren / Speichern als...");
+    dialog->set_title(_("Datei kopieren / Speichern als..."));
     dialog->set_initial_file(Gio::File::create_for_path(filepath));
 
     Gtk::Window* parent_win = nullptr;
@@ -1386,7 +1386,7 @@ void FileExplorer::execute_save_as(const std::string& filepath) {
  */
 void FileExplorer::execute_rename(const std::string& filepath) {
     auto dialog = new Gtk::Window();
-    dialog->set_title("Datei umbenennen");
+    dialog->set_title(_("Datei umbenennen"));
     dialog->set_default_size(350, 120);
     dialog->set_modal(true);
 
@@ -1412,9 +1412,9 @@ void FileExplorer::execute_rename(const std::string& filepath) {
 
     auto btnBox = Gtk::manage(new Gtk::Box(Gtk::Orientation::HORIZONTAL, 10));
     btnBox->set_halign(Gtk::Align::END);
-    auto btnCancel = Gtk::manage(new Gtk::Button("Abbrechen"));
+    auto btnCancel = Gtk::manage(new Gtk::Button(_("Abbrechen")));
     btnCancel->set_tooltip_text(_("Umbenennung abbrechen"));
-    auto btnOk = Gtk::manage(new Gtk::Button("Umbenennen"));
+    auto btnOk = Gtk::manage(new Gtk::Button(_("Umbenennen")));
     btnOk->set_tooltip_text(_("Datei oder Ordner umbenennen"));
 
     btnCancel->signal_clicked().connect([dialog]() {
@@ -1430,7 +1430,7 @@ void FileExplorer::execute_rename(const std::string& filepath) {
             try {
                 std::filesystem::rename(old_path, new_path);
             } catch (const std::exception& e) {
-                std::cerr << "[!] Fehler beim Umbenennen: " << e.what() << std::endl;
+                std::cerr << _("[!] Fehler beim Umbenennen: ") << e.what() << std::endl;
             }
         }
         dialog->close();
@@ -1466,9 +1466,9 @@ void FileExplorer::execute_delete_multiple(const std::vector<std::string>& paths
             }
         }
     } catch (const Glib::Error& e) {
-        std::cerr << "[!] Fehler beim Verschieben in den Papierkorb (GLib): " << e.what() << std::endl;
+        std::cerr << _("[!] Fehler beim Verschieben in den Papierkorb (GLib): ") << e.what() << std::endl;
     } catch (const std::exception& e) {
-        std::cerr << "[!] Fehler beim Verschieben in den Papierkorb: " << e.what() << std::endl;
+        std::cerr << _("[!] Fehler beim Verschieben in den Papierkorb: ") << e.what() << std::endl;
     }
 }
 
