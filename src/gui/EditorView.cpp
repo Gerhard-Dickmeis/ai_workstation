@@ -321,6 +321,7 @@ void EditorView::open_file(const std::string& filepath) {
     try {
         content = Glib::file_get_contents(filepath);
     } catch (const Glib::Error& ex) {
+        // ToDo: Noch auf neues Log System umstellen
         std::cerr << Glib::ustring::compose(_("[!] Konnte Datei nicht lesen: %1"), ex.what()) << std::endl;
         return;
     }
@@ -540,6 +541,7 @@ void EditorView::save_tab_file(const std::shared_ptr<EditorTab>& tab) {
             }
         }
     } catch (const std::exception& ex) {
+        // ToDo: Noch auf neues Log System umstellen
         std::cerr << Glib::ustring::compose(_("[!] Fehler beim Speichern: %1"), ex.what()) << std::endl;
     }
 }
@@ -783,6 +785,7 @@ void EditorView::on_replace_all() {
 void EditorView::print_document() {
     auto tab = get_current_tab();
     if (!tab || !tab->text_buffer) {
+        // ToDo: Noch auf neues Log System umstellen
         std::cerr << _("[!] Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden.") << std::endl;
         return;
     }
@@ -844,6 +847,7 @@ void EditorView::print_document() {
                 cr->move_to(36.0, 36.0);
                 layout->show_in_cairo_context(cr);
             } catch (const std::exception& ex) {
+                // ToDo: Noch auf neues Log System umstellen
                 std::cerr << Glib::ustring::compose(_("[!] Fehler beim Rendern von Seite %1: %2"), page_nr, ex.what()) << std::endl;
             }
         });
@@ -858,11 +862,14 @@ void EditorView::print_document() {
         }
 
         if (result == Gtk::PrintOperation::Result::APPLY) {
+            // ToDo: Noch auf neues Log System umstellen
             std::cout << _("[*] Druckvorgang erfolgreich an CUPS übergeben.") << std::endl;
         } else if (result == Gtk::PrintOperation::Result::ERROR) {
+            // ToDo: Noch auf neues Log System umstellen
             std::cerr << _("[!] Druckoperation mit Fehler abgebrochen.") << std::endl;
         }
     } catch (const std::exception& ex) {
+        // ToDo: Noch auf neues Log System umstellen
         std::cerr << Glib::ustring::compose(_("[!] Ausnahme im Druck-Workflow: %1"), ex.what()) << std::endl;
     }
 }
@@ -873,6 +880,7 @@ void EditorView::print_document() {
 void EditorView::preview_document() {
     auto tab = get_current_tab();
     if (!tab || !tab->text_buffer) {
+        // ToDo: Noch auf neues Log System umstellen
         std::cerr << _("[!] Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden.") << std::endl;
         return;
     }
@@ -937,6 +945,7 @@ void EditorView::preview_document() {
                 cr->move_to(36.0, 36.0);
                 layout->show_in_cairo_context(cr);
             } catch (const std::exception& ex) {
+                // ToDo: Noch auf neues Log System umstellen
                 std::cerr << Glib::ustring::compose(_("[!] Fehler beim Rendern der Vorschau-Seite %1: %2"), page_nr, ex.what()) << std::endl;
             }
         });
@@ -945,9 +954,11 @@ void EditorView::preview_document() {
         if (result == Gtk::PrintOperation::Result::APPLY) {
             std::string cmd = "xdg-open \"" + preview_path + "\" &";
             (void)std::system(cmd.c_str());
+            // ToDo: Noch auf neues Log System umstellen
             std::cout << _("[*] Vorschau erfolgreich generiert und geöffnet.") << std::endl;
         }
     } catch (const std::exception& ex) {
+        // ToDo: Noch auf neues Log System umstellen
         std::cerr << Glib::ustring::compose(_("[!] Ausnahme in der Vorschau: %1"), ex.what()) << std::endl;
     }
 }
