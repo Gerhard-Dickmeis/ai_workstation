@@ -623,8 +623,10 @@ bool ChatView::is_allowed_source_file(const std::string& filepath) const {
     }
     std::string ext = p.extension().string();
     std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+    // ToDo hier noch ggfs. aus der Konfigutation lesen, da das einstellbar sein sollte.
     return (ext == ".cpp" || ext == ".cc" || ext == ".cxx" ||
-            ext == ".h" || ext == ".hpp" || ext == ".hxx" || ext == ".hh");
+            ext == ".h" || ext == ".hpp" || ext == ".hxx" || ext == ".hh" ||
+            ext == ".sh" || ext == ".md");
 }
 
 void ChatView::on_rollback_clicked() {
