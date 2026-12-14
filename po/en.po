@@ -1,17 +1,14 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# English translations for AI Engineering Workstation.
+# Copyright (C) 2026
 #
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: ai_workstation 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 15:58+0100\n"
-"PO-Revision-Date: 2026-12-10 18:49+0100\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"POT-Creation-Date: 2026-12-14 15:22+0100\n"
+"PO-Revision-Date: 2026-12-14 15:35+0100\n"
+"Last-Translator: Gerhard Dickmeis\n"
+"Language-Team: English\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -659,138 +656,138 @@ msgstr "Replace All"
 msgid "Alle Vorkommen des Suchbegriffs im Dokument ersetzen"
 msgstr "Replace all occurrences of search term in document"
 
-#: src/gui/EditorView.cpp:324
+#: src/gui/EditorView.cpp:325
 msgid "[!] Konnte Datei nicht lesen: %1"
 msgstr "[!] Could not read file: %1"
 
-#: src/gui/EditorView.cpp:374
+#: src/gui/EditorView.cpp:375
 msgid "Gehe nach Deklaration"
 msgstr "Go to Declaration"
 
-#: src/gui/EditorView.cpp:375
+#: src/gui/EditorView.cpp:376
 msgid "Gehe nach Implementation"
 msgstr "Go to Implementation"
 
-#: src/gui/EditorView.cpp:376
+#: src/gui/EditorView.cpp:377
 msgid "Alle Referenzen suchen (Shift+F12)"
 msgstr "Find All References (Shift+F12)"
 
-#: src/gui/EditorView.cpp:397
+#: src/gui/EditorView.cpp:398
 msgid "Reiter schließen (Strg+W)"
 msgstr "Close Tab (Ctrl+W)"
 
-#: src/gui/EditorView.cpp:461
+#: src/gui/EditorView.cpp:462
 msgid "Diff: "
 msgstr "Diff: "
 
-#: src/gui/EditorView.cpp:475
+#: src/gui/EditorView.cpp:476
 msgid "Git-Diff für: %1"
 msgstr "Git diff for: %1"
 
-#: src/gui/EditorView.cpp:479
+#: src/gui/EditorView.cpp:480
 msgid "Diff-Ansicht schließen (Strg+W)"
 msgstr "Close diff view (Ctrl+W)"
 
-#: src/gui/EditorView.cpp:543
+#: src/gui/EditorView.cpp:545
 msgid "[!] Fehler beim Speichern: %1"
 msgstr "[!] Error saving file: %1"
 
-#: src/gui/EditorView.cpp:567
+#: src/gui/EditorView.cpp:569
 msgid "(ungespeichert)"
 msgstr "(unsaved)"
 
-#: src/gui/EditorView.cpp:582 src/gui/EditorView.cpp:965
+#: src/gui/EditorView.cpp:584 src/gui/EditorView.cpp:976
 msgid "Ungespeicherte Änderungen"
 msgstr "Unsaved Changes"
 
-#: src/gui/EditorView.cpp:583
+#: src/gui/EditorView.cpp:585
 msgid "Die Datei \"%1\" wurde verändert."
 msgstr "File \"%1\" has been modified."
 
-#: src/gui/EditorView.cpp:584
+#: src/gui/EditorView.cpp:586
 msgid "Möchtest du die Änderungen vor dem Schließen speichern?"
 msgstr "Do you want to save changes before closing?"
 
-#: src/gui/EditorView.cpp:585 src/gui/EditorView.cpp:968
+#: src/gui/EditorView.cpp:587 src/gui/EditorView.cpp:979
 #: src/gui/FileExplorer.cpp:1269 src/gui/FileExplorer.cpp:1327
 #: src/gui/FileExplorer.cpp:1415 src/gui/GitPanel.cpp:317
 #: src/gui/GitPanel.cpp:688
 msgid "Abbrechen"
 msgstr "Cancel"
 
-#: src/gui/EditorView.cpp:585
+#: src/gui/EditorView.cpp:587
 msgid "Speichern"
 msgstr "Save"
 
-#: src/gui/EditorView.cpp:585 src/gui/GitPanel.cpp:317
+#: src/gui/EditorView.cpp:587 src/gui/GitPanel.cpp:317
 msgid "Verwerfen"
 msgstr "Discard"
 
-#: src/gui/EditorView.cpp:697
+#: src/gui/EditorView.cpp:699
 msgid "Gefunden"
 msgstr "Found"
 
-#: src/gui/EditorView.cpp:703
+#: src/gui/EditorView.cpp:705
 msgid "Am Anfang fortgesetzt"
 msgstr "Wrapped to beginning"
 
-#: src/gui/EditorView.cpp:705
+#: src/gui/EditorView.cpp:707
 msgid "Nicht gefunden"
 msgstr "Not found"
 
-#: src/gui/EditorView.cpp:777
+#: src/gui/EditorView.cpp:779
 msgid "ersetzt"
 msgstr "replaced"
 
-#: src/gui/EditorView.cpp:786
+#: src/gui/EditorView.cpp:789
 msgid "[!] Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
 msgstr "[!] Print failed: No active tab or buffer found."
 
-#: src/gui/EditorView.cpp:847
+#: src/gui/EditorView.cpp:851
 msgid "[!] Fehler beim Rendern von Seite %1: %2"
 msgstr "[!] Error rendering page %1: %2"
 
-#: src/gui/EditorView.cpp:861
+#: src/gui/EditorView.cpp:866
 msgid "[*] Druckvorgang erfolgreich an CUPS übergeben."
 msgstr "[*] Print job submitted successfully to CUPS."
 
-#: src/gui/EditorView.cpp:863
+#: src/gui/EditorView.cpp:869
 msgid "[!] Druckoperation mit Fehler abgebrochen."
 msgstr "[!] Print operation aborted with error."
 
-#: src/gui/EditorView.cpp:866
+#: src/gui/EditorView.cpp:873
 msgid "[!] Ausnahme im Druck-Workflow: %1"
 msgstr "[!] Exception in print workflow: %1"
 
-#: src/gui/EditorView.cpp:876
+#: src/gui/EditorView.cpp:884
 msgid "[!] Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
 msgstr "[!] Preview failed: No active tab or buffer found."
 
-#: src/gui/EditorView.cpp:940
+#: src/gui/EditorView.cpp:949
 msgid "[!] Fehler beim Rendern der Vorschau-Seite %1: %2"
 msgstr "[!] Error rendering preview page %1: %2"
 
-#: src/gui/EditorView.cpp:948
+#: src/gui/EditorView.cpp:958
 msgid "[*] Vorschau erfolgreich generiert und geöffnet."
 msgstr "[*] Preview generated and opened successfully."
 
-#: src/gui/EditorView.cpp:951
+#: src/gui/EditorView.cpp:962
 msgid "[!] Ausnahme in der Vorschau: %1"
 msgstr "[!] Exception in preview: %1"
 
-#: src/gui/EditorView.cpp:966
+#: src/gui/EditorView.cpp:977
 msgid "Es gibt ungespeicherte Änderungen in offenen Tabs."
 msgstr "There are unsaved changes in open tabs."
 
-#: src/gui/EditorView.cpp:967
+#: src/gui/EditorView.cpp:978
 msgid "Möchtest du fortfahren?"
 msgstr "Do you want to continue?"
 
-#: src/gui/EditorView.cpp:968
+#: src/gui/EditorView.cpp:979
 msgid "Fortfahren"
 msgstr "Continue"
 
-#: src/gui/EditorView.cpp:1036
+#: src/gui/EditorView.cpp:1047
 msgid "Symbol-Indexierung abgeschlossen: %1 Symbole, %2 Referenzen erfasst."
 msgstr "Symbol indexing finished: %1 symbols, %2 references indexed."
 
@@ -1234,7 +1231,7 @@ msgstr "Error creating commit."
 msgid "↩ Rollback"
 msgstr "↩ Rollback"
 
-#: src/gui/ChatView.cpp:198 src/gui/ChatView.cpp:637
+#: src/gui/ChatView.cpp:198 src/gui/ChatView.cpp:640
 msgid ""
 "Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine "
 "Sicherung vorhanden)"
@@ -1316,7 +1313,7 @@ msgid ""
 msgstr "Skips current stage and continues work with the next step"
 
 #: src/gui/ChatView.cpp:326 src/gui/ChatView.cpp:337 src/gui/ChatView.cpp:566
-#: src/gui/ChatView.cpp:704 src/gui/ChatView.cpp:735 src/gui/ChatView.cpp:913
+#: src/gui/ChatView.cpp:707 src/gui/ChatView.cpp:738 src/gui/ChatView.cpp:918
 msgid "Du"
 msgstr "You"
 
@@ -1349,7 +1346,7 @@ msgstr ""
 msgid "Senden ➤"
 msgstr "Send ➤"
 
-#: src/gui/ChatView.cpp:366 src/gui/ChatView.cpp:815 src/gui/ChatView.cpp:832
+#: src/gui/ChatView.cpp:366 src/gui/ChatView.cpp:818 src/gui/ChatView.cpp:835
 msgid "Prompt an das KI-Modell absenden"
 msgstr "Send prompt to AI model"
 
@@ -1365,116 +1362,132 @@ msgstr "Automatic Speech Output: Enabled (Click to mute)"
 msgid "Automatische Sprachausgabe: Stummgeschaltet (Klicken zum Aktivieren)"
 msgstr "Automatic Speech Output: Muted (Click to enable)"
 
-#: src/gui/ChatView.cpp:601
+#: src/gui/ChatView.cpp:574
+msgid "[!] Fehler beim Laden der Chat-Historie: "
+msgstr "[!] Error loading chat history: "
+
+#: src/gui/ChatView.cpp:602
 msgid "[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben."
 msgstr "[*] Project chat history has been moved to trash."
 
-#: src/gui/ChatView.cpp:635
+#: src/gui/ChatView.cpp:638
 msgid "↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: "
 msgstr "↩ Successfully restored to previous state (Checkpoint: "
 
-#: src/gui/ChatView.cpp:663
+#: src/gui/ChatView.cpp:666
 msgid "4-PUNKTE-LAGEBERICHT: ROTE FAHNE"
 msgstr "4-POINT SITUATION REPORT: RED FLAG"
 
-#: src/gui/ChatView.cpp:666
+#: src/gui/ChatView.cpp:669
 msgid "1. Wo stehen wir?"
 msgstr "1. Current status:"
 
-#: src/gui/ChatView.cpp:671
+#: src/gui/ChatView.cpp:674
 msgid "2. Was ist das Problem?"
 msgstr "2. Problem description:"
 
-#: src/gui/ChatView.cpp:676
+#: src/gui/ChatView.cpp:679
 msgid "3. Warum stoppe ich?"
 msgstr "3. Reason for stopping:"
 
-#: src/gui/ChatView.cpp:681
+#: src/gui/ChatView.cpp:684
 msgid "4. Optionen zur Auswahl:"
 msgstr "4. Available options:"
 
-#: src/gui/ChatView.cpp:684
+#: src/gui/ChatView.cpp:687
 msgid "  [1] Weiterer Versuch mit individuellem Hinweis"
 msgstr "  [1] Another attempt with custom hint"
 
-#: src/gui/ChatView.cpp:685
+#: src/gui/ChatView.cpp:688
 msgid "  [2] Diesen Teilschritt überspringen und fortfahren"
 msgstr "  [2] Skip this step and proceed"
 
-#: src/gui/ChatView.cpp:686
+#: src/gui/ChatView.cpp:689
 msgid "  [3] Rollback zum vorherigen Checkpoint"
 msgstr "  [3] Rollback to previous checkpoint"
 
-#: src/gui/ChatView.cpp:724
+#: src/gui/ChatView.cpp:727
 msgid ""
 "Verstanden. Ich nehme die Arbeit an dieser Etappe mit deinem Hinweis wieder "
 "auf..."
 msgstr "Understood. Resuming work on this stage using your hint..."
 
-#: src/gui/ChatView.cpp:741
+#: src/gui/ChatView.cpp:744
 msgid "KI-Antwort wird generiert... bitte warten"
 msgstr "Generating AI response... please wait"
 
-#: src/gui/ChatView.cpp:763
+#: src/gui/ChatView.cpp:766
 msgid "Generiert Antwort... bitte warten"
 msgstr "Generating response... please wait"
 
-#: src/gui/ChatView.cpp:769
+#: src/gui/ChatView.cpp:772
 msgid "Bitte warten..."
 msgstr "Please wait..."
 
-#: src/gui/ChatView.cpp:830
+#: src/gui/ChatView.cpp:833
 msgid "Fehler bei KI-Anfrage: "
 msgstr "Error during AI request: "
 
-#: src/gui/ChatView.cpp:844
+#: src/gui/ChatView.cpp:847
 msgid ""
 "Stellt den Quellcode-Stand vor der letzten Änderung wieder her (Checkpoint: "
 msgstr "Restores source code to state before last modification (Checkpoint: "
 
-#: src/gui/ChatView.cpp:882
+#: src/gui/ChatView.cpp:878
+msgid "[!] [ChatView] Konnte Datei nicht öffnen: "
+msgstr "[!] [ChatView] Could not open file: "
+
+#: src/gui/ChatView.cpp:883
+msgid "[!] [ChatView] Datei abgelehnt: "
+msgstr "[!] [ChatView] File rejected: "
+
+#: src/gui/ChatView.cpp:887
 msgid "Quelldatei(en) übernommen und Editor aktualisiert."
 msgstr "Source file(s) applied and editor updated."
 
-#: src/gui/ChatView.cpp:884
+#: src/gui/ChatView.cpp:889
 msgid "ungültige Einträge ignoriert"
 msgstr "invalid entries ignored"
 
-#: src/gui/ChatView.cpp:916
+#: src/gui/ChatView.cpp:921
 msgid "Data"
 msgstr "Data"
 
-#: src/gui/ChatView.cpp:917
+#: src/gui/ChatView.cpp:922
 msgid "System"
 msgstr "System"
 
-#: src/gui/ChatView.cpp:943
+#: src/gui/ChatView.cpp:948
 msgid "Gedankengang:"
 msgstr "Thought process:"
 
-#: src/gui/ChatView.cpp:1024
+#: src/gui/ChatView.cpp:1029
 msgid "[*] Quell-/Textdatei erfolgreich geladen: "
 msgstr "[*] Source/text file loaded successfully: "
 
-#: src/gui/ChatView.cpp:1026
+#: src/gui/ChatView.cpp:1031
 msgid "[!] Konnte Datei nicht lesen: "
 msgstr "[!] Could not read file: "
 
-#: src/gui/ChatView.cpp:1043
+#: src/gui/ChatView.cpp:1048
 msgid "[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: "
 msgstr "[*] PDF content extracted and provided successfully: "
 
-#: src/gui/ChatView.cpp:1046
+#: src/gui/ChatView.cpp:1051
 msgid "[!] Konnte keinen Text aus PDF extrahieren: "
 msgstr "[!] Could not extract text from PDF: "
 
-#: src/gui/ChatView.cpp:1050
+#: src/gui/ChatView.cpp:1055
 msgid "[*] Datei bereitgestellt: "
 msgstr "[*] File provided: "
 
-#: src/gui/ChatView.cpp:1082
+#: src/gui/ChatView.cpp:1087
 msgid "[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt."
 msgstr "[*] Screenshot received from clipboard and provided."
+
+#: src/gui/ChatView.cpp:1092
+msgid "[!] Fehler beim Verarbeiten des Clipboard-Bildes: "
+msgstr "[!] Error processing clipboard image: "
 
 #: src/gui/ReferenceResultsView.cpp:37
 msgid "Deklaration"
@@ -1509,8 +1522,11 @@ msgid "Referenzliste schließen (Esc)"
 msgstr "Close reference list (Esc)"
 
 #: src/gui/ReferenceResultsView.cpp:86
-msgid "Referenzliste: Doppelklick oder Enter springt zur Quelltextposition (Esc zum Schließen)"
-msgstr "Reference List: Double-click or Enter jumps to source location (Esc to close)"
+msgid ""
+"Referenzliste: Doppelklick oder Enter springt zur Quelltextposition (Esc zum "
+"Schließen)"
+msgstr ""
+"Reference List: Double-click or Enter jumps to source location (Esc to close)"
 
 #: src/gui/ReferenceResultsView.cpp:90
 msgid "Position / Datei"

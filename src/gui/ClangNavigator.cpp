@@ -925,6 +925,7 @@ void ClangNavigator::indexer_worker_loop() {
                     size_t sym_count = m_ref_store.symbol_count();
                     size_t ref_count = m_ref_store.reference_count();
                     Glib::signal_idle().connect([sym_count, ref_count]() {
+						// ToDo Internationalisierung noch einbauen.
                         core::LogManager::getInstance().logInfo(
                             "Symbol-Index aus Cache geladen: " + std::to_string(sym_count) +
                             " Symbole, " + std::to_string(ref_count) + " Referenzen."

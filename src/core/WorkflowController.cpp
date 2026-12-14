@@ -319,6 +319,7 @@ void WorkflowController::runWorkflowAgent(const std::string& roleKey, const std:
                 orchestrator.runFromCli(static_cast<int>(argv.size()), argv.data());
 
                 Glib::signal_idle().connect([this]() {
+                    // ToDo Internationalisierung
                     log("[*] Interner Rollen-Durchlauf beendet.\n");
                     notifyStatus(false);
                     return false;
@@ -326,6 +327,7 @@ void WorkflowController::runWorkflowAgent(const std::string& roleKey, const std:
             } catch (const std::exception& e) {
                 std::string err = e.what();
                 Glib::signal_idle().connect([this, err]() {
+                    // ToDo Internationalisierung
                     log("[!] Ausnahme im internen Orchestrator: " + err + "\n");
                     notifyStatus(false);
                     return false;
@@ -348,6 +350,7 @@ void WorkflowController::runWorkflowAgent(const std::string& roleKey, const std:
  * @param cmd Der auszuführende Shell-Befehl.
  */
 void WorkflowController::runInTerminal(const std::string& cmd) {
+    // ToDo Internationalisierung
     std::string fullCmd = (cmd.empty() || cmd == "bash")
                               ? "bash"
                               : (cmd + "; echo; echo 'Drücke Enter zum Schließen...'; read");
@@ -380,6 +383,7 @@ void WorkflowController::runInTerminal(const std::string& cmd) {
  * @brief Öffnet ein interaktives Bash-Terminal.
  */
 void WorkflowController::runShell() {
+    // ToDo Internationalisierung
     log("[*] Öffne externes Terminal (Shell)...\n");
     runInTerminal("bash");
 }
@@ -388,6 +392,7 @@ void WorkflowController::runShell() {
  * @brief Führt den konfigurierten 'make clean'-Befehl in einem Terminalfenster aus.
  */
 void WorkflowController::runMakeClean() {
+    // ToDo Internationalisierung
     log("[*] Starte 'make clean'...\n");
     IniConfig config;
     config.load(ConfigManager::getConfigFile().string());
