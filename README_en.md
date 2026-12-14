@@ -124,6 +124,7 @@ ai_workstation/
 ├── include/                 # Header files (.h / .hpp)
 ├── src/                     # Source code (.cpp)
 ├── lib/                     # External libraries / dependencies
+├── po/                      # Translation files
 ├── Makefile                 # Build configuration
 ├── setup_third_party.sh     # Get and compile the speach modules
 └── Doxyfile                 # Doxygen configuration
