@@ -1,16 +1,17 @@
-# Translation template for AI Engineering Workstation.
-# Copyright (C) 2026
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the ai_workstation package.
-# Gerhard Dickmeis, 2026.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
+#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: ai_workstation 2.2.3\n"
+"Project-Id-Version: ai_workstation 2.2.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 15:22+0100\n"
-"PO-Revision-Date: 2026-12-14 15:30+0100\n"
-"Last-Translator: Gerhard Dickmeis\n"
-"Language-Team: none\n"
+"POT-Creation-Date: 2026-12-14 16:34+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1028,12 +1029,20 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: src/gui/GitPanel.cpp:315 src/gui/GitPanel.cpp:881
+#: src/gui/GitPanel.cpp:315 src/gui/GitPanel.cpp:882
 msgid "Änderungen verwerfen"
 msgstr ""
 
 #: src/gui/GitPanel.cpp:316
 msgid "Möchtest du alle lokalen Änderungen unwiderruflich verwerfen?"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:355
+msgid "Git-Repository erfolgreich initialisiert in: "
+msgstr ""
+
+#: src/gui/GitPanel.cpp:359
+msgid "Initialisierung des Git-Repositories fehlgeschlagen."
 msgstr ""
 
 #: src/gui/GitPanel.cpp:360
@@ -1048,16 +1057,36 @@ msgstr ""
 msgid "Keine Änderungen für KI-Vorschlag vorhanden."
 msgstr ""
 
+#: src/gui/GitPanel.cpp:405
+msgid ""
+"\n"
+"... [Diff gekürzt]"
+msgstr ""
+
 #: src/gui/GitPanel.cpp:409
 msgid "Generiere KI-Commit-Message..."
+msgstr ""
+
+#: src/gui/GitPanel.cpp:435
+msgid ""
+"Erstelle die Commit-Message basierend auf diesem Diff:\n"
+"\n"
 msgstr ""
 
 #: src/gui/GitPanel.cpp:459
 msgid "✓ KI-Vorschlag eingefügt."
 msgstr ""
 
+#: src/gui/GitPanel.cpp:460
+msgid "KI-Commit-Message generiert: "
+msgstr ""
+
 #: src/gui/GitPanel.cpp:467
 msgid "Fehler bei KI-Generierung."
+msgstr ""
+
+#: src/gui/GitPanel.cpp:468
+msgid "KI-Commit-Message Fehler: "
 msgstr ""
 
 #: src/gui/GitPanel.cpp:495
@@ -1068,8 +1097,24 @@ msgstr ""
 msgid "Verzeichnis nicht unter Versionskontrolle."
 msgstr ""
 
+#: src/gui/GitPanel.cpp:562
+msgid "Commits: "
+msgstr ""
+
+#: src/gui/GitPanel.cpp:562
+msgid " voraus, "
+msgstr ""
+
+#: src/gui/GitPanel.cpp:563
+msgid " hinterher"
+msgstr ""
+
 #: src/gui/GitPanel.cpp:565
 msgid "✓ Sync"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:566
+msgid "Branch ist synchron mit "
 msgstr ""
 
 #: src/gui/GitPanel.cpp:568
@@ -1084,7 +1129,7 @@ msgstr ""
 msgid "Bereitgestellte Änderungen"
 msgstr ""
 
-#: src/gui/GitPanel.cpp:621 src/gui/GitPanel.cpp:958
+#: src/gui/GitPanel.cpp:621 src/gui/GitPanel.cpp:959
 msgid "Keine Änderungen (sauber)."
 msgstr ""
 
@@ -1094,6 +1139,22 @@ msgstr ""
 
 #: src/gui/GitPanel.cpp:624
 msgid "ungestaged."
+msgstr ""
+
+#: src/gui/GitPanel.cpp:645
+msgid "Auf Git-Branch gewechselt: "
+msgstr ""
+
+#: src/gui/GitPanel.cpp:646
+msgid "Branch: "
+msgstr ""
+
+#: src/gui/GitPanel.cpp:650
+msgid "Fehler beim Wechseln auf Branch '"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:650
+msgid "'. Möglicherweise ungespeicherte Konflikte vorhanden."
 msgstr ""
 
 #: src/gui/GitPanel.cpp:651
@@ -1132,67 +1193,111 @@ msgstr ""
 msgid "Neuen Branch erstellen"
 msgstr ""
 
-#: src/gui/GitPanel.cpp:735
+#: src/gui/GitPanel.cpp:710
+msgid "Branch '"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:710
+msgid "' erfolgreich erstellt"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:710
+msgid " und ausgecheckt."
+msgstr ""
+
+#: src/gui/GitPanel.cpp:717
+msgid "Fehler beim Erstellen des Branches '"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:717
+msgid "'."
+msgstr ""
+
+#: src/gui/GitPanel.cpp:736
 msgid "Führe 'git fetch' aus..."
 msgstr ""
 
 #: src/gui/GitPanel.cpp:744
+msgid "Git Fetch erfolgreich ausgeführt.\n"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:745
 msgid "✓ Fetch erfolgreich."
 msgstr ""
 
 #: src/gui/GitPanel.cpp:747
+msgid "Git Fetch fehlgeschlagen:\n"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:748
 msgid "Fehler bei Fetch."
 msgstr ""
 
-#: src/gui/GitPanel.cpp:758
+#: src/gui/GitPanel.cpp:759
 msgid "Führe 'git pull' aus..."
 msgstr ""
 
 #: src/gui/GitPanel.cpp:767
+msgid "Git Pull erfolgreich ausgeführt.\n"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:768
 msgid "✓ Pull erfolgreich."
 msgstr ""
 
 #: src/gui/GitPanel.cpp:770
+msgid "Git Pull fehlgeschlagen:\n"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:771
 msgid "Fehler bei Pull."
 msgstr ""
 
-#: src/gui/GitPanel.cpp:781
+#: src/gui/GitPanel.cpp:782
 msgid "Führe 'git push' aus..."
 msgstr ""
 
 #: src/gui/GitPanel.cpp:790
+msgid "Git Push erfolgreich ausgeführt.\n"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:791
 msgid "✓ Push erfolgreich."
 msgstr ""
 
 #: src/gui/GitPanel.cpp:793
+msgid "Git Push fehlgeschlagen:\n"
+msgstr ""
+
+#: src/gui/GitPanel.cpp:794
 msgid "Fehler bei Push."
 msgstr ""
 
-#: src/gui/GitPanel.cpp:875
+#: src/gui/GitPanel.cpp:876
 msgid "Datei öffnen"
 msgstr ""
 
-#: src/gui/GitPanel.cpp:878
+#: src/gui/GitPanel.cpp:879
 msgid "Aus Staging entfernen (Unstage)"
 msgstr ""
 
-#: src/gui/GitPanel.cpp:880
+#: src/gui/GitPanel.cpp:881
 msgid "Änderungen stagen (+)"
 msgstr ""
 
-#: src/gui/GitPanel.cpp:941
+#: src/gui/GitPanel.cpp:942
 msgid "Fehler: Bitte eine Commit-Nachricht eingeben."
 msgstr ""
 
-#: src/gui/GitPanel.cpp:946
+#: src/gui/GitPanel.cpp:947
 msgid "Fehler: Keine Änderungen im Staging-Bereich."
 msgstr ""
 
-#: src/gui/GitPanel.cpp:952
+#: src/gui/GitPanel.cpp:953
 msgid "✓ Commit erfolgreich erstellt!"
 msgstr ""
 
-#: src/gui/GitPanel.cpp:962
+#: src/gui/GitPanel.cpp:963
 msgid "Fehler beim Erstellen des Commits."
 msgstr ""
 
@@ -1755,16 +1860,16 @@ msgstr ""
 msgid "Log-Analyse-Dialog schließen"
 msgstr ""
 
-#: src/gui/BaselineDialog.cpp:25
+#: src/gui/dialogs/BaselineDialog.cpp:25
 msgid ""
 "Eindeutigen Bezeichner für diese Code-Baseline eingeben (z. B. Milestone_1)"
 msgstr ""
 
-#: src/gui/BaselineDialog.cpp:32
+#: src/gui/dialogs/BaselineDialog.cpp:32
 msgid "Erstellung der Baseline abbrechen"
 msgstr ""
 
-#: src/gui/BaselineDialog.cpp:37
+#: src/gui/dialogs/BaselineDialog.cpp:37
 msgid ""
 "Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
 msgstr ""

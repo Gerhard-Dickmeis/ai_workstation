@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai_workstation 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 15:22+0100\n"
+"POT-Creation-Date: 2026-12-14 16:34+0100\n"
 "PO-Revision-Date: 2026-12-14 15:35+0100\n"
 "Last-Translator: Gerhard Dickmeis\n"
 "Language-Team: English\n"
@@ -1059,13 +1059,21 @@ msgstr "Changes"
 msgid "Status"
 msgstr "Status"
 
-#: src/gui/GitPanel.cpp:315 src/gui/GitPanel.cpp:881
+#: src/gui/GitPanel.cpp:315 src/gui/GitPanel.cpp:882
 msgid "Änderungen verwerfen"
 msgstr "Discard Changes"
 
 #: src/gui/GitPanel.cpp:316
 msgid "Möchtest du alle lokalen Änderungen unwiderruflich verwerfen?"
 msgstr "Do you want to permanently discard all local changes?"
+
+#: src/gui/GitPanel.cpp:355
+msgid "Git-Repository erfolgreich initialisiert in: "
+msgstr "Git repository initialized successfully in: "
+
+#: src/gui/GitPanel.cpp:359
+msgid "Initialisierung des Git-Repositories fehlgeschlagen."
+msgstr "Initialization of Git repository failed."
 
 #: src/gui/GitPanel.cpp:360
 msgid "Fehler bei 'git init'!"
@@ -1079,17 +1087,41 @@ msgstr "Not a Git repository."
 msgid "Keine Änderungen für KI-Vorschlag vorhanden."
 msgstr "No changes available for AI suggestion."
 
+#: src/gui/GitPanel.cpp:405
+msgid ""
+"\n"
+"... [Diff gekürzt]"
+msgstr ""
+"\n"
+"... [Diff truncated]"
+
 #: src/gui/GitPanel.cpp:409
 msgid "Generiere KI-Commit-Message..."
 msgstr "Generating AI commit message..."
+
+#: src/gui/GitPanel.cpp:435
+msgid ""
+"Erstelle die Commit-Message basierend auf diesem Diff:\n"
+"\n"
+msgstr ""
+"Create the commit message based on this diff:\n"
+"\n"
 
 #: src/gui/GitPanel.cpp:459
 msgid "✓ KI-Vorschlag eingefügt."
 msgstr "✓ AI suggestion inserted."
 
+#: src/gui/GitPanel.cpp:460
+msgid "KI-Commit-Message generiert: "
+msgstr "AI commit message generated: "
+
 #: src/gui/GitPanel.cpp:467
 msgid "Fehler bei KI-Generierung."
 msgstr "Error generating AI suggestion."
+
+#: src/gui/GitPanel.cpp:468
+msgid "KI-Commit-Message Fehler: "
+msgstr "AI commit message error: "
 
 #: src/gui/GitPanel.cpp:495
 msgid "Kein Git-Repository"
@@ -1099,9 +1131,25 @@ msgstr "Not a Git repository"
 msgid "Verzeichnis nicht unter Versionskontrolle."
 msgstr "Directory not under version control."
 
+#: src/gui/GitPanel.cpp:562
+msgid "Commits: "
+msgstr "Commits: "
+
+#: src/gui/GitPanel.cpp:562
+msgid " voraus, "
+msgstr " ahead, "
+
+#: src/gui/GitPanel.cpp:563
+msgid " hinterher"
+msgstr " behind"
+
 #: src/gui/GitPanel.cpp:565
 msgid "✓ Sync"
 msgstr "✓ Sync"
+
+#: src/gui/GitPanel.cpp:566
+msgid "Branch ist synchron mit "
+msgstr "Branch is up to date with "
 
 #: src/gui/GitPanel.cpp:568
 msgid "Lokal"
@@ -1115,7 +1163,7 @@ msgstr "No upstream tracking configured."
 msgid "Bereitgestellte Änderungen"
 msgstr "Staged Changes"
 
-#: src/gui/GitPanel.cpp:621 src/gui/GitPanel.cpp:958
+#: src/gui/GitPanel.cpp:621 src/gui/GitPanel.cpp:959
 msgid "Keine Änderungen (sauber)."
 msgstr "No changes (clean)."
 
@@ -1126,6 +1174,22 @@ msgstr "staged"
 #: src/gui/GitPanel.cpp:624
 msgid "ungestaged."
 msgstr "unstaged."
+
+#: src/gui/GitPanel.cpp:645
+msgid "Auf Git-Branch gewechselt: "
+msgstr "Switched to Git branch: "
+
+#: src/gui/GitPanel.cpp:646
+msgid "Branch: "
+msgstr "Branch: "
+
+#: src/gui/GitPanel.cpp:650
+msgid "Fehler beim Wechseln auf Branch '"
+msgstr "Error switching to branch '"
+
+#: src/gui/GitPanel.cpp:650
+msgid "'. Möglicherweise ungespeicherte Konflikte vorhanden."
+msgstr "'. There might be unsaved conflicts."
 
 #: src/gui/GitPanel.cpp:651
 msgid "Fehler beim Branch-Wechsel!"
@@ -1163,67 +1227,111 @@ msgstr "Cancel branch creation"
 msgid "Neuen Branch erstellen"
 msgstr "Create New Branch"
 
-#: src/gui/GitPanel.cpp:735
+#: src/gui/GitPanel.cpp:710
+msgid "Branch '"
+msgstr "Branch '"
+
+#: src/gui/GitPanel.cpp:710
+msgid "' erfolgreich erstellt"
+msgstr "' created successfully"
+
+#: src/gui/GitPanel.cpp:710
+msgid " und ausgecheckt."
+msgstr " and checked out."
+
+#: src/gui/GitPanel.cpp:717
+msgid "Fehler beim Erstellen des Branches '"
+msgstr "Error creating branch '"
+
+#: src/gui/GitPanel.cpp:717
+msgid "'."
+msgstr "'."
+
+#: src/gui/GitPanel.cpp:736
 msgid "Führe 'git fetch' aus..."
 msgstr "Executing 'git fetch'..."
 
 #: src/gui/GitPanel.cpp:744
+msgid "Git Fetch erfolgreich ausgeführt.\n"
+msgstr "Git fetch executed successfully.\n"
+
+#: src/gui/GitPanel.cpp:745
 msgid "✓ Fetch erfolgreich."
 msgstr "✓ Fetch successful."
 
 #: src/gui/GitPanel.cpp:747
+msgid "Git Fetch fehlgeschlagen:\n"
+msgstr "Git fetch failed:\n"
+
+#: src/gui/GitPanel.cpp:748
 msgid "Fehler bei Fetch."
 msgstr "Error during fetch."
 
-#: src/gui/GitPanel.cpp:758
+#: src/gui/GitPanel.cpp:759
 msgid "Führe 'git pull' aus..."
 msgstr "Executing 'git pull'..."
 
 #: src/gui/GitPanel.cpp:767
+msgid "Git Pull erfolgreich ausgeführt.\n"
+msgstr "Git pull executed successfully.\n"
+
+#: src/gui/GitPanel.cpp:768
 msgid "✓ Pull erfolgreich."
 msgstr "✓ Pull successful."
 
 #: src/gui/GitPanel.cpp:770
+msgid "Git Pull fehlgeschlagen:\n"
+msgstr "Git pull failed:\n"
+
+#: src/gui/GitPanel.cpp:771
 msgid "Fehler bei Pull."
 msgstr "Error during pull."
 
-#: src/gui/GitPanel.cpp:781
+#: src/gui/GitPanel.cpp:782
 msgid "Führe 'git push' aus..."
 msgstr "Executing 'git push'..."
 
 #: src/gui/GitPanel.cpp:790
+msgid "Git Push erfolgreich ausgeführt.\n"
+msgstr "Git push executed successfully.\n"
+
+#: src/gui/GitPanel.cpp:791
 msgid "✓ Push erfolgreich."
 msgstr "✓ Push successful."
 
 #: src/gui/GitPanel.cpp:793
+msgid "Git Push fehlgeschlagen:\n"
+msgstr "Git push failed:\n"
+
+#: src/gui/GitPanel.cpp:794
 msgid "Fehler bei Push."
 msgstr "Error during push."
 
-#: src/gui/GitPanel.cpp:875
+#: src/gui/GitPanel.cpp:876
 msgid "Datei öffnen"
 msgstr "Open File"
 
-#: src/gui/GitPanel.cpp:878
+#: src/gui/GitPanel.cpp:879
 msgid "Aus Staging entfernen (Unstage)"
 msgstr "Unstage File"
 
-#: src/gui/GitPanel.cpp:880
+#: src/gui/GitPanel.cpp:881
 msgid "Änderungen stagen (+)"
 msgstr "Stage Changes (+)"
 
-#: src/gui/GitPanel.cpp:941
+#: src/gui/GitPanel.cpp:942
 msgid "Fehler: Bitte eine Commit-Nachricht eingeben."
 msgstr "Error: Please enter a commit message."
 
-#: src/gui/GitPanel.cpp:946
+#: src/gui/GitPanel.cpp:947
 msgid "Fehler: Keine Änderungen im Staging-Bereich."
 msgstr "Error: No staged changes to commit."
 
-#: src/gui/GitPanel.cpp:952
+#: src/gui/GitPanel.cpp:953
 msgid "✓ Commit erfolgreich erstellt!"
 msgstr "✓ Commit created successfully!"
 
-#: src/gui/GitPanel.cpp:962
+#: src/gui/GitPanel.cpp:963
 msgid "Fehler beim Erstellen des Commits."
 msgstr "Error creating commit."
 
@@ -1817,6 +1925,3 @@ msgstr "Cancel baseline creation"
 msgid ""
 "Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
 msgstr "Save snapshot of current source code and Makefile as rollback baseline"
-
-#~ msgid "Erfahrungsgedächtnis zurücksetzen"
-#~ msgstr "Reset Experience Memory"
