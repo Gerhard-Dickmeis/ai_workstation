@@ -2028,3 +2028,15 @@ msgstr "Voice Engine erfolgreich initialisiert."
 #: src/voice/VoiceEngine.cpp:89
 msgid "Initialisiere Voice Engine..."
 msgstr "Initialisiere Voice Engine..."
+
+#: src/gui/ClangNavigator.cpp:929
+msgid "Symbol-Index aus Cache geladen: "
+msgstr ""
+
+#: src/gui/ClangNavigator.cpp:930
+msgid " Symbole, "
+msgstr " Symbole, "
+
+#: src/gui/ClangNavigator.cpp:930
+msgid " Referenzen."
+msgstr " Referenzen."
