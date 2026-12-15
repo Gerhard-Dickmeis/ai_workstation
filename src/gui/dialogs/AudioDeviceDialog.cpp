@@ -84,7 +84,7 @@ std::vector<AudioDeviceInfo> AudioDeviceDialog::queryAvailablePlaybackDevices() 
 AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback on_selected)
     : m_Callback(std::move(on_selected)),
       m_Devices(queryAvailablePlaybackDevices()) {
-    set_title("Audio-Ausgabegerät wählen");
+    set_title(_("Audio-Ausgabegerät wählen"));
     set_modal(true);
     set_transient_for(parent);
     set_default_size(460, 160);

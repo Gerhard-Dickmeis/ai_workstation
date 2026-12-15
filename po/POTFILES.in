@@ -13,3 +13,17 @@ src/gui/dialogs/UndoDialog.cpp
 src/gui/dialogs/LogAnalyzerDialog.cpp
 src/gui/dialogs/BaselineDialog.cpp
 src/gui/ReferenceResultsView.cpp
+include/gui/ActionManager.hpp
+include/gui/MainWindow.hpp
+include/gui/EditorView.hpp
+include/gui/FileExplorer.hpp
+include/gui/GitPanel.hpp
+include/gui/ChatView.hpp
+include/gui/ReferenceResultsView.hpp
+include/gui/dialogs/SettingsDialog.hpp
+include/gui/dialogs/AudioDeviceDialog.hpp
+include/gui/dialogs/LicenseDialog.hpp
+include/gui/dialogs/UndoDialog.hpp
+include/gui/dialogs/LogAnalyzerDialog.hpp
+include/gui/dialogs/BaselineDialog.hpp
+include/gui/ReferenceResultsView.hpp

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai_workstation 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 16:34+0100\n"
+"POT-Creation-Date: 2026-12-15 14:27+0100\n"
 "PO-Revision-Date: 2026-12-14 15:30+0100\n"
 "Last-Translator: Gerhard Dickmeis\n"
 "Language-Team: German\n"
@@ -665,138 +665,147 @@ msgstr "Alle ersetzen"
 msgid "Alle Vorkommen des Suchbegriffs im Dokument ersetzen"
 msgstr "Alle Vorkommen des Suchbegriffs im Dokument ersetzen"
 
-#: src/gui/EditorView.cpp:325
-msgid "[!] Konnte Datei nicht lesen: %1"
+#: src/gui/EditorView.cpp:324
+#, fuzzy
+msgid "Konnte Datei nicht lesen: %1"
 msgstr "[!] Konnte Datei nicht lesen: %1"
 
-#: src/gui/EditorView.cpp:375
+#: src/gui/EditorView.cpp:374
 msgid "Gehe nach Deklaration"
 msgstr "Gehe nach Deklaration"
 
-#: src/gui/EditorView.cpp:376
+#: src/gui/EditorView.cpp:375
 msgid "Gehe nach Implementation"
 msgstr "Gehe nach Implementation"
 
-#: src/gui/EditorView.cpp:377
+#: src/gui/EditorView.cpp:376
 msgid "Alle Referenzen suchen (Shift+F12)"
 msgstr "Alle Referenzen suchen (Shift+F12)"
 
-#: src/gui/EditorView.cpp:398
+#: src/gui/EditorView.cpp:397
 msgid "Reiter schließen (Strg+W)"
 msgstr "Reiter schließen (Strg+W)"
 
-#: src/gui/EditorView.cpp:462
+#: src/gui/EditorView.cpp:461
 msgid "Diff: "
 msgstr "Diff: "
 
-#: src/gui/EditorView.cpp:476
+#: src/gui/EditorView.cpp:475
 msgid "Git-Diff für: %1"
 msgstr "Git-Diff für: %1"
 
-#: src/gui/EditorView.cpp:480
+#: src/gui/EditorView.cpp:479
 msgid "Diff-Ansicht schließen (Strg+W)"
 msgstr "Diff-Ansicht schließen (Strg+W)"
 
-#: src/gui/EditorView.cpp:545
-msgid "[!] Fehler beim Speichern: %1"
+#: src/gui/EditorView.cpp:543
+#, fuzzy
+msgid "Fehler beim Speichern: %1"
 msgstr "[!] Fehler beim Speichern: %1"
 
-#: src/gui/EditorView.cpp:569
+#: src/gui/EditorView.cpp:567
 msgid "(ungespeichert)"
 msgstr "(ungespeichert)"
 
-#: src/gui/EditorView.cpp:584 src/gui/EditorView.cpp:976
+#: src/gui/EditorView.cpp:582 src/gui/EditorView.cpp:965
 msgid "Ungespeicherte Änderungen"
 msgstr "Ungespeicherte Änderungen"
 
-#: src/gui/EditorView.cpp:585
+#: src/gui/EditorView.cpp:583
 msgid "Die Datei \"%1\" wurde verändert."
 msgstr "Die Datei \"%1\" wurde verändert."
 
-#: src/gui/EditorView.cpp:586
+#: src/gui/EditorView.cpp:584
 msgid "Möchtest du die Änderungen vor dem Schließen speichern?"
 msgstr "Möchtest du die Änderungen vor dem Schließen speichern?"
 
-#: src/gui/EditorView.cpp:587 src/gui/EditorView.cpp:979
+#: src/gui/EditorView.cpp:585 src/gui/EditorView.cpp:968
 #: src/gui/FileExplorer.cpp:1269 src/gui/FileExplorer.cpp:1327
 #: src/gui/FileExplorer.cpp:1415 src/gui/GitPanel.cpp:317
-#: src/gui/GitPanel.cpp:688
+#: src/gui/GitPanel.cpp:688 include/gui/dialogs/SettingsDialog.hpp:72
 msgid "Abbrechen"
 msgstr "Abbrechen"
 
-#: src/gui/EditorView.cpp:587
+#: src/gui/EditorView.cpp:585 include/gui/dialogs/SettingsDialog.hpp:73
 msgid "Speichern"
 msgstr "Speichern"
 
-#: src/gui/EditorView.cpp:587 src/gui/GitPanel.cpp:317
+#: src/gui/EditorView.cpp:585 src/gui/GitPanel.cpp:317
 msgid "Verwerfen"
 msgstr "Verwerfen"
 
-#: src/gui/EditorView.cpp:699
+#: src/gui/EditorView.cpp:697
 msgid "Gefunden"
 msgstr "Gefunden"
 
-#: src/gui/EditorView.cpp:705
+#: src/gui/EditorView.cpp:703
 msgid "Am Anfang fortgesetzt"
 msgstr "Am Anfang fortgesetzt"
 
-#: src/gui/EditorView.cpp:707
+#: src/gui/EditorView.cpp:705
 msgid "Nicht gefunden"
 msgstr "Nicht gefunden"
 
-#: src/gui/EditorView.cpp:779
+#: src/gui/EditorView.cpp:777
 msgid "ersetzt"
 msgstr "ersetzt"
 
-#: src/gui/EditorView.cpp:789
-msgid "[!] Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
+#: src/gui/EditorView.cpp:786
+#, fuzzy
+msgid "Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
 msgstr "[!] Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
 
-#: src/gui/EditorView.cpp:851
-msgid "[!] Fehler beim Rendern von Seite %1: %2"
+#: src/gui/EditorView.cpp:847
+#, fuzzy
+msgid "Fehler beim Rendern von Seite %1: %2"
 msgstr "[!] Fehler beim Rendern von Seite %1: %2"
 
-#: src/gui/EditorView.cpp:866
+#: src/gui/EditorView.cpp:861
 msgid "[*] Druckvorgang erfolgreich an CUPS übergeben."
 msgstr "[*] Druckvorgang erfolgreich an CUPS übergeben."
 
-#: src/gui/EditorView.cpp:869
-msgid "[!] Druckoperation mit Fehler abgebrochen."
+#: src/gui/EditorView.cpp:863
+#, fuzzy
+msgid "Druckoperation mit Fehler abgebrochen."
 msgstr "[!] Druckoperation mit Fehler abgebrochen."
 
-#: src/gui/EditorView.cpp:873
-msgid "[!] Ausnahme im Druck-Workflow: %1"
+#: src/gui/EditorView.cpp:866
+#, fuzzy
+msgid "Ausnahme im Druck-Workflow: %1"
 msgstr "[!] Ausnahme im Druck-Workflow: %1"
 
-#: src/gui/EditorView.cpp:884
-msgid "[!] Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
+#: src/gui/EditorView.cpp:876
+#, fuzzy
+msgid "Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
 msgstr "[!] Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
 
-#: src/gui/EditorView.cpp:949
-msgid "[!] Fehler beim Rendern der Vorschau-Seite %1: %2"
+#: src/gui/EditorView.cpp:940
+#, fuzzy
+msgid "Fehler beim Rendern der Vorschau-Seite %1: %2"
 msgstr "[!] Fehler beim Rendern der Vorschau-Seite %1: %2"
 
-#: src/gui/EditorView.cpp:958
+#: src/gui/EditorView.cpp:948
 msgid "[*] Vorschau erfolgreich generiert und geöffnet."
 msgstr "[*] Vorschau erfolgreich generiert und geöffnet."
 
-#: src/gui/EditorView.cpp:962
-msgid "[!] Ausnahme in der Vorschau: %1"
+#: src/gui/EditorView.cpp:951
+#, fuzzy
+msgid "Ausnahme in der Vorschau: %1"
 msgstr "[!] Ausnahme in der Vorschau: %1"
 
-#: src/gui/EditorView.cpp:977
+#: src/gui/EditorView.cpp:966
 msgid "Es gibt ungespeicherte Änderungen in offenen Tabs."
 msgstr "Es gibt ungespeicherte Änderungen in offenen Tabs."
 
-#: src/gui/EditorView.cpp:978
+#: src/gui/EditorView.cpp:967
 msgid "Möchtest du fortfahren?"
 msgstr "Möchtest du fortfahren?"
 
-#: src/gui/EditorView.cpp:979
+#: src/gui/EditorView.cpp:968
 msgid "Fortfahren"
 msgstr "Fortfahren"
 
-#: src/gui/EditorView.cpp:1047
+#: src/gui/EditorView.cpp:1036
 msgid "Symbol-Indexierung abgeschlossen: %1 Symbole, %2 Referenzen erfasst."
 msgstr "Symbol-Indexierung abgeschlossen: %1 Symbole, %2 Referenzen erfasst."
 
@@ -1869,6 +1878,11 @@ msgstr "Leitplanken (%1):"
 msgid "(Noch keine Leitplanken hinterlegt)"
 msgstr "(Noch keine Leitplanken hinterlegt)"
 
+#: src/gui/dialogs/AudioDeviceDialog.cpp:87
+#, fuzzy
+msgid "Audio-Ausgabegerät wählen"
+msgstr "Ausgabegerät wählen..."
+
 #: src/gui/dialogs/AudioDeviceDialog.cpp:104
 msgid "ALSA-Wiedergabegerät für die Sprachausgabe (Piper TTS) auswählen"
 msgstr "ALSA-Wiedergabegerät für die Sprachausgabe (Piper TTS) auswählen"
@@ -1897,7 +1911,11 @@ msgstr "Schließen"
 msgid "Lizenzdialog schließen"
 msgstr "Lizenzdialog schließen"
 
-#: src/gui/dialogs/UndoDialog.cpp:103
+#: src/gui/dialogs/UndoDialog.cpp:89
+msgid "Projektstand wiederherstellen (Undo)"
+msgstr ""
+
+#: src/gui/dialogs/UndoDialog.cpp:102
 msgid ""
 "Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick "
 "zum Wiederherstellen"
@@ -1905,13 +1923,13 @@ msgstr ""
 "Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick "
 "zum Wiederherstellen"
 
-#: src/gui/dialogs/UndoDialog.cpp:174
+#: src/gui/dialogs/UndoDialog.cpp:173
 msgid ""
 "Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben"
 msgstr ""
 "Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben"
 
-#: src/gui/dialogs/UndoDialog.cpp:182
+#: src/gui/dialogs/UndoDialog.cpp:181
 msgid ""
 "Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups "
 "werden verworfen)"
@@ -1919,9 +1937,42 @@ msgstr ""
 "Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups "
 "werden verworfen)"
 
-#: src/gui/dialogs/UndoDialog.cpp:184
+#: src/gui/dialogs/UndoDialog.cpp:183
 msgid "Undo-Dialog schließen ohne Änderungen"
 msgstr "Undo-Dialog schließen ohne Änderungen"
+
+#: src/gui/dialogs/UndoDialog.cpp:224
+msgid "(leer)"
+msgstr ""
+
+#: src/gui/dialogs/UndoDialog.cpp:239
+msgid "Keine Sicherungspunkte (Checkpoints) in .orchestrator/bck vorhanden."
+msgstr ""
+
+#: src/gui/dialogs/UndoDialog.cpp:282
+msgid "Alle Rollback-Ordner in "
+msgstr ""
+
+#: src/gui/dialogs/UndoDialog.cpp:282
+#, fuzzy
+msgid " wurden in den Papierkorb verschoben."
+msgstr "[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben."
+
+#: src/gui/dialogs/UndoDialog.cpp:287 src/gui/dialogs/UndoDialog.cpp:291
+#, fuzzy
+msgid "Fehler beim Verschieben des Rollback-Ordners in den Papierkorb: "
+msgstr "[!] Fehler beim Verschieben in den Papierkorb: "
+
+#: src/gui/dialogs/UndoDialog.cpp:338
+#, fuzzy
+msgid "Konnte Ordner nicht in Papierkorb verschieben: "
+msgstr ""
+"Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben"
+
+#: src/gui/dialogs/UndoDialog.cpp:342
+#, fuzzy
+msgid "Fehler beim Verschieben in den Papierkorb: "
+msgstr "[!] Fehler beim Verschieben in den Papierkorb: "
 
 #: src/gui/dialogs/LogAnalyzerDialog.cpp:33
 msgid ""
@@ -1960,3 +2011,20 @@ msgid ""
 "Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
 msgstr ""
 "Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
+
+#: include/gui/dialogs/SettingsDialog.hpp:56
+msgid "Internen C++ Orchestrator verwenden (Thread-Modus)"
+msgstr ""
+
+#: include/gui/dialogs/SettingsDialog.hpp:67
+#, fuzzy
+msgid "Erfahrungsgedächtnis zurücksetzen"
+msgstr "Erfahrungsgedächtnis (Data)"
+
+#: src/voice/VoiceEngine.cpp:102
+msgid "Voice Engine erfolgreich initialisiert."
+msgstr "Voice Engine erfolgreich initialisiert."
+
+#: src/voice/VoiceEngine.cpp:89
+msgid "Initialisiere Voice Engine..."
+msgstr "Initialisiere Voice Engine..."
