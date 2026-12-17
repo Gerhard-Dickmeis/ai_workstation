@@ -24,6 +24,7 @@
 #include "core/FileExtractor.hpp"
 #include "core/LogManager.h"
 #include <giomm/file.h>
+#include <glibmm/i18n.h>
 #include <fstream>
 #include <sstream>
 #include <regex>
@@ -170,8 +171,8 @@ AgentResult AgentExecutor::runAgent(const std::string& roleKey, const std::strin
     std::string defaultSystemPrompt = "Du bist ein kompetenter KI-Assistent für dieses Software-Projekt.";
     std::string systemPrompt = loadRolePrompt(roleKey, defaultSystemPrompt);
     
-    core::LogManager::getInstance().log("[*] Lade Rolle: " + defaultName + " (aus config/roles/role_" + roleKey + ".conf)\n");
-    core::LogManager::getInstance().log("[*] Sende Aufgabe an Agenten (" + roleKey + ")...\n");
+    core::LogManager::getInstance().log(std::string(_("[*] Lade Rolle: ")) + defaultName + _(" (aus config/roles/role_") + roleKey + ".conf)\n");
+    core::LogManager::getInstance().log(std::string(_("[*] Sende Aufgabe an Agenten (")) + roleKey + _(")...\n"));
     
     try {
         result.rawResponse = client_.generateContent(taskOrInput, systemPrompt);
@@ -180,7 +181,7 @@ AgentResult AgentExecutor::runAgent(const std::string& roleKey, const std::strin
             saveLog(logFileName, result.rawResponse);
         }
     } catch (const std::exception& e) {
-        core::LogManager::getInstance().log("\n[!] Fehler bei Agenten-Ausführung (" + roleKey + "): " + e.what() + "\n");
+        core::LogManager::getInstance().log(std::string(_("\n[!] Fehler bei Agenten-Ausführung (")) + roleKey + "): " + e.what() + "\n");
         result.success = false;
         result.rawResponse = e.what();
     }
@@ -377,7 +378,7 @@ bool AgentExecutor::generateFinalReport(const std::filesystem::path& projectRoot
                              "=== BESTEHENDER CODE ===\n" + (codeSection.empty() ? "(Kein Quellcode gefunden)" : codeSection) + "\n\n"
                              "WICHTIG: Nutze den bestehenden Code, um präzise Details auf Codeebene zu dokumentieren und Halluzinationen zu verhindern. Antworte ausschließlich mit dem vollständigen technischen Bericht in Markdown. Keine Begrüßungsfloskeln.";
                              
-    core::LogManager::getInstance().log("[*] Starte DocGenerator-Agenten über zentralen AgentExecutor (mit Code-Kontext)...\n");
+    core::LogManager::getInstance().log(_("[*] Starte DocGenerator-Agenten über zentralen AgentExecutor (mit Code-Kontext)...\n"));
     std::string aiReportMarkdown = client_.generateContent(userPrompt, systemPrompt);
     
     if (aiReportMarkdown.empty()) return false;
@@ -469,7 +470,7 @@ bool AgentExecutor::generateFinalReport(const std::filesystem::path& projectRoot
         ofs.close();
     }
     
-    core::LogManager::getInstance().log("[*] Finale Projektdokumentation erfolgreich erstellt: \"" + targetFile.string() + "\"\n");
+    core::LogManager::getInstance().log(std::string(_("[*] Finale Projektdokumentation erfolgreich erstellt: \"")) + targetFile.string() + "\"\n");
     return true;
 }
 
@@ -482,7 +483,7 @@ void AgentExecutor::saveLog(const std::string& logFileName, const std::string& c
     if (outFile.is_open()) {
         outFile << content;
         outFile.close();
-        core::LogManager::getInstance().log("[*] Agenten-Log gespeichert unter: " + filepath + "\n");
+        core::LogManager::getInstance().log(std::string(_("[*] Agenten-Log gespeichert unter: ")) + filepath + "\n");
     }
 }
 
@@ -509,7 +510,7 @@ bool AgentExecutor::extractAndSaveXmlFiles(const std::string& response) {
         }
         if (in_hidden_folder) {
             core::LogManager::getInstance().logWarning(
-                "Erstellung von Datei in verstecktem Ordner abgelehnt: " + filePath
+                std::string(_("Erstellung von Datei in verstecktem Ordner abgelehnt: ")) + filePath
             );
             continue;
         }
@@ -528,7 +529,7 @@ bool AgentExecutor::extractAndSaveXmlFiles(const std::string& response) {
             
             std::string configuredReq = config_.get("Commands", "ArtRequirements", "docs/requirements.txt");
             core::LogManager::getInstance().logWarning(
-                "Unerwünschte Anforderungsdatei '" + filePath + "' abgefangen. Automatische Umleitung auf: " + configuredReq
+                std::string(_("Unerwünschte Anforderungsdatei '")) + filePath + _("' abgefangen. Automatische Umleitung auf: ") + configuredReq
             );
             filePath = configuredReq;
         }
@@ -540,11 +541,11 @@ bool AgentExecutor::extractAndSaveXmlFiles(const std::string& response) {
     }
     
     if (extractedCount == 0) {
-        core::LogManager::getInstance().log("[!] Hinweis: Keine <file path=...> XML-Tags im Response gefunden.\n");
+        core::LogManager::getInstance().log(_("[!] Hinweis: Keine <file path=...> XML-Tags im Response gefunden.\n"));
         return false;
     }
     
-    core::LogManager::getInstance().log("[*] " + std::to_string(extractedCount) + " Projektdateien erfolgreich via XML im Zielverzeichnis aktualisiert!\n");
+    core::LogManager::getInstance().log("[*] " + std::to_string(extractedCount) + _(" Projektdateien erfolgreich via XML im Zielverzeichnis aktualisiert!\n"));
     return true;
 }
 
@@ -555,7 +556,7 @@ void AgentExecutor::saveProjectFile(const std::string& relativePath, const std::
         std::string s = part.string();
         if (!s.empty() && s[0] == '.' && s != "." && s != ".." && s != checkPath.filename().string()) {
             core::LogManager::getInstance().logWarning(
-                "saveProjectFile ignoriert Datei in verstecktem Ordner: " + relativePath
+                std::string(_("saveProjectFile ignoriert Datei in verstecktem Ordner: ")) + relativePath
             );
             return;
         }
@@ -573,9 +574,9 @@ void AgentExecutor::saveProjectFile(const std::string& relativePath, const std::
     if (outFile.is_open()) {
         outFile << content;
         outFile.close();
-        core::LogManager::getInstance().log("[*] Projektdatei erfolgreich erstellt: " + fullPath + "\n");
+        core::LogManager::getInstance().log(std::string(_("[*] Projektdatei erfolgreich erstellt: ")) + fullPath + "\n");
     } else {
-        core::LogManager::getInstance().log("[!] Fehler beim Erstellen der Datei: " + fullPath + "\n");
+        core::LogManager::getInstance().log(std::string(_("[!] Fehler beim Erstellen der Datei: ")) + fullPath + "\n");
     }
 }
 
@@ -613,7 +614,7 @@ void AgentExecutor::createBackup(const std::string& timestamp) const {
         }
     }
 
-    core::LogManager::getInstance().log("[*] Backup (Checkpoint " + timestamp + ") im Projektordner erstellt.\n");
+    core::LogManager::getInstance().log(std::string(_("[*] Backup (Checkpoint ")) + timestamp + _(") im Projektordner erstellt.\n"));
 }
 
 std::string AgentExecutor::createBaseline(const std::string& baselineName) const {
@@ -638,7 +639,7 @@ std::string AgentExecutor::createBaseline(const std::string& baselineName) const
 void AgentExecutor::rollback(const std::string& timestamp) const {
     std::filesystem::path bckDir = std::filesystem::path(projectDir_) / ".orchestrator" / "bck" / timestamp;
     if (!std::filesystem::exists(bckDir)) {
-        core::LogManager::getInstance().logWarning("[!] Rollback-Fehler: Checkpoint-Ordner " + bckDir.string() + " existiert nicht.\n");
+        core::LogManager::getInstance().logWarning(std::string(_("[!] Rollback-Fehler: Checkpoint-Ordner ")) + bckDir.string() + _(" existiert nicht.\n"));
         return;
     }
 
@@ -652,11 +653,11 @@ void AgentExecutor::rollback(const std::string& timestamp) const {
                 }
             } catch (const Glib::Error& ge) {
                 core::LogManager::getInstance().logWarning(
-                    "Konnte " + p.string() + " nicht in Papierkorb verschieben: " + ge.what() + "\n"
+                    std::string(_("Konnte ")) + p.string() + _(" nicht in Papierkorb verschieben: ") + ge.what() + "\n"
                 );
             } catch (const std::exception& e) {
                 core::LogManager::getInstance().logWarning(
-                    "Konnte " + p.string() + " nicht in Papierkorb verschieben: " + std::string(e.what()) + "\n"
+                    std::string(_("Konnte ")) + p.string() + _(" nicht in Papierkorb verschieben: ") + std::string(e.what()) + "\n"
                 );
             }
             std::error_code ec;
@@ -686,12 +687,12 @@ void AgentExecutor::rollback(const std::string& timestamp) const {
         std::filesystem::copy_file(bckDir / "Makefile", mfPath, std::filesystem::copy_options::overwrite_existing, ec);
     }
 
-    core::LogManager::getInstance().log("[!] Rollback durchgeführt. Ursprünglicher Zustand aus Checkpoint " + timestamp + " wiederhergestellt.\n");
+    core::LogManager::getInstance().log(std::string(_("[!] Rollback durchgeführt. Ursprünglicher Zustand aus Checkpoint ")) + timestamp + _(" wiederhergestellt.\n"));
 }
 
 BuildResult AgentExecutor::executeBuildWithCapture(const std::string& buildCommand) const {
     BuildResult result;
-    core::LogManager::getInstance().log("[*] Starte Build-Befehl (mit Output-Capture): " + buildCommand + "\n");
+    core::LogManager::getInstance().log(std::string(_("[*] Starte Build-Befehl (mit Output-Capture): ")) + buildCommand + "\n");
 
     std::string fullCmd;
     if (!projectDir_.empty()) {
@@ -737,7 +738,7 @@ void AgentExecutor::appendRequirement(const std::string& timestamp, const std::s
     if (ofs.is_open()) {
         ofs << "[" << timestamp << "] " << taskDescription << "\n";
         ofs.close();
-        core::LogManager::getInstance().log("[*] Task in orchestrator/requirements.txt dokumentiert.\n");
+        core::LogManager::getInstance().log(_("[*] Task in orchestrator/requirements.txt dokumentiert.\n"));
     }
 }
 
@@ -756,15 +757,15 @@ bool AgentExecutor::finalizeOrRollback(const std::string& timestamp, const std::
     }
 
     if (res.success) {
-        core::LogManager::getInstance().log("[*] Build erfolgreich! Task-Zyklus abgeschlossen.\n");
+        core::LogManager::getInstance().log(_("[*] Build erfolgreich! Task-Zyklus abgeschlossen.\n"));
         appendRequirement(timestamp, taskDescription);
         return true;
     } else {
         if (autoRollback) {
-            core::LogManager::getInstance().log("[!] Build fehlgeschlagen (Exit-Code: " + std::to_string(res.exitCode) + ")! Starte automatischen Rollback...\n");
+            core::LogManager::getInstance().log(std::string(_("[!] Build fehlgeschlagen (Exit-Code: ")) + std::to_string(res.exitCode) + _(")! Starte automatischen Rollback...\n"));
             rollback(timestamp);
         } else {
-            core::LogManager::getInstance().log("[!] Build fehlgeschlagen (Exit-Code: " + std::to_string(res.exitCode) + ")! Kein automatischer Rollback durchgeführt. Ergebnisse bleiben erhalten. Ein Rollback kann bei Bedarf manuell durchgeführt werden (Sicherungspunkt: " + timestamp + ").\n");
+            core::LogManager::getInstance().log(std::string(_("[!] Build fehlgeschlagen (Exit-Code: ")) + std::to_string(res.exitCode) + _(")! Kein automatischer Rollback durchgeführt. Ergebnisse bleiben erhalten. Ein Rollback kann bei Bedarf manuell durchgeführt werden (Sicherungspunkt: ") + timestamp + ").\n");
         }
         return false;
     }

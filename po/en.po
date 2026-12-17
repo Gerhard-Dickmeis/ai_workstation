@@ -5,8 +5,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai_workstation 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:27+0100\n"
-"PO-Revision-Date: 2026-12-15 15:00+0100\n"
+"POT-Creation-Date: 2026-12-15 16:39+0100\n"
+"PO-Revision-Date: 2026-12-15 17:30+0100\n"
 "Last-Translator: Gerhard Dickmeis\n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -1339,7 +1339,7 @@ msgstr "Error creating commit."
 msgid "↩ Rollback"
 msgstr "↩ Rollback"
 
-#: src/gui/ChatView.cpp:198 src/gui/ChatView.cpp:640
+#: src/gui/ChatView.cpp:198 src/gui/ChatView.cpp:641
 msgid ""
 "Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine "
 "Sicherung vorhanden)"
@@ -1421,7 +1421,7 @@ msgid ""
 msgstr "Skips current stage and continues work with the next step"
 
 #: src/gui/ChatView.cpp:326 src/gui/ChatView.cpp:337 src/gui/ChatView.cpp:566
-#: src/gui/ChatView.cpp:707 src/gui/ChatView.cpp:738 src/gui/ChatView.cpp:918
+#: src/gui/ChatView.cpp:708 src/gui/ChatView.cpp:739 src/gui/ChatView.cpp:919
 msgid "Du"
 msgstr "You"
 
@@ -1454,7 +1454,7 @@ msgstr ""
 msgid "Senden ➤"
 msgstr "Send ➤"
 
-#: src/gui/ChatView.cpp:366 src/gui/ChatView.cpp:818 src/gui/ChatView.cpp:835
+#: src/gui/ChatView.cpp:366 src/gui/ChatView.cpp:819 src/gui/ChatView.cpp:836
 msgid "Prompt an das KI-Modell absenden"
 msgstr "Send prompt to AI model"
 
@@ -1478,124 +1478,149 @@ msgstr "[!] Error loading chat history: "
 msgid "[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben."
 msgstr "[*] Project chat history has been moved to trash."
 
-#: src/gui/ChatView.cpp:638
+#: src/gui/ChatView.cpp:639
 msgid "↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: "
 msgstr "↩ Successfully restored to previous state (Checkpoint: "
 
-#: src/gui/ChatView.cpp:666
+#: src/gui/ChatView.cpp:667
 msgid "4-PUNKTE-LAGEBERICHT: ROTE FAHNE"
 msgstr "4-POINT SITUATION REPORT: RED FLAG"
 
-#: src/gui/ChatView.cpp:669
+#: src/gui/ChatView.cpp:670
 msgid "1. Wo stehen wir?"
 msgstr "1. Current status:"
 
-#: src/gui/ChatView.cpp:674
+#: src/gui/ChatView.cpp:675
 msgid "2. Was ist das Problem?"
 msgstr "2. Problem description:"
 
-#: src/gui/ChatView.cpp:679
+#: src/gui/ChatView.cpp:680
 msgid "3. Warum stoppe ich?"
 msgstr "3. Reason for stopping:"
 
-#: src/gui/ChatView.cpp:684
+#: src/gui/ChatView.cpp:685
 msgid "4. Optionen zur Auswahl:"
 msgstr "4. Available options:"
 
-#: src/gui/ChatView.cpp:687
+#: src/gui/ChatView.cpp:688
 msgid "  [1] Weiterer Versuch mit individuellem Hinweis"
 msgstr "  [1] Another attempt with custom hint"
 
-#: src/gui/ChatView.cpp:688
+#: src/gui/ChatView.cpp:689
 msgid "  [2] Diesen Teilschritt überspringen und fortfahren"
 msgstr "  [2] Skip this step and proceed"
 
-#: src/gui/ChatView.cpp:689
+#: src/gui/ChatView.cpp:690
 msgid "  [3] Rollback zum vorherigen Checkpoint"
 msgstr "  [3] Rollback to previous checkpoint"
 
-#: src/gui/ChatView.cpp:727
+#: src/gui/ChatView.cpp:728
 msgid ""
 "Verstanden. Ich nehme die Arbeit an dieser Etappe mit deinem Hinweis wieder "
 "auf..."
 msgstr "Understood. Resuming work on this stage using your hint..."
 
-#: src/gui/ChatView.cpp:744
+#: src/gui/ChatView.cpp:745
 msgid "KI-Antwort wird generiert... bitte warten"
 msgstr "Generating AI response... please wait"
 
-#: src/gui/ChatView.cpp:766
+#: src/gui/ChatView.cpp:767
 msgid "Generiert Antwort... bitte warten"
 msgstr "Generating response... please wait"
 
-#: src/gui/ChatView.cpp:772
+#: src/gui/ChatView.cpp:773
 msgid "Bitte warten..."
 msgstr "Please wait..."
 
-#: src/gui/ChatView.cpp:833
+#: src/gui/ChatView.cpp:834
 msgid "Fehler bei KI-Anfrage: "
 msgstr "Error during AI request: "
 
-#: src/gui/ChatView.cpp:847
+#: src/gui/ChatView.cpp:848
 msgid ""
 "Stellt den Quellcode-Stand vor der letzten Änderung wieder her (Checkpoint: "
 msgstr "Restores source code to state before last modification (Checkpoint: "
 
-#: src/gui/ChatView.cpp:878
+#: src/gui/ChatView.cpp:879
 msgid "[!] [ChatView] Konnte Datei nicht öffnen: "
 msgstr "[!] [ChatView] Could not open file: "
 
-#: src/gui/ChatView.cpp:883
+#: src/gui/ChatView.cpp:884
 msgid "[!] [ChatView] Datei abgelehnt: "
 msgstr "[!] [ChatView] File rejected: "
 
-#: src/gui/ChatView.cpp:887
+#: src/gui/ChatView.cpp:888
 msgid "Quelldatei(en) übernommen und Editor aktualisiert."
 msgstr "Source file(s) applied and editor updated."
 
-#: src/gui/ChatView.cpp:889
+#: src/gui/ChatView.cpp:890
 msgid "ungültige Einträge ignoriert"
 msgstr "invalid entries ignored"
 
-#: src/gui/ChatView.cpp:921
+#: src/gui/ChatView.cpp:922
 msgid "Data"
 msgstr "Data"
 
-#: src/gui/ChatView.cpp:922
+#: src/gui/ChatView.cpp:923
 msgid "System"
 msgstr "System"
 
-#: src/gui/ChatView.cpp:948
+#: src/gui/ChatView.cpp:949
 msgid "Gedankengang:"
 msgstr "Thought process:"
 
-#: src/gui/ChatView.cpp:1029
+#: src/gui/ChatView.cpp:1030
 msgid "[*] Quell-/Textdatei erfolgreich geladen: "
 msgstr "[*] Source/text file loaded successfully: "
 
-#: src/gui/ChatView.cpp:1031
+#: src/gui/ChatView.cpp:1032
 msgid "[!] Konnte Datei nicht lesen: "
 msgstr "[!] Could not read file: "
 
-#: src/gui/ChatView.cpp:1048
+#: src/gui/ChatView.cpp:1049
 msgid "[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: "
 msgstr "[*] PDF content extracted and provided successfully: "
 
-#: src/gui/ChatView.cpp:1051
+#: src/gui/ChatView.cpp:1052
 msgid "[!] Konnte keinen Text aus PDF extrahieren: "
 msgstr "[!] Could not extract text from PDF: "
 
-#: src/gui/ChatView.cpp:1055
+#: src/gui/ChatView.cpp:1056
 msgid "[*] Datei bereitgestellt: "
 msgstr "[*] File provided: "
 
-#: src/gui/ChatView.cpp:1087
+#: src/gui/ChatView.cpp:1088
 msgid "[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt."
 msgstr "[*] Screenshot received from clipboard and provided."
 
-#: src/gui/ChatView.cpp:1092
+#: src/gui/ChatView.cpp:1093
 msgid "[!] Fehler beim Verarbeiten des Clipboard-Bildes: "
 msgstr "[!] Error processing clipboard image: "
+
+#: src/gui/ClangNavigator.cpp:313
+msgid "[SymbolReferenceStore] Fehler beim Speichern des Index-Caches: "
+msgstr "[SymbolReferenceStore] Error saving index cache: "
+
+#: src/gui/ClangNavigator.cpp:317
+msgid ""
+"[SymbolReferenceStore] Unbekannter Fehler beim Speichern des Index-Caches."
+msgstr "[SymbolReferenceStore] Unknown error saving index cache."
+
+#: src/gui/ClangNavigator.cpp:574
+msgid "[ClangNavigator] Fehler bei discover_project_files: "
+msgstr "[ClangNavigator] Error in discover_project_files: "
+
+#: src/gui/ClangNavigator.cpp:929
+msgid "Symbol-Index aus Cache geladen: "
+msgstr "Symbol index loaded from cache: "
+
+#: src/gui/ClangNavigator.cpp:930
+msgid " Symbole, "
+msgstr " symbols, "
+
+#: src/gui/ClangNavigator.cpp:930
+msgid " Referenzen."
+msgstr " references."
 
 #: src/gui/ReferenceResultsView.cpp:37
 msgid "Deklaration"
@@ -1962,6 +1987,51 @@ msgid ""
 "Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
 msgstr "Save snapshot of current source code and Makefile as rollback baseline"
 
+#: src/voice/VoiceEngine.cpp:89
+msgid "Initialisiere Voice Engine..."
+msgstr "Initialising Voice Engine"
+
+#: src/voice/VoiceEngine.cpp:98
+msgid "Fehler: Konnte Whisper-Modell nicht laden: "
+msgstr "Error: Could not open Whisper-Model: "
+
+#: src/voice/VoiceEngine.cpp:102
+#, fuzzy
+msgid "Voice Engine erfolgreich initialisiert."
+msgstr "[Voice] VoiceEngine not initialized.\n"
+
+#: src/voice/VoiceEngine.cpp:138
+msgid "Transkribiere Audio..."
+msgstr ""
+
+#: src/voice/VoiceEngine.cpp:143
+#, fuzzy
+msgid "Fehler: Konnte Aufnahme-Datei nicht öffnen."
+msgstr "[!] [ChatView] Could not open file: "
+
+#: src/voice/VoiceEngine.cpp:157
+#, fuzzy
+msgid "Keine Audio-Daten empfangen."
+msgstr "No audio devices found."
+
+#: src/voice/VoiceEngine.cpp:188 src/voice/VoiceEngine.cpp:268
+#, fuzzy
+msgid "Bereit"
+msgstr "Ready."
+
+#: src/voice/VoiceEngine.cpp:190
+#, fuzzy
+msgid "Fehler bei Whisper-Inferenz."
+msgstr "Error generating AI suggestion."
+
+#: src/voice/VoiceEngine.cpp:240
+msgid "Spreche den angegebenen Text"
+msgstr "Speaking the delivered text"
+
+#: src/voice/VoiceEngine.cpp:264
+msgid "Fehler: Sprachausgabe fehlgeschlagen (Code: "
+msgstr "Error: Speachoutput failed (Code: "
+
 #: include/gui/dialogs/SettingsDialog.hpp:56
 msgid "Internen C++ Orchestrator verwenden (Thread-Modus)"
 msgstr "Use internal C++ orchestrator (thread mode)"
@@ -1970,22 +2040,85 @@ msgstr "Use internal C++ orchestrator (thread mode)"
 msgid "Erfahrungsgedächtnis zurücksetzen"
 msgstr "Reset Experience Memory"
 
-#: src/voice/VoiceEngine.cpp:102
-msgid "Voice Engine erfolgreich initialisiert."
-msgstr "Voice Engine successfully initialized."
+#~ msgid "Projekt neu laden\tF5"
+#~ msgstr "Reload Project\tF5"
 
-#: src/voice/VoiceEngine.cpp:89
-msgid "Initialisiere Voice Engine..."
-msgstr "Initializing Voice Engine..."
+#~ msgid "Terminal hier öffnen"
+#~ msgstr "Open Terminal Here"
 
-#: src/gui/ClangNavigator.cpp:929
-msgid "Symbol-Index aus Cache geladen: "
-msgstr "Symbol-Index loaded from Cache: "
+#~ msgid "Alles markieren\tCtrl+A"
+#~ msgstr "Select All\tCtrl+A"
 
-#: src/gui/ClangNavigator.cpp:930
-msgid " Symbole, "
-msgstr " Symbols, "
+#~ msgid "Build läuft..."
+#~ msgstr "Build running..."
 
-#: src/gui/ClangNavigator.cpp:930
-msgid " Referenzen."
-msgstr " References."
+#~ msgid "Build erfolgreich abgeschlossen."
+#~ msgstr "Build finished successfully."
+
+#~ msgid "Build mit Fehlern beendet."
+#~ msgstr "Build failed with errors."
+
+#~ msgid "Orchestrator gestartet..."
+#~ msgstr "Orchestrator started..."
+
+#~ msgid "Orchestrator angehalten."
+#~ msgstr "Orchestrator stopped."
+
+#~ msgid "Gehe zu Zeile..."
+#~ msgstr "Go to Line..."
+
+#~ msgid "Zeilennummer:"
+#~ msgstr "Line number:"
+
+#~ msgid "Springen"
+#~ msgstr "Jump"
+
+#~ msgid "Name"
+#~ msgstr "Name"
+
+#~ msgid "Möchtest du '%1' wirklich in den Papierkorb verschieben?"
+#~ msgstr "Do you really want to move '%1' to trash?"
+
+#~ msgid ""
+#~ "Möchtest du die ausgewählten Dateien wirklich in den Papierkorb "
+#~ "verschieben?"
+#~ msgstr "Do you really want to move the selected files to trash?"
+
+#~ msgid "Standard (Default)"
+#~ msgstr "Default"
+
+#~ msgid "Übernehmen"
+#~ msgstr "Apply"
+
+#~ msgid "Testton abspielen"
+#~ msgstr "Play Test Sound"
+
+#~ msgid "Checkpoint"
+#~ msgstr "Checkpoint"
+
+#~ msgid "Zeitpunkt"
+#~ msgstr "Timestamp"
+
+#~ msgid "Papierkorb leeren"
+#~ msgstr "Empty Trash"
+
+#~ msgid "Log-Analyse & Diagnose"
+#~ msgstr "Log Analysis & Diagnostics"
+
+#~ msgid "Aktuelles Log analysieren"
+#~ msgstr "Analyze Current Log"
+
+#~ msgid "Logdatei öffnen..."
+#~ msgstr "Open Log File..."
+
+#~ msgid "Diagnosebericht"
+#~ msgstr "Diagnostic Report"
+
+#~ msgid "Keine Fehler oder Warnungen gefunden."
+#~ msgstr "No errors or warnings found."
+
+#~ msgid "Code-Baseline erstellen"
+#~ msgstr "Create Code Baseline"
+
+#~ msgid "Baseline-Bezeichner:"
+#~ msgstr "Baseline identifier:"

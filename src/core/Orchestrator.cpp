@@ -25,6 +25,7 @@
 #include "core/FileExtractor.hpp"
 #include "core/LogManager.h"
 #include "ConfigManager.hpp"
+#include <libintl.h>
 #include <nlohmann/json.hpp>
 #include <fstream>
 #include <sstream>
@@ -33,10 +34,14 @@
 #include <cstdio>
 #include <algorithm>
 
+#ifndef _
+#define _(String) gettext(String)
+#endif
+
 namespace {
 
 void signalHandler(int signum) {
-    core::LogManager::getInstance().log("\n[Orchestrator Signal " + std::to_string(signum) + "] Abgefangen. Räume Lock auf...\n");
+    core::LogManager::getInstance().log(std::string(_("\n[Orchestrator Signal ")) + std::to_string(signum) + _("] Abgefangen. Räume Lock auf...\n"));
     if (OrchestratorLock::globalLock) {
         OrchestratorLock::globalLock->release();
     }
@@ -56,7 +61,7 @@ Orchestrator::Orchestrator()
     : configPath_(ConfigManager::getConfigFile()) {
 
     if (!config_.load(configPath_.string())) {
-        core::LogManager::getInstance().log("[!] Fehler: projekt.ini konnte nicht geladen werden!\n");
+        core::LogManager::getInstance().log(_("[!] Fehler: projekt.ini konnte nicht geladen werden!\n"));
         return;
     }
     projectDir_ = config_.get("Project", "ProjectPath", std::filesystem::current_path().string());
@@ -184,17 +189,17 @@ void Orchestrator::triggerRedFlag(const TaskStep& step, int attempts, const std:
     saveRedFlagReport(projectDir_, report);
     setLoopState(LoopState::RedFlag);
 
-    core::LogManager::getInstance().log("\n🚩 [ROTE FAHNE AUSGELÖST]\n"
-        "   1. Wo stehen wir:   " + report.currentPosition + "\n"
-        "   2. Was ist Problem: " + report.stopReason + "\n"
-        "   3. Warum Stopp:     " + triggerReason + "\n"
+    core::LogManager::getInstance().log(std::string(_("\n🚩 [ROTE FAHNE AUSGELÖST]\n"
+        "   1. Wo stehen wir:   ")) + report.currentPosition + _("\n"
+        "   2. Was ist Problem: ") + report.stopReason + _("\n"
+        "   3. Warum Stopp:     ") + triggerReason + _("\n"
         "   4. Optionen:        [1] Hinweis / [2] Überspringen / [3] Rollback\n"
-        "   Zwischenstand gesichert in .orchestrator/red_flag_state.json.\n");
+        "   Zwischenstand gesichert in .orchestrator/red_flag_state.json.\n"));
 }
 
 void Orchestrator::runReflectingPhase(const std::string& domain, const TaskStep& step, int attempts) {
     setLoopState(LoopState::Reflecting);
-    core::LogManager::getInstance().log("\n[Data-Reflexion] Nachlese für Domäne '" + domain + "' (Etappe " + std::to_string(step.id) + ")...\n");
+    core::LogManager::getInstance().log(std::string(_("\n[Data-Reflexion] Nachlese für Domäne '")) + domain + _("' (Etappe ") + std::to_string(step.id) + _(")...\n"));
 
     std::string learnedRule = "";
     if (attempts > 0) {
@@ -203,9 +208,9 @@ void Orchestrator::runReflectingPhase(const std::string& domain, const TaskStep&
 
     expStore_.recordSuccess(domain, learnedRule);
     auto exp = expStore_.getDomainExperience(domain);
-    core::LogManager::getInstance().log("[Data-Reifegrad] Domäne: " + domain + " -> Reifegrad " + std::to_string(exp.maturityLevel)
-        + " (Erfolge: " + std::to_string(exp.successCount) + ", Fehlschläge: " + std::to_string(exp.failureCount)
-        + ", Leitplanken: " + std::to_string(exp.guardrails.size()) + ")\n");
+    core::LogManager::getInstance().log(std::string(_("[Data-Reifegrad] Domäne: ")) + domain + _(" -> Reifegrad ") + std::to_string(exp.maturityLevel)
+        + _(" (Erfolge: ") + std::to_string(exp.successCount) + _(", Fehlschläge: ") + std::to_string(exp.failureCount)
+        + _(", Leitplanken: ") + std::to_string(exp.guardrails.size()) + _(")\n"));
 }
 
 std::string Orchestrator::readFile(const std::string& filepath) const {
@@ -273,10 +278,10 @@ std::string Orchestrator::getArtifactGuidelinesPrompt() const {
 }
 
 void Orchestrator::printHelp(const char* programName) {
-    std::string help = "=================================================================\n"
+    std::string help = std::string(_("=================================================================\n"
         "AI Engineering Workstation CLI Orchestrator\n"
-        "Verwendung:\n" +
-        std::string(programName) + " [Befehl] [Task/Argument] [--workspace <pfad>] [-req <datei>] [--llama [url]] [--model <name>]\n\n"
+        "Verwendung:\n")) +
+        std::string(programName) + _(" [Befehl] [Task/Argument] [--workspace <pfad>] [-req <datei>] [--llama [url]] [--model <name>]\n\n"
         "Verfügbare Befehle:\n"
         "  manager [Task/Datei] Startet den Architekten\n"
         "  developer          Startet den C++17 Entwickler\n"
@@ -285,7 +290,7 @@ void Orchestrator::printHelp(const char* programName) {
         "  doc/docs           Generiert Projektdokumentation\n"
         "  loop               Startet autonomen Korrektur- und Testkreis\n"
         "  task [Beschreibung] Inkrementelle Task-Ausführung\n"
-        "  resume [1|2|3] [hint] Fortsetzung nach Roter Fahne\n";
+        "  resume [1|2|3] [hint] Fortsetzung nach Roter Fahne\n");
     core::LogManager::getInstance().log(help);
 }
 
@@ -309,7 +314,7 @@ std::vector<TaskStep> Orchestrator::runManager(const std::string& taskOrFile) {
     
     std::string task = taskOrFile;
     if (!fileContent.empty()) {
-        core::LogManager::getInstance().log("[*] Lese Anforderungen aus Projektdatei: " + foundPath + "\n");
+        core::LogManager::getInstance().log(std::string(_("[*] Lese Anforderungen aus Projektdatei: ")) + foundPath + "\n");
         task = "Erstelle ein Architekturkonzept basierend auf folgenden Anforderungen:\n\n" + fileContent;
     }
 
@@ -335,13 +340,13 @@ std::vector<TaskStep> Orchestrator::runManager(const std::string& taskOrFile) {
         if (ofs.is_open()) {
             ofs << result.rawResponse;
             ofs.close();
-            core::LogManager::getInstance().log("[*] Artefakt erfolgreich gespeichert: " + targetPath.string() + "\n");
+            core::LogManager::getInstance().log(std::string(_("[*] Artefakt erfolgreich gespeichert: ")) + targetPath.string() + "\n");
         }
 
         steps = FileExtractor::extractPlan(result.rawResponse);
-        core::LogManager::getInstance().log("[*] Manager-Etappenplan extrahiert: " + std::to_string(steps.size()) + " Einzelschritte identifiziert.\n");
+        core::LogManager::getInstance().log(std::string(_("[*] Manager-Etappenplan extrahiert: ")) + std::to_string(steps.size()) + _(" Einzelschritte identifiziert.\n"));
         for (const auto& s : steps) {
-            core::LogManager::getInstance().log("    -> [Schritt " + std::to_string(s.id) + "] " + s.title + ": " + s.description + "\n");
+            core::LogManager::getInstance().log(std::string(_("    -> [Schritt ")) + std::to_string(s.id) + "] " + s.title + ": " + s.description + "\n");
         }
 
         executor.finalizeOrRollback(bckTimestamp, "Manager-Konzept erstellt: " + taskOrFile, "true");
@@ -365,7 +370,7 @@ void Orchestrator::runDeveloper() {
         }
     }
     if (conceptContent.empty()) {
-        core::LogManager::getInstance().log("[!] Fehler: Kein Manager-Konzept unter " + conceptPath.string() + " gefunden!\n");
+        core::LogManager::getInstance().log(std::string(_("[!] Fehler: Kein Manager-Konzept unter ")) + conceptPath.string() + _(" gefunden!\n"));
         setLoopState(LoopState::Idle);
         return;
     }
@@ -385,9 +390,9 @@ void Orchestrator::runDeveloper() {
     AgentResult result = executor.runAgent("Developer", devPrompt, "developer_code.log");
     if (result.success) {
         ExecutionMetadata meta = FileExtractor::extractMetadata(result.rawResponse);
-        core::LogManager::getInstance().log("[*] Developer Selbsteinschätzung: Konfidenz=" + meta.confidence
-            + ", Externer Blocker=" + (meta.externalBlocker ? "JA" : "NEIN")
-            + ", Begründung: " + meta.reasoning + "\n");
+        core::LogManager::getInstance().log(std::string(_("[*] Developer Selbsteinschätzung: Konfidenz=")) + meta.confidence
+            + _(", Externer Blocker=") + (meta.externalBlocker ? _("JA") : _("NEIN"))
+            + _(", Begründung: ") + meta.reasoning + "\n");
 
         executor.extractAndSaveXmlFiles(result.rawResponse);
         std::string makeCmd = config_.get("Commands", "ToolMake", "make");
@@ -408,15 +413,15 @@ bool Orchestrator::runBuilder(int retryCount) {
     std::string makeCmd = config_.get("Commands", "ToolMake", "make");
     std::string cleanCmd = config_.get("Commands", "ToolMakeClean", "make clean");
     
-    core::LogManager::getInstance().log("[*] Builder-Durchlauf für Domäne '" + domain + "' (Versuch " + std::to_string(retryCount + 1)
-        + " von " + std::to_string(maxRetries + 1) + ")...\n");
+    core::LogManager::getInstance().log(std::string(_("[*] Builder-Durchlauf für Domäne '")) + domain + _("' (Versuch ") + std::to_string(retryCount + 1)
+        + _(" von ") + std::to_string(maxRetries + 1) + _(")...\n"));
     executor.runBuild(cleanCmd);
     BuildResult buildRes = executor.executeBuildWithCapture(makeCmd);
     
     if (!buildRes.success) {
         if (retryCount < maxRetries) {
-            core::LogManager::getInstance().log("[Loop] Runde " + std::to_string(retryCount + 1) + "/" + std::to_string(maxRetries)
-                + ": Kompilierung fehlgeschlagen, speise Fehler in Entwickler ein...\n");
+            core::LogManager::getInstance().log(std::string(_("[Loop] Runde ")) + std::to_string(retryCount + 1) + "/" + std::to_string(maxRetries)
+                + _(": Kompilierung fehlgeschlagen, speise Fehler in Entwickler ein...\n"));
 
             std::string guardrails = expStore_.getGuardrailsPrompt(domain);
             std::string fixPrompt = getArtifactGuidelinesPrompt() +
@@ -432,20 +437,20 @@ bool Orchestrator::runBuilder(int retryCount) {
             AgentResult result = executor.runAgent("Developer", fixPrompt, "developer_fix.log");
             if (result.success) {
                 ExecutionMetadata meta = FileExtractor::extractMetadata(result.rawResponse);
-                core::LogManager::getInstance().log("[*] Developer Selbsteinschätzung (Fix): Konfidenz=" + meta.confidence
-                    + ", Blocker=" + (meta.externalBlocker ? "JA" : "NEIN") + "\n");
+                core::LogManager::getInstance().log(std::string(_("[*] Developer Selbsteinschätzung (Fix): Konfidenz=")) + meta.confidence
+                    + _(", Blocker=") + (meta.externalBlocker ? _("JA") : _("NEIN")) + "\n");
                 executor.extractAndSaveXmlFiles(result.rawResponse);
                 return runBuilder(retryCount + 1);
             }
         } else {
-            core::LogManager::getInstance().log("[!] Maximale Anzahl an Korrekturversuchen (" + std::to_string(maxRetries) + ") erreicht. Abbruch.\n");
+            core::LogManager::getInstance().log(std::string(_("[!] Maximale Anzahl an Korrekturversuchen (")) + std::to_string(maxRetries) + _(") erreicht. Abbruch.\n"));
             expStore_.recordFailure(domain);
         }
         setLoopState(LoopState::Idle);
         return false;
     }
 
-    core::LogManager::getInstance().log("[*] Build erfolgreich nach " + std::to_string(retryCount + 1) + " Durchlauf(en).\n");
+    core::LogManager::getInstance().log(std::string(_("[*] Build erfolgreich nach ")) + std::to_string(retryCount + 1) + _(" Durchlauf(en).\n"));
     runReflectingPhase(domain, {1, "Builder Run", ""}, retryCount);
     setLoopState(LoopState::Idle);
     return true;
@@ -477,7 +482,7 @@ void Orchestrator::runTester() {
         if (ofs.is_open()) {
             ofs << result.rawResponse;
             ofs.close();
-            core::LogManager::getInstance().log("[*] Testbericht gespeichert unter: " + targetPath.string() + "\n");
+            core::LogManager::getInstance().log(std::string(_("[*] Testbericht gespeichert unter: ")) + targetPath.string() + "\n");
         }
     }
 }
@@ -516,7 +521,7 @@ void Orchestrator::runAutonomyLoop() {
     }
 
     if (resumeOption == 3) {
-        core::LogManager::getInstance().log("[*] Rote Fahne: Rollback auf Checkpoint " + resumeBckTimestamp + " angefordert.\n");
+        core::LogManager::getInstance().log(std::string(_("[*] Rote Fahne: Rollback auf Checkpoint ")) + resumeBckTimestamp + _(" angefordert.\n"));
         if (!resumeBckTimestamp.empty()) {
             executor.rollback(resumeBckTimestamp);
         }
@@ -537,8 +542,8 @@ void Orchestrator::runAutonomyLoop() {
     int maxRetries = expStore_.getMaxRetriesForDomain(domain);
     auto domExp = expStore_.getDomainExperience(domain);
 
-    core::LogManager::getInstance().log("[*] Starte autonomen Etappen-Loop für Domäne '" + domain
-        + "' (Reifegrad: " + std::to_string(domExp.maturityLevel) + ", Max Retries: " + std::to_string(maxRetries) + ")...\n");
+    core::LogManager::getInstance().log(std::string(_("[*] Starte autonomen Etappen-Loop für Domäne '")) + domain
+        + _("' (Reifegrad: ") + std::to_string(domExp.maturityLevel) + _(", Max Retries: ") + std::to_string(maxRetries) + _(")...\n"));
 
     std::string artManagerRel = config_.get("Commands", "ArtManager", "docs/manager_concept.md");
     std::filesystem::path conceptPath = std::filesystem::path(projectDir_) / artManagerRel;
@@ -558,12 +563,12 @@ void Orchestrator::runAutonomyLoop() {
     }
 
     if (steps.empty()) {
-        core::LogManager::getInstance().log("[*] Kein vorhandener Etappenplan gefunden. Starte Manager zur Etappenzerlegung...\n");
+        core::LogManager::getInstance().log(_("[*] Kein vorhandener Etappenplan gefunden. Starte Manager zur Etappenzerlegung...\n"));
         steps = runManager(taskDesc);
     }
 
     if (steps.empty()) {
-        core::LogManager::getInstance().log("[*] Fallback: Einzelschritt-Abarbeitung für gesamte Aufgabe.\n");
+        core::LogManager::getInstance().log(_("[*] Fallback: Einzelschritt-Abarbeitung für gesamte Aufgabe.\n"));
         steps.push_back({1, "Gesamtaufgabe umsetzen", taskDesc});
     }
 
@@ -574,7 +579,7 @@ void Orchestrator::runAutonomyLoop() {
         const auto& step = steps[idx];
 
         if (resumeOption == 2 && step.id <= resumeStepId) {
-            core::LogManager::getInstance().log("[*] Wiederaufnahme: Überspringe Teilschritt " + std::to_string(step.id) + " (" + step.title + ").\n");
+            core::LogManager::getInstance().log(std::string(_("[*] Wiederaufnahme: Überspringe Teilschritt ")) + std::to_string(step.id) + " (" + step.title + _(").\n"));
             continue;
         }
         if (resumeOption == 1 && step.id < resumeStepId) {
@@ -586,11 +591,11 @@ void Orchestrator::runAutonomyLoop() {
         std::string guardrails = expStore_.getGuardrailsPrompt(stepDomain);
 
         setLoopState(LoopState::Executing);
-        core::LogManager::getInstance().log("\n=================================================================\n"
-            "[Schritt " + std::to_string(idx + 1) + "/" + std::to_string(totalSteps) + "] " + step.title
-            + " [Domäne: " + stepDomain + ", Retries: " + std::to_string(stepMaxRetries) + "]\n"
-            "Ziel & Kriterium: " + step.description + "\n"
-            "=================================================================\n");
+        core::LogManager::getInstance().log(std::string(_("\n=================================================================\n"
+            "[Schritt ")) + std::to_string(idx + 1) + "/" + std::to_string(totalSteps) + "] " + step.title
+            + _(" [Domäne: ") + stepDomain + _(", Retries: ") + std::to_string(stepMaxRetries) + _("]\n"
+            "Ziel & Kriterium: ") + step.description + _("\n"
+            "=================================================================\n"));
 
         std::string bckTimestamp = executor.createBackupBeforeChange();
 
@@ -604,7 +609,7 @@ void Orchestrator::runAutonomyLoop() {
                                  "danach alle erstellten oder modifizierten Dateien als XML (<file path=...>).\n";
 
         if (resumeOption == 1 && step.id == resumeStepId && !resumeHint.empty()) {
-            core::LogManager::getInstance().log("[*] Wende Benutzerhinweis auf Schritt " + std::to_string(step.id) + " an: " + resumeHint + "\n");
+            core::LogManager::getInstance().log(std::string(_("[*] Wende Benutzerhinweis auf Schritt ")) + std::to_string(step.id) + _(" an: ") + resumeHint + "\n");
             stepPrompt += "\n=== BENUTZERHINWEIS ZUR WEITERARBEIT ===\n" + resumeHint + "\n";
             expStore_.addGuardrail(stepDomain, "Benutzer-Leitplanke: " + resumeHint);
             resumeHint.clear();
@@ -612,16 +617,16 @@ void Orchestrator::runAutonomyLoop() {
 
         AgentResult devRes = executor.runAgent("Developer", stepPrompt, "step_" + std::to_string(step.id) + ".log");
         if (!devRes.success) {
-            core::LogManager::getInstance().log("[!] Entwickler-Antwort für Schritt " + std::to_string(step.id) + " fehlgeschlagen. Rollback...\n");
+            core::LogManager::getInstance().log(std::string(_("[!] Entwickler-Antwort für Schritt ")) + std::to_string(step.id) + _(" fehlgeschlagen. Rollback...\n"));
             executor.rollback(bckTimestamp);
             setLoopState(LoopState::Idle);
             return;
         }
 
         ExecutionMetadata meta = FileExtractor::extractMetadata(devRes.rawResponse);
-        core::LogManager::getInstance().log("[Schritt " + std::to_string(idx + 1) + "/" + std::to_string(totalSteps) + "] " + step.title
-            + " (Rolle: Developer, Konfidenz: " + meta.confidence
-            + ", Externer Blocker: " + (meta.externalBlocker ? "JA" : "NEIN") + ")\n");
+        core::LogManager::getInstance().log(std::string(_("[Schritt ")) + std::to_string(idx + 1) + "/" + std::to_string(totalSteps) + "] " + step.title
+            + _(" (Rolle: Developer, Konfidenz: ") + meta.confidence
+            + _(", Externer Blocker: ") + (meta.externalBlocker ? _("JA") : _("NEIN")) + _(")\n"));
 
         executor.extractAndSaveXmlFiles(devRes.rawResponse);
 
@@ -633,7 +638,7 @@ void Orchestrator::runAutonomyLoop() {
             BuildResult bRes = executor.executeBuildWithCapture(makeCmd);
 
             if (bRes.success) {
-                core::LogManager::getInstance().log("[*] Schritt " + std::to_string(step.id) + " erfolgreich gebaut und verifiziert.\n");
+                core::LogManager::getInstance().log(std::string(_("[*] Schritt ")) + std::to_string(step.id) + _(" erfolgreich gebaut und verifiziert.\n"));
                 executor.finalizeOrRollback(bckTimestamp, "Schritt " + std::to_string(step.id) + ": " + step.title, "true");
                 stepSuccess = true;
                 runReflectingPhase(stepDomain, step, retry);
@@ -672,8 +677,8 @@ void Orchestrator::runAutonomyLoop() {
 
             previousCompilerOutput = bRes.output;
 
-            core::LogManager::getInstance().log("[Loop] Schritt " + std::to_string(step.id) + " | Korrekturversuch " + std::to_string(retry + 1) + "/" + std::to_string(stepMaxRetries)
-                + ": Kompilierung fehlgeschlagen, speise Fehler in Entwickler ein...\n");
+            core::LogManager::getInstance().log(std::string(_("[Loop] Schritt ")) + std::to_string(step.id) + _(" | Korrekturversuch ") + std::to_string(retry + 1) + "/" + std::to_string(stepMaxRetries)
+                + _(": Kompilierung fehlgeschlagen, speise Fehler in Entwickler ein...\n"));
 
             std::string fixPrompt = getArtifactGuidelinesPrompt() +
                                     "Der Build für Schritt " + std::to_string(step.id) + " (" + step.title +
@@ -687,23 +692,23 @@ void Orchestrator::runAutonomyLoop() {
             AgentResult fixRes = executor.runAgent("Developer", fixPrompt, "step_" + std::to_string(step.id) + "_fix.log");
             if (fixRes.success) {
                 meta = FileExtractor::extractMetadata(fixRes.rawResponse);
-                core::LogManager::getInstance().log("[Korrektur] Konfidenz: " + meta.confidence + ", Begründung: " + meta.reasoning + "\n");
+                core::LogManager::getInstance().log(std::string(_("[Korrektur] Konfidenz: ")) + meta.confidence + _(", Begründung: ") + meta.reasoning + "\n");
                 executor.extractAndSaveXmlFiles(fixRes.rawResponse);
             } else {
-                core::LogManager::getInstance().log("[!] Korrekturanfrage fehlgeschlagen.\n");
+                core::LogManager::getInstance().log(_("[!] Korrekturanfrage fehlgeschlagen.\n"));
                 triggerRedFlag(step, retry + 1, "Korrekturanfrage an Entwickler fehlgeschlagen.", bRes.output, bckTimestamp);
                 return;
             }
         }
 
         if (!stepSuccess) {
-            core::LogManager::getInstance().log("[!] Schritt " + std::to_string(step.id) + " konnte nicht erfolgreich fertiggestellt werden.\n");
+            core::LogManager::getInstance().log(std::string(_("[!] Schritt ")) + std::to_string(step.id) + _(" konnte nicht erfolgreich fertiggestellt werden.\n"));
             return;
         }
     }
 
     setLoopState(LoopState::Completed);
-    core::LogManager::getInstance().log("\n[✓] Alle " + std::to_string(totalSteps) + " Etappen erfolgreich abgeschlossen, validiert und Wissen vertieft!\n");
+    core::LogManager::getInstance().log(std::string(_("\n[✓] Alle ")) + std::to_string(totalSteps) + _(" Etappen erfolgreich abgeschlossen, validiert und Wissen vertieft!\n"));
     setLoopState(LoopState::Idle);
 }
 
@@ -722,8 +727,8 @@ void Orchestrator::runSafeTask(const std::string& taskDescription) {
     AgentResult result = executor.runAgent("Task", taskPrompt, "task_execution.log");
     if (result.success) {
         ExecutionMetadata meta = FileExtractor::extractMetadata(result.rawResponse);
-        core::LogManager::getInstance().log("[Task] Konfidenz: " + meta.confidence
-            + ", Externer Blocker: " + (meta.externalBlocker ? "JA" : "NEIN") + "\n");
+        core::LogManager::getInstance().log(std::string(_("[Task] Konfidenz: ")) + meta.confidence
+            + _(", Externer Blocker: ") + (meta.externalBlocker ? _("JA") : _("NEIN")) + "\n");
         executor.extractAndSaveXmlFiles(result.rawResponse);
         // Bei der Einzelaufgabe darf kein automatischer Rollback ausgeführt werden, um die Ergebnisse zu bewahren.
         bool ok = executor.finalizeOrRollback(bckTimestamp, taskDescription, makeCmd, nullptr, false);
@@ -819,7 +824,7 @@ int Orchestrator::runFromCli(int argc, char* argv[]) {
         }
         runSafeTask(finalTask);
     } else {
-        core::LogManager::getInstance().log("[!] Unbekannter Befehl: " + command + "\n");
+        core::LogManager::getInstance().log(std::string(_("[!] Unbekannter Befehl: ")) + command + "\n");
         printHelp(argv[0]);
         return 1;
     }
