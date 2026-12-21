@@ -15,6 +15,12 @@ src/gui/dialogs/LogAnalyzerDialog.cpp
 src/gui/dialogs/BaselineDialog.cpp
 src/gui/ReferenceResultsView.cpp
 src/voice/VoiceEngine.cpp
+src/core/GeminiClient.cpp
+src/core/AgentExecutor.cpp
+src/core/Orchestrator.cpp
+src/core/RoleManager.cpp
+src/core/ProjectManager.cpp
+src/core/WorkflowController.cpp
 include/gui/ActionManager.hpp
 include/gui/MainWindow.hpp
 include/gui/EditorView.hpp
@@ -29,3 +35,9 @@ include/gui/dialogs/UndoDialog.hpp
 include/gui/dialogs/LogAnalyzerDialog.hpp
 include/gui/dialogs/BaselineDialog.hpp
 include/gui/ReferenceResultsView.hpp
+include/core/GeminiClient.hpp
+include/core/AgentExecutor.hpp
+include/core/Orchestrator.hpp
+include/core/RoleManager.h
+include/core/WorkflowController.hpp
+include/core/ProjectManager.hpp

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai_workstation 2.2.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 16:39+0100\n"
+"POT-Creation-Date: 2026-12-17 11:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -863,7 +863,7 @@ msgstr ""
 msgid "Neue Datei anlegen und im Editor öffnen"
 msgstr ""
 
-#: src/gui/FileExplorer.cpp:1288
+#: src/gui/FileExplorer.cpp:1288 src/core/AgentExecutor.cpp:579
 msgid "[!] Fehler beim Erstellen der Datei: "
 msgstr ""
 
@@ -1973,6 +1973,631 @@ msgstr ""
 
 #: src/voice/VoiceEngine.cpp:264
 msgid "Fehler: Sprachausgabe fehlgeschlagen (Code: "
+msgstr ""
+
+#: src/core/GeminiClient.cpp:70
+msgid ""
+"FEHLER: Kein Google Gemini API-Key gefunden.\n"
+"Bitte setze die Umgebungsvariable in deinem Terminal:\n"
+"  export GEMINI_API_KEY=\"dein_echter_api_key\"\n"
+msgstr ""
+
+#: src/core/GeminiClient.cpp:73
+msgid "GEMINI_API_KEY Umgebungsvariable ist nicht gesetzt."
+msgstr ""
+
+#: src/core/GeminiClient.cpp:84
+msgid "CURL Initialisierung fehlgeschlagen."
+msgstr ""
+
+#: src/core/GeminiClient.cpp:104
+msgid ""
+"\n"
+"[!] ZEITÜBERSCHREITUNG (Timeout): Die Anfrage an das LLM hat das "
+"konfigurierte Limit von "
+msgstr ""
+
+#: src/core/GeminiClient.cpp:105
+msgid " Sekunden überschritten!\n"
+msgstr ""
+
+#: src/core/GeminiClient.cpp:117 src/core/GeminiClient.cpp:128
+msgid "--- Response ---\n"
+msgstr ""
+
+#: src/core/GeminiClient.cpp:117 src/core/GeminiClient.cpp:128
+msgid ""
+"\n"
+"----------------\n"
+msgstr ""
+
+#: src/core/GeminiClient.cpp:135
+msgid "Return ohne KI Einsprung\n"
+msgstr ""
+
+#: src/core/GeminiClient.cpp:151
+msgid "--- Timeout: "
+msgstr ""
+
+#: src/core/GeminiClient.cpp:152
+msgid " Sekunden (Turns: "
+msgstr ""
+
+#: src/core/GeminiClient.cpp:152
+msgid ") ---\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:174
+msgid "[*] Lade Rolle: "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:174
+msgid " (aus config/roles/role_"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:175
+msgid "[*] Sende Aufgabe an Agenten ("
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:175 src/core/Orchestrator.cpp:202
+#: src/core/Orchestrator.cpp:417 src/core/Orchestrator.cpp:546
+msgid ")...\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:184
+msgid ""
+"\n"
+"[!] Fehler bei Agenten-Ausführung ("
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:381
+msgid ""
+"[*] Starte DocGenerator-Agenten über zentralen AgentExecutor (mit Code-"
+"Kontext)...\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:473
+msgid "[*] Finale Projektdokumentation erfolgreich erstellt: \""
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:486
+msgid "[*] Agenten-Log gespeichert unter: "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:513
+msgid "Erstellung von Datei in verstecktem Ordner abgelehnt: "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:532
+msgid "Unerwünschte Anforderungsdatei '"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:532
+msgid "' abgefangen. Automatische Umleitung auf: "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:544
+msgid "[!] Hinweis: Keine <file path=...> XML-Tags im Response gefunden.\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:548
+msgid " Projektdateien erfolgreich via XML im Zielverzeichnis aktualisiert!\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:559
+msgid "saveProjectFile ignoriert Datei in verstecktem Ordner: "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:577
+msgid "[*] Projektdatei erfolgreich erstellt: "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:617
+msgid "[*] Backup (Checkpoint "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:617
+msgid ") im Projektordner erstellt.\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:642
+msgid "[!] Rollback-Fehler: Checkpoint-Ordner "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:642
+msgid " existiert nicht.\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:656 src/core/AgentExecutor.cpp:660
+msgid "Konnte "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:656 src/core/AgentExecutor.cpp:660
+msgid " nicht in Papierkorb verschieben: "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:690
+msgid "[!] Rollback durchgeführt. Ursprünglicher Zustand aus Checkpoint "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:690
+msgid " wiederhergestellt.\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:695
+msgid "[*] Starte Build-Befehl (mit Output-Capture): "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:741
+msgid "[*] Task in orchestrator/requirements.txt dokumentiert.\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:760
+msgid "[*] Build erfolgreich! Task-Zyklus abgeschlossen.\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:765 src/core/AgentExecutor.cpp:768
+msgid "[!] Build fehlgeschlagen (Exit-Code: "
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:765
+msgid ")! Starte automatischen Rollback...\n"
+msgstr ""
+
+#: src/core/AgentExecutor.cpp:768
+msgid ""
+")! Kein automatischer Rollback durchgeführt. Ergebnisse bleiben erhalten. "
+"Ein Rollback kann bei Bedarf manuell durchgeführt werden (Sicherungspunkt: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:44
+msgid ""
+"\n"
+"[Orchestrator Signal "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:44
+msgid "] Abgefangen. Räume Lock auf...\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:64
+msgid "[!] Fehler: projekt.ini konnte nicht geladen werden!\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:192
+msgid ""
+"\n"
+"🚩 [ROTE FAHNE AUSGELÖST]\n"
+"   1. Wo stehen wir:   "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:193
+msgid ""
+"\n"
+"   2. Was ist Problem: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:194
+msgid ""
+"\n"
+"   3. Warum Stopp:     "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:195
+msgid ""
+"\n"
+"   4. Optionen:        [1] Hinweis / [2] Überspringen / [3] Rollback\n"
+"   Zwischenstand gesichert in .orchestrator/red_flag_state.json.\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:202
+msgid ""
+"\n"
+"[Data-Reflexion] Nachlese für Domäne '"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:202
+msgid "' (Etappe "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:211
+msgid "[Data-Reifegrad] Domäne: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:211
+msgid " -> Reifegrad "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:212
+msgid " (Erfolge: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:212
+msgid ", Fehlschläge: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:213
+msgid ", Leitplanken: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:213 src/core/Orchestrator.cpp:629
+msgid ")\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:281
+msgid ""
+"=================================================================\n"
+"AI Engineering Workstation CLI Orchestrator\n"
+"Verwendung:\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:284
+msgid ""
+" [Befehl] [Task/Argument] [--workspace <pfad>] [-req <datei>] [--llama "
+"[url]] [--model <name>]\n"
+"\n"
+"Verfügbare Befehle:\n"
+"  manager [Task/Datei] Startet den Architekten\n"
+"  developer          Startet den C++17 Entwickler\n"
+"  builder            Führt 'clean && make' aus\n"
+"  tester             QA & Security-Audit\n"
+"  doc/docs           Generiert Projektdokumentation\n"
+"  loop               Startet autonomen Korrektur- und Testkreis\n"
+"  task [Beschreibung] Inkrementelle Task-Ausführung\n"
+"  resume [1|2|3] [hint] Fortsetzung nach Roter Fahne\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:317
+msgid "[*] Lese Anforderungen aus Projektdatei: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:343
+msgid "[*] Artefakt erfolgreich gespeichert: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:347
+msgid "[*] Manager-Etappenplan extrahiert: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:347
+msgid " Einzelschritte identifiziert.\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:349
+msgid "    -> [Schritt "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:373
+msgid "[!] Fehler: Kein Manager-Konzept unter "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:373
+msgid " gefunden!\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:393
+msgid "[*] Developer Selbsteinschätzung: Konfidenz="
+msgstr ""
+
+#: src/core/Orchestrator.cpp:394
+msgid ", Externer Blocker="
+msgstr ""
+
+#: src/core/Orchestrator.cpp:394 src/core/Orchestrator.cpp:441
+#: src/core/Orchestrator.cpp:629 src/core/Orchestrator.cpp:731
+msgid "JA"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:394 src/core/Orchestrator.cpp:441
+#: src/core/Orchestrator.cpp:629 src/core/Orchestrator.cpp:731
+msgid "NEIN"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:395 src/core/Orchestrator.cpp:695
+msgid ", Begründung: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:416
+msgid "[*] Builder-Durchlauf für Domäne '"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:416
+msgid "' (Versuch "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:417
+msgid " von "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:423
+msgid "[Loop] Runde "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:424 src/core/Orchestrator.cpp:681
+msgid ": Kompilierung fehlgeschlagen, speise Fehler in Entwickler ein...\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:440
+msgid "[*] Developer Selbsteinschätzung (Fix): Konfidenz="
+msgstr ""
+
+#: src/core/Orchestrator.cpp:441
+msgid ", Blocker="
+msgstr ""
+
+#: src/core/Orchestrator.cpp:446
+msgid "[!] Maximale Anzahl an Korrekturversuchen ("
+msgstr ""
+
+#: src/core/Orchestrator.cpp:446
+msgid ") erreicht. Abbruch.\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:453
+msgid "[*] Build erfolgreich nach "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:453
+msgid " Durchlauf(en).\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:485
+msgid "[*] Testbericht gespeichert unter: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:524
+msgid "[*] Rote Fahne: Rollback auf Checkpoint "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:524
+msgid " angefordert.\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:545
+msgid "[*] Starte autonomen Etappen-Loop für Domäne '"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:546
+msgid "' (Reifegrad: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:546
+msgid ", Max Retries: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:566
+msgid ""
+"[*] Kein vorhandener Etappenplan gefunden. Starte Manager zur "
+"Etappenzerlegung...\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:571
+msgid "[*] Fallback: Einzelschritt-Abarbeitung für gesamte Aufgabe.\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:582
+msgid "[*] Wiederaufnahme: Überspringe Teilschritt "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:582
+msgid ").\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:594
+msgid ""
+"\n"
+"=================================================================\n"
+"[Schritt "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:596
+msgid " [Domäne: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:596
+msgid ", Retries: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:596
+msgid ""
+"]\n"
+"Ziel & Kriterium: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:597
+msgid ""
+"\n"
+"=================================================================\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:612
+msgid "[*] Wende Benutzerhinweis auf Schritt "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:612
+msgid " an: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:620
+msgid "[!] Entwickler-Antwort für Schritt "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:620
+msgid " fehlgeschlagen. Rollback...\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:627
+msgid "[Schritt "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:628
+msgid " (Rolle: Developer, Konfidenz: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:629 src/core/Orchestrator.cpp:731
+msgid ", Externer Blocker: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:641
+msgid "[*] Schritt "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:641
+msgid " erfolgreich gebaut und verifiziert.\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:680
+msgid "[Loop] Schritt "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:680
+msgid " | Korrekturversuch "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:695
+msgid "[Korrektur] Konfidenz: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:698
+msgid "[!] Korrekturanfrage fehlgeschlagen.\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:705
+msgid "[!] Schritt "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:705
+msgid " konnte nicht erfolgreich fertiggestellt werden.\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:711
+msgid ""
+"\n"
+"[✓] Alle "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:711
+msgid " Etappen erfolgreich abgeschlossen, validiert und Wissen vertieft!\n"
+msgstr ""
+
+#: src/core/Orchestrator.cpp:730
+msgid "[Task] Konfidenz: "
+msgstr ""
+
+#: src/core/Orchestrator.cpp:827
+msgid "[!] Unbekannter Befehl: "
+msgstr ""
+
+#: src/core/ProjectManager.cpp:89
+msgid "[*] Zu Projekt gewechselt: "
+msgstr ""
+
+#: src/core/ProjectManager.cpp:92
+msgid "[!] Fehler beim Projektwechsel: "
+msgstr ""
+
+#: src/core/ProjectManager.cpp:106
+msgid "[*] Ordner 'docs/' erfolgreich erstellt.\n"
+msgstr ""
+
+#: src/core/ProjectManager.cpp:129
+msgid "[*] Standard-Anforderungsdatei aus Template erstellt: "
+msgstr ""
+
+#: src/core/ProjectManager.cpp:139
+msgid "[*] Standard-Datei 'docs/newtask.txt' erstellt.\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:132
+msgid "[*] Starte Orchestrator intern (C++ Thread): "
+msgstr ""
+
+#: src/core/WorkflowController.cpp:152
+msgid "[!] Fehler: Leeres Orchestrator-Kommando.\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:189
+msgid "[*] Interner Orchestrator-Durchlauf beendet.\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:196 src/core/WorkflowController.cpp:330
+msgid "[!] Ausnahme im internen Orchestrator: "
+msgstr ""
+
+#: src/core/WorkflowController.cpp:208
+msgid "[*] Starte Orchestrator-Hintergrundprozess (extern)...\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:212
+msgid "[*] Orchestrator gestartet: "
+msgstr ""
+
+#: src/core/WorkflowController.cpp:215
+msgid "[!] Fehler beim Starten des Orchestrators: "
+msgstr ""
+
+#: src/core/WorkflowController.cpp:228
+msgid "[*] Stoppe externen Orchestrator-Prozess...\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:234
+msgid "[*] Räume internes Orchestrator-Lock auf...\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:239
+msgid "[*] Orchestrator angehalten.\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:245
+msgid "[*] Rote-Fahne-Vorgabe gespeichert (Option "
+msgstr ""
+
+#: src/core/WorkflowController.cpp:245
+msgid "). Setze Autonomie-Loop fort...\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:274
+msgid "[*] Starte Orchestrator-Rolle ["
+msgstr ""
+
+#: src/core/WorkflowController.cpp:274
+msgid "] intern: "
+msgstr ""
+
+#: src/core/WorkflowController.cpp:323
+msgid "[*] Interner Rollen-Durchlauf beendet.\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:337
+msgid "[*] Triggere externen Workflow ["
+msgstr ""
+
+#: src/core/WorkflowController.cpp:352
+msgid "Drücke Enter zum Schließen..."
+msgstr ""
+
+#: src/core/WorkflowController.cpp:385
+msgid "[*] Öffne externes Terminal (Shell)...\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:393
+msgid "[*] Starte 'make clean'...\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:404
+msgid "[*] Starte 'make'...\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:415
+msgid "[*] Starte 'make dbg'...\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:426
+msgid "[*] Starte Anwendung (run)...\n"
+msgstr ""
+
+#: src/core/WorkflowController.cpp:437
+msgid "[*] Starte Anwendung im Debugger (run dbg)...\n"
 msgstr ""
 
 #: include/gui/dialogs/SettingsDialog.hpp:56

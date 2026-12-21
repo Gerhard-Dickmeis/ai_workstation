@@ -5,8 +5,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai_workstation 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 16:39+0100\n"
-"PO-Revision-Date: 2026-12-15 17:30+0100\n"
+"POT-Creation-Date: 2026-12-17 11:55+0100\n"
+"PO-Revision-Date: 2026-12-17 14:00+0100\n"
 "Last-Translator: Gerhard Dickmeis\n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -892,7 +892,7 @@ msgstr "Create"
 msgid "Neue Datei anlegen und im Editor öffnen"
 msgstr "Create new file and open in editor"
 
-#: src/gui/FileExplorer.cpp:1288
+#: src/gui/FileExplorer.cpp:1288 src/core/AgentExecutor.cpp:579
 msgid "[!] Fehler beim Erstellen der Datei: "
 msgstr "[!] Error creating file: "
 
@@ -1989,48 +1989,723 @@ msgstr "Save snapshot of current source code and Makefile as rollback baseline"
 
 #: src/voice/VoiceEngine.cpp:89
 msgid "Initialisiere Voice Engine..."
-msgstr "Initialising Voice Engine"
+msgstr "Initializing Voice Engine..."
 
 #: src/voice/VoiceEngine.cpp:98
 msgid "Fehler: Konnte Whisper-Modell nicht laden: "
-msgstr "Error: Could not open Whisper-Model: "
+msgstr "Error: Could not load Whisper model: "
 
 #: src/voice/VoiceEngine.cpp:102
-#, fuzzy
 msgid "Voice Engine erfolgreich initialisiert."
-msgstr "[Voice] VoiceEngine not initialized.\n"
+msgstr "Voice Engine initialized successfully."
 
 #: src/voice/VoiceEngine.cpp:138
 msgid "Transkribiere Audio..."
-msgstr ""
+msgstr "Transcribing audio..."
 
 #: src/voice/VoiceEngine.cpp:143
-#, fuzzy
 msgid "Fehler: Konnte Aufnahme-Datei nicht öffnen."
-msgstr "[!] [ChatView] Could not open file: "
+msgstr "Error: Could not open recording file."
 
 #: src/voice/VoiceEngine.cpp:157
-#, fuzzy
 msgid "Keine Audio-Daten empfangen."
-msgstr "No audio devices found."
+msgstr "No audio data received."
 
 #: src/voice/VoiceEngine.cpp:188 src/voice/VoiceEngine.cpp:268
-#, fuzzy
 msgid "Bereit"
-msgstr "Ready."
+msgstr "Ready"
 
 #: src/voice/VoiceEngine.cpp:190
-#, fuzzy
 msgid "Fehler bei Whisper-Inferenz."
-msgstr "Error generating AI suggestion."
+msgstr "Error during Whisper inference."
 
 #: src/voice/VoiceEngine.cpp:240
 msgid "Spreche den angegebenen Text"
-msgstr "Speaking the delivered text"
+msgstr "Speaking the provided text"
 
 #: src/voice/VoiceEngine.cpp:264
 msgid "Fehler: Sprachausgabe fehlgeschlagen (Code: "
-msgstr "Error: Speachoutput failed (Code: "
+msgstr "Error: Speech output failed (Code: "
+
+#: src/core/GeminiClient.cpp:70
+msgid ""
+"FEHLER: Kein Google Gemini API-Key gefunden.\n"
+"Bitte setze die Umgebungsvariable in deinem Terminal:\n"
+"  export GEMINI_API_KEY=\"dein_echter_api_key\"\n"
+msgstr ""
+"ERROR: No Google Gemini API key found.\n"
+"Please set the environment variable in your terminal:\n"
+"  export GEMINI_API_KEY=\"your_actual_api_key\"\n"
+
+#: src/core/GeminiClient.cpp:73
+msgid "GEMINI_API_KEY Umgebungsvariable ist nicht gesetzt."
+msgstr "GEMINI_API_KEY environment variable is not set."
+
+#: src/core/GeminiClient.cpp:84
+msgid "CURL Initialisierung fehlgeschlagen."
+msgstr "CURL initialization failed."
+
+#: src/core/GeminiClient.cpp:104
+msgid ""
+"\n"
+"[!] ZEITÜBERSCHREITUNG (Timeout): Die Anfrage an das LLM hat das "
+"konfigurierte Limit von "
+msgstr ""
+"\n"
+"[!] TIMEOUT: Request to LLM exceeded configured limit of "
+
+#: src/core/GeminiClient.cpp:105
+msgid " Sekunden überschritten!\n"
+msgstr " seconds!\n"
+
+#: src/core/GeminiClient.cpp:117 src/core/GeminiClient.cpp:128
+msgid "--- Response ---\n"
+msgstr "--- Response ---\n"
+
+#: src/core/GeminiClient.cpp:117 src/core/GeminiClient.cpp:128
+msgid ""
+"\n"
+"----------------\n"
+msgstr ""
+"\n"
+"----------------\n"
+
+#: src/core/GeminiClient.cpp:135
+msgid "Return ohne KI Einsprung\n"
+msgstr "Return without AI entry\n"
+
+#: src/core/GeminiClient.cpp:151
+msgid "--- Timeout: "
+msgstr "--- Timeout: "
+
+#: src/core/GeminiClient.cpp:152
+msgid " Sekunden (Turns: "
+msgstr " seconds (Turns: "
+
+#: src/core/GeminiClient.cpp:152
+msgid ") ---\n"
+msgstr ") ---\n"
+
+#: src/core/AgentExecutor.cpp:174
+msgid "[*] Lade Rolle: "
+msgstr "[*] Loading role: "
+
+#: src/core/AgentExecutor.cpp:174
+msgid " (aus config/roles/role_"
+msgstr " (from config/roles/role_"
+
+#: src/core/AgentExecutor.cpp:175
+msgid "[*] Sende Aufgabe an Agenten ("
+msgstr "[*] Sending task to agent ("
+
+#: src/core/AgentExecutor.cpp:175 src/core/Orchestrator.cpp:202
+#: src/core/Orchestrator.cpp:417 src/core/Orchestrator.cpp:546
+msgid ")...\n"
+msgstr ")...\n"
+
+#: src/core/AgentExecutor.cpp:184
+msgid ""
+"\n"
+"[!] Fehler bei Agenten-Ausführung ("
+msgstr ""
+"\n"
+"[!] Error during agent execution ("
+
+#: src/core/AgentExecutor.cpp:381
+msgid ""
+"[*] Starte DocGenerator-Agenten über zentralen AgentExecutor (mit Code-"
+"Kontext)...\n"
+msgstr ""
+"[*] Starting DocGenerator agent via central AgentExecutor (with code "
+"context)...\n"
+
+#: src/core/AgentExecutor.cpp:473
+msgid "[*] Finale Projektdokumentation erfolgreich erstellt: \""
+msgstr "[*] Final project documentation created successfully: \""
+
+#: src/core/AgentExecutor.cpp:486
+msgid "[*] Agenten-Log gespeichert unter: "
+msgstr "[*] Agent log saved under: "
+
+#: src/core/AgentExecutor.cpp:513
+msgid "Erstellung von Datei in verstecktem Ordner abgelehnt: "
+msgstr "Creation of file in hidden folder rejected: "
+
+#: src/core/AgentExecutor.cpp:532
+msgid "Unerwünschte Anforderungsdatei '"
+msgstr "Unwanted requirements file '"
+
+#: src/core/AgentExecutor.cpp:532
+msgid "' abgefangen. Automatische Umleitung auf: "
+msgstr "' intercepted. Automatically redirected to: "
+
+#: src/core/AgentExecutor.cpp:544
+msgid "[!] Hinweis: Keine <file path=...> XML-Tags im Response gefunden.\n"
+msgstr "[!] Note: No <file path=...> XML tags found in response.\n"
+
+#: src/core/AgentExecutor.cpp:548
+msgid " Projektdateien erfolgreich via XML im Zielverzeichnis aktualisiert!\n"
+msgstr ""
+" project files updated successfully via XML in target directory!\n"
+
+#: src/core/AgentExecutor.cpp:559
+msgid "saveProjectFile ignoriert Datei in verstecktem Ordner: "
+msgstr "saveProjectFile ignores file in hidden folder: "
+
+#: src/core/AgentExecutor.cpp:577
+msgid "[*] Projektdatei erfolgreich erstellt: "
+msgstr "[*] Project file created successfully: "
+
+#: src/core/AgentExecutor.cpp:617
+msgid "[*] Backup (Checkpoint "
+msgstr "[*] Backup (Checkpoint "
+
+#: src/core/AgentExecutor.cpp:617
+msgid ") im Projektordner erstellt.\n"
+msgstr ") created in project directory.\n"
+
+#: src/core/AgentExecutor.cpp:642
+msgid "[!] Rollback-Fehler: Checkpoint-Ordner "
+msgstr "[!] Rollback error: Checkpoint folder "
+
+#: src/core/AgentExecutor.cpp:642
+msgid " existiert nicht.\n"
+msgstr " does not exist.\n"
+
+#: src/core/AgentExecutor.cpp:656 src/core/AgentExecutor.cpp:660
+msgid "Konnte "
+msgstr "Could not "
+
+#: src/core/AgentExecutor.cpp:656 src/core/AgentExecutor.cpp:660
+msgid " nicht in Papierkorb verschieben: "
+msgstr " move to trash: "
+
+#: src/core/AgentExecutor.cpp:690
+msgid "[!] Rollback durchgeführt. Ursprünglicher Zustand aus Checkpoint "
+msgstr "[!] Rollback executed. Original state from Checkpoint "
+
+#: src/core/AgentExecutor.cpp:690
+msgid " wiederhergestellt.\n"
+msgstr " restored.\n"
+
+#: src/core/AgentExecutor.cpp:695
+msgid "[*] Starte Build-Befehl (mit Output-Capture): "
+msgstr "[*] Starting build command (with output capture): "
+
+#: src/core/AgentExecutor.cpp:741
+msgid "[*] Task in orchestrator/requirements.txt dokumentiert.\n"
+msgstr "[*] Task documented in orchestrator/requirements.txt.\n"
+
+#: src/core/AgentExecutor.cpp:760
+msgid "[*] Build erfolgreich! Task-Zyklus abgeschlossen.\n"
+msgstr "[*] Build successful! Task cycle completed.\n"
+
+#: src/core/AgentExecutor.cpp:765 src/core/AgentExecutor.cpp:768
+msgid "[!] Build fehlgeschlagen (Exit-Code: "
+msgstr "[!] Build failed (Exit code: "
+
+#: src/core/AgentExecutor.cpp:765
+msgid ")! Starte automatischen Rollback...\n"
+msgstr ")! Starting automatic rollback...\n"
+
+#: src/core/AgentExecutor.cpp:768
+msgid ""
+")! Kein automatischer Rollback durchgeführt. Ergebnisse bleiben erhalten. "
+"Ein Rollback kann bei Bedarf manuell durchgeführt werden (Sicherungspunkt: "
+msgstr ""
+")! No automatic rollback performed. Results preserved. A rollback can be "
+"performed manually if needed (Checkpoint: "
+
+#: src/core/Orchestrator.cpp:44
+msgid ""
+"\n"
+"[Orchestrator Signal "
+msgstr ""
+"\n"
+"[Orchestrator Signal "
+
+#: src/core/Orchestrator.cpp:44
+msgid "] Abgefangen. Räume Lock auf...\n"
+msgstr "] Caught. Cleaning up lock...\n"
+
+#: src/core/Orchestrator.cpp:64
+msgid "[!] Fehler: projekt.ini konnte nicht geladen werden!\n"
+msgstr "[!] Error: Could not load projekt.ini!\n"
+
+#: src/core/Orchestrator.cpp:192
+msgid ""
+"\n"
+"🚩 [ROTE FAHNE AUSGELÖST]\n"
+"   1. Wo stehen wir:   "
+msgstr ""
+"\n"
+"🚩 [RED FLAG TRIGGERED]\n"
+"   1. Current status:   "
+
+#: src/core/Orchestrator.cpp:193
+msgid ""
+"\n"
+"   2. Was ist Problem: "
+msgstr ""
+"\n"
+"   2. Problem:         "
+
+#: src/core/Orchestrator.cpp:194
+msgid ""
+"\n"
+"   3. Warum Stopp:     "
+msgstr ""
+"\n"
+"   3. Reason for stop: "
+
+#: src/core/Orchestrator.cpp:195
+msgid ""
+"\n"
+"   4. Optionen:        [1] Hinweis / [2] Überspringen / [3] Rollback\n"
+"   Zwischenstand gesichert in .orchestrator/red_flag_state.json.\n"
+msgstr ""
+"\n"
+"   4. Options:         [1] Hint / [2] Skip / [3] Rollback\n"
+"   Checkpoint saved in .orchestrator/red_flag_state.json.\n"
+
+#: src/core/Orchestrator.cpp:202
+msgid ""
+"\n"
+"[Data-Reflexion] Nachlese für Domäne '"
+msgstr ""
+"\n"
+"[Data Reflection] Review for domain '"
+
+#: src/core/Orchestrator.cpp:202
+msgid "' (Etappe "
+msgstr "' (Stage "
+
+#: src/core/Orchestrator.cpp:211
+msgid "[Data-Reifegrad] Domäne: "
+msgstr "[Data Maturity] Domain: "
+
+#: src/core/Orchestrator.cpp:211
+msgid " -> Reifegrad "
+msgstr " -> Maturity "
+
+#: src/core/Orchestrator.cpp:212
+msgid " (Erfolge: "
+msgstr " (Successes: "
+
+#: src/core/Orchestrator.cpp:212
+msgid ", Fehlschläge: "
+msgstr ", Failures: "
+
+#: src/core/Orchestrator.cpp:213
+msgid ", Leitplanken: "
+msgstr ", Guidelines: "
+
+#: src/core/Orchestrator.cpp:213 src/core/Orchestrator.cpp:629
+msgid ")\n"
+msgstr ")\n"
+
+#: src/core/Orchestrator.cpp:281
+msgid ""
+"=================================================================\n"
+"AI Engineering Workstation CLI Orchestrator\n"
+"Verwendung:\n"
+msgstr ""
+"=================================================================\n"
+"AI Engineering Workstation CLI Orchestrator\n"
+"Usage:\n"
+
+#: src/core/Orchestrator.cpp:284
+msgid ""
+" [Befehl] [Task/Argument] [--workspace <pfad>] [-req <datei>] [--llama "
+"[url]] [--model <name>]\n"
+"\n"
+"Verfügbare Befehle:\n"
+"  manager [Task/Datei] Startet den Architekten\n"
+"  developer          Startet den C++17 Entwickler\n"
+"  builder            Führt 'clean && make' aus\n"
+"  tester             QA & Security-Audit\n"
+"  doc/docs           Generiert Projektdokumentation\n"
+"  loop               Startet autonomen Korrektur- und Testkreis\n"
+"  task [Beschreibung] Inkrementelle Task-Ausführung\n"
+"  resume [1|2|3] [hint] Fortsetzung nach Roter Fahne\n"
+msgstr ""
+" [command] [task/argument] [--workspace <path>] [-req <file>] [--llama "
+"[url]] [--model <name>]\n"
+"\n"
+"Available commands:\n"
+"  manager [task/file]   Starts the architect\n"
+"  developer             Starts the C++17 developer\n"
+"  builder               Executes 'clean && make'\n"
+"  tester                QA & security audit\n"
+"  doc/docs              Generates project documentation\n"
+"  loop                  Starts autonomous correction and test loop\n"
+"  task [description]    Incremental task execution\n"
+"  resume [1|2|3] [hint] Resume after Red Flag\n"
+
+#: src/core/Orchestrator.cpp:317
+msgid "[*] Lese Anforderungen aus Projektdatei: "
+msgstr "[*] Reading requirements from project file: "
+
+#: src/core/Orchestrator.cpp:343
+msgid "[*] Artefakt erfolgreich gespeichert: "
+msgstr "[*] Artifact saved successfully: "
+
+#: src/core/Orchestrator.cpp:347
+msgid "[*] Manager-Etappenplan extrahiert: "
+msgstr "[*] Manager stage plan extracted: "
+
+#: src/core/Orchestrator.cpp:347
+msgid " Einzelschritte identifiziert.\n"
+msgstr " individual steps identified.\n"
+
+#: src/core/Orchestrator.cpp:349
+msgid "    -> [Schritt "
+msgstr "    -> [Step "
+
+#: src/core/Orchestrator.cpp:373
+msgid "[!] Fehler: Kein Manager-Konzept unter "
+msgstr "[!] Error: No manager concept found at "
+
+#: src/core/Orchestrator.cpp:373
+msgid " gefunden!\n"
+msgstr " found!\n"
+
+#: src/core/Orchestrator.cpp:393
+msgid "[*] Developer Selbsteinschätzung: Konfidenz="
+msgstr "[*] Developer self-assessment: Confidence="
+
+#: src/core/Orchestrator.cpp:394
+msgid ", Externer Blocker="
+msgstr ", External blocker="
+
+#: src/core/Orchestrator.cpp:394 src/core/Orchestrator.cpp:441
+#: src/core/Orchestrator.cpp:629 src/core/Orchestrator.cpp:731
+msgid "JA"
+msgstr "YES"
+
+#: src/core/Orchestrator.cpp:394 src/core/Orchestrator.cpp:441
+#: src/core/Orchestrator.cpp:629 src/core/Orchestrator.cpp:731
+msgid "NEIN"
+msgstr "NO"
+
+#: src/core/Orchestrator.cpp:395 src/core/Orchestrator.cpp:695
+msgid ", Begründung: "
+msgstr ", Justification: "
+
+#: src/core/Orchestrator.cpp:416
+msgid "[*] Builder-Durchlauf für Domäne '"
+msgstr "[*] Builder run for domain '"
+
+#: src/core/Orchestrator.cpp:416
+msgid "' (Versuch "
+msgstr "' (Attempt "
+
+#: src/core/Orchestrator.cpp:417
+msgid " von "
+msgstr " of "
+
+#: src/core/Orchestrator.cpp:423
+msgid "[Loop] Runde "
+msgstr "[Loop] Round "
+
+#: src/core/Orchestrator.cpp:424 src/core/Orchestrator.cpp:681
+msgid ": Kompilierung fehlgeschlagen, speise Fehler in Entwickler ein...\n"
+msgstr ": Compilation failed, feeding errors into developer...\n"
+
+#: src/core/Orchestrator.cpp:440
+msgid "[*] Developer Selbsteinschätzung (Fix): Konfidenz="
+msgstr "[*] Developer self-assessment (Fix): Confidence="
+
+#: src/core/Orchestrator.cpp:441
+msgid ", Blocker="
+msgstr ", Blocker="
+
+#: src/core/Orchestrator.cpp:446
+msgid "[!] Maximale Anzahl an Korrekturversuchen ("
+msgstr "[!] Maximum number of correction attempts ("
+
+#: src/core/Orchestrator.cpp:446
+msgid ") erreicht. Abbruch.\n"
+msgstr ") reached. Aborting.\n"
+
+#: src/core/Orchestrator.cpp:453
+msgid "[*] Build erfolgreich nach "
+msgstr "[*] Build successful after "
+
+#: src/core/Orchestrator.cpp:453
+msgid " Durchlauf(en).\n"
+msgstr " run(s).\n"
+
+#: src/core/Orchestrator.cpp:485
+msgid "[*] Testbericht gespeichert unter: "
+msgstr "[*] Test report saved under: "
+
+#: src/core/Orchestrator.cpp:524
+msgid "[*] Rote Fahne: Rollback auf Checkpoint "
+msgstr "[*] Red flag: Rollback to checkpoint "
+
+#: src/core/Orchestrator.cpp:524
+msgid " angefordert.\n"
+msgstr " requested.\n"
+
+#: src/core/Orchestrator.cpp:545
+msgid "[*] Starte autonomen Etappen-Loop für Domäne '"
+msgstr "[*] Starting autonomous stage loop for domain '"
+
+#: src/core/Orchestrator.cpp:546
+msgid "' (Reifegrad: "
+msgstr "' (Maturity: "
+
+#: src/core/Orchestrator.cpp:546
+msgid ", Max Retries: "
+msgstr ", Max Retries: "
+
+#: src/core/Orchestrator.cpp:566
+msgid ""
+"[*] Kein vorhandener Etappenplan gefunden. Starte Manager zur "
+"Etappenzerlegung...\n"
+msgstr ""
+"[*] No existing stage plan found. Starting manager for stage "
+"decomposition...\n"
+
+#: src/core/Orchestrator.cpp:571
+msgid "[*] Fallback: Einzelschritt-Abarbeitung für gesamte Aufgabe.\n"
+msgstr "[*] Fallback: Single-step processing for entire task.\n"
+
+#: src/core/Orchestrator.cpp:582
+msgid "[*] Wiederaufnahme: Überspringe Teilschritt "
+msgstr "[*] Resuming: Skipping step "
+
+#: src/core/Orchestrator.cpp:582
+msgid ").\n"
+msgstr ").\n"
+
+#: src/core/Orchestrator.cpp:594
+msgid ""
+"\n"
+"=================================================================\n"
+"[Schritt "
+msgstr ""
+"\n"
+"=================================================================\n"
+"[Step "
+
+#: src/core/Orchestrator.cpp:596
+msgid " [Domäne: "
+msgstr " [Domain: "
+
+#: src/core/Orchestrator.cpp:596
+msgid ", Retries: "
+msgstr ", Retries: "
+
+#: src/core/Orchestrator.cpp:596
+msgid ""
+"]\n"
+"Ziel & Kriterium: "
+msgstr ""
+"]\n"
+"Goal & Criterion: "
+
+#: src/core/Orchestrator.cpp:597
+msgid ""
+"\n"
+"=================================================================\n"
+msgstr ""
+"\n"
+"=================================================================\n"
+
+#: src/core/Orchestrator.cpp:612
+msgid "[*] Wende Benutzerhinweis auf Schritt "
+msgstr "[*] Applying user hint to step "
+
+#: src/core/Orchestrator.cpp:612
+msgid " an: "
+msgstr ": "
+
+#: src/core/Orchestrator.cpp:620
+msgid "[!] Entwickler-Antwort für Schritt "
+msgstr "[!] Developer response for step "
+
+#: src/core/Orchestrator.cpp:620
+msgid " fehlgeschlagen. Rollback...\n"
+msgstr " failed. Rollback...\n"
+
+#: src/core/Orchestrator.cpp:627
+msgid "[Schritt "
+msgstr "[Step "
+
+#: src/core/Orchestrator.cpp:628
+msgid " (Rolle: Developer, Konfidenz: "
+msgstr " (Role: Developer, Confidence: "
+
+#: src/core/Orchestrator.cpp:629 src/core/Orchestrator.cpp:731
+msgid ", Externer Blocker: "
+msgstr ", External Blocker: "
+
+#: src/core/Orchestrator.cpp:641
+msgid "[*] Schritt "
+msgstr "[*] Step "
+
+#: src/core/Orchestrator.cpp:641
+msgid " erfolgreich gebaut und verifiziert.\n"
+msgstr " built and verified successfully.\n"
+
+#: src/core/Orchestrator.cpp:680
+msgid "[Loop] Schritt "
+msgstr "[Loop] Step "
+
+#: src/core/Orchestrator.cpp:680
+msgid " | Korrekturversuch "
+msgstr " | Correction attempt "
+
+#: src/core/Orchestrator.cpp:695
+msgid "[Korrektur] Konfidenz: "
+msgstr "[Correction] Confidence: "
+
+#: src/core/Orchestrator.cpp:698
+msgid "[!] Korrekturanfrage fehlgeschlagen.\n"
+msgstr "[!] Correction request failed.\n"
+
+#: src/core/Orchestrator.cpp:705
+msgid "[!] Schritt "
+msgstr "[!] Step "
+
+#: src/core/Orchestrator.cpp:705
+msgid " konnte nicht erfolgreich fertiggestellt werden.\n"
+msgstr " could not be completed successfully.\n"
+
+#: src/core/Orchestrator.cpp:711
+msgid ""
+"\n"
+"[✓] Alle "
+msgstr ""
+"\n"
+"[✓] All "
+
+#: src/core/Orchestrator.cpp:711
+msgid " Etappen erfolgreich abgeschlossen, validiert und Wissen vertieft!\n"
+msgstr ""
+" stages completed successfully, validated and knowledge reinforced!\n"
+
+#: src/core/Orchestrator.cpp:730
+msgid "[Task] Konfidenz: "
+msgstr "[Task] Confidence: "
+
+#: src/core/Orchestrator.cpp:827
+msgid "[!] Unbekannter Befehl: "
+msgstr "[!] Unknown command: "
+
+#: src/core/ProjectManager.cpp:89
+msgid "[*] Zu Projekt gewechselt: "
+msgstr "[*] Switched to project: "
+
+#: src/core/ProjectManager.cpp:92
+msgid "[!] Fehler beim Projektwechsel: "
+msgstr "[!] Error switching project: "
+
+#: src/core/ProjectManager.cpp:106
+msgid "[*] Ordner 'docs/' erfolgreich erstellt.\n"
+msgstr "[*] Folder 'docs/' created successfully.\n"
+
+#: src/core/ProjectManager.cpp:129
+msgid "[*] Standard-Anforderungsdatei aus Template erstellt: "
+msgstr "[*] Default requirements file created from template: "
+
+#: src/core/ProjectManager.cpp:139
+msgid "[*] Standard-Datei 'docs/newtask.txt' erstellt.\n"
+msgstr "[*] Default file 'docs/newtask.txt' created.\n"
+
+#: src/core/WorkflowController.cpp:132
+msgid "[*] Starte Orchestrator intern (C++ Thread): "
+msgstr "[*] Starting orchestrator internally (C++ thread): "
+
+#: src/core/WorkflowController.cpp:152
+msgid "[!] Fehler: Leeres Orchestrator-Kommando.\n"
+msgstr "[!] Error: Empty orchestrator command.\n"
+
+#: src/core/WorkflowController.cpp:189
+msgid "[*] Interner Orchestrator-Durchlauf beendet.\n"
+msgstr "[*] Internal orchestrator run finished.\n"
+
+#: src/core/WorkflowController.cpp:196 src/core/WorkflowController.cpp:330
+msgid "[!] Ausnahme im internen Orchestrator: "
+msgstr "[!] Exception in internal orchestrator: "
+
+#: src/core/WorkflowController.cpp:208
+msgid "[*] Starte Orchestrator-Hintergrundprozess (extern)...\n"
+msgstr "[*] Starting orchestrator background process (external)...\n"
+
+#: src/core/WorkflowController.cpp:212
+msgid "[*] Orchestrator gestartet: "
+msgstr "[*] Orchestrator started: "
+
+#: src/core/WorkflowController.cpp:215
+msgid "[!] Fehler beim Starten des Orchestrators: "
+msgstr "[!] Error starting orchestrator: "
+
+#: src/core/WorkflowController.cpp:228
+msgid "[*] Stoppe externen Orchestrator-Prozess...\n"
+msgstr "[*] Stopping external orchestrator process...\n"
+
+#: src/core/WorkflowController.cpp:234
+msgid "[*] Räume internes Orchestrator-Lock auf...\n"
+msgstr "[*] Cleaning up internal orchestrator lock...\n"
+
+#: src/core/WorkflowController.cpp:239
+msgid "[*] Orchestrator angehalten.\n"
+msgstr "[*] Orchestrator stopped.\n"
+
+#: src/core/WorkflowController.cpp:245
+msgid "[*] Rote-Fahne-Vorgabe gespeichert (Option "
+msgstr "[*] Red flag specification saved (Option "
+
+#: src/core/WorkflowController.cpp:245
+msgid "). Setze Autonomie-Loop fort...\n"
+msgstr "). Resuming autonomy loop...\n"
+
+#: src/core/WorkflowController.cpp:274
+msgid "[*] Starte Orchestrator-Rolle ["
+msgstr "[*] Starting orchestrator role ["
+
+#: src/core/WorkflowController.cpp:274
+msgid "] intern: "
+msgstr "] internally: "
+
+#: src/core/WorkflowController.cpp:323
+msgid "[*] Interner Rollen-Durchlauf beendet.\n"
+msgstr "[*] Internal role run finished.\n"
+
+#: src/core/WorkflowController.cpp:337
+msgid "[*] Triggere externen Workflow ["
+msgstr "[*] Triggering external workflow ["
+
+#: src/core/WorkflowController.cpp:352
+msgid "Drücke Enter zum Schließen..."
+msgstr "Press Enter to close..."
+
+#: src/core/WorkflowController.cpp:385
+msgid "[*] Öffne externes Terminal (Shell)...\n"
+msgstr "[*] Opening external terminal (Shell)...\n"
+
+#: src/core/WorkflowController.cpp:393
+msgid "[*] Starte 'make clean'...\n"
+msgstr "[*] Starting 'make clean'...\n"
+
+#: src/core/WorkflowController.cpp:404
+msgid "[*] Starte 'make'...\n"
+msgstr "[*] Starting 'make'...\n"
+
+#: src/core/WorkflowController.cpp:415
+msgid "[*] Starte 'make dbg'...\n"
+msgstr "[*] Starting 'make dbg'...\n"
+
+#: src/core/WorkflowController.cpp:426
+msgid "[*] Starte Anwendung (run)...\n"
+msgstr "[*] Starting application (run)...\n"
+
+#: src/core/WorkflowController.cpp:437
+msgid "[*] Starte Anwendung im Debugger (run dbg)...\n"
+msgstr "[*] Starting application in debugger (run dbg)...\n"
 
 #: include/gui/dialogs/SettingsDialog.hpp:56
 msgid "Internen C++ Orchestrator verwenden (Thread-Modus)"
@@ -2039,86 +2714,3 @@ msgstr "Use internal C++ orchestrator (thread mode)"
 #: include/gui/dialogs/SettingsDialog.hpp:67
 msgid "Erfahrungsgedächtnis zurücksetzen"
 msgstr "Reset Experience Memory"
-
-#~ msgid "Projekt neu laden\tF5"
-#~ msgstr "Reload Project\tF5"
-
-#~ msgid "Terminal hier öffnen"
-#~ msgstr "Open Terminal Here"
-
-#~ msgid "Alles markieren\tCtrl+A"
-#~ msgstr "Select All\tCtrl+A"
-
-#~ msgid "Build läuft..."
-#~ msgstr "Build running..."
-
-#~ msgid "Build erfolgreich abgeschlossen."
-#~ msgstr "Build finished successfully."
-
-#~ msgid "Build mit Fehlern beendet."
-#~ msgstr "Build failed with errors."
-
-#~ msgid "Orchestrator gestartet..."
-#~ msgstr "Orchestrator started..."
-
-#~ msgid "Orchestrator angehalten."
-#~ msgstr "Orchestrator stopped."
-
-#~ msgid "Gehe zu Zeile..."
-#~ msgstr "Go to Line..."
-
-#~ msgid "Zeilennummer:"
-#~ msgstr "Line number:"
-
-#~ msgid "Springen"
-#~ msgstr "Jump"
-
-#~ msgid "Name"
-#~ msgstr "Name"
-
-#~ msgid "Möchtest du '%1' wirklich in den Papierkorb verschieben?"
-#~ msgstr "Do you really want to move '%1' to trash?"
-
-#~ msgid ""
-#~ "Möchtest du die ausgewählten Dateien wirklich in den Papierkorb "
-#~ "verschieben?"
-#~ msgstr "Do you really want to move the selected files to trash?"
-
-#~ msgid "Standard (Default)"
-#~ msgstr "Default"
-
-#~ msgid "Übernehmen"
-#~ msgstr "Apply"
-
-#~ msgid "Testton abspielen"
-#~ msgstr "Play Test Sound"
-
-#~ msgid "Checkpoint"
-#~ msgstr "Checkpoint"
-
-#~ msgid "Zeitpunkt"
-#~ msgstr "Timestamp"
-
-#~ msgid "Papierkorb leeren"
-#~ msgstr "Empty Trash"
-
-#~ msgid "Log-Analyse & Diagnose"
-#~ msgstr "Log Analysis & Diagnostics"
-
-#~ msgid "Aktuelles Log analysieren"
-#~ msgstr "Analyze Current Log"
-
-#~ msgid "Logdatei öffnen..."
-#~ msgstr "Open Log File..."
-
-#~ msgid "Diagnosebericht"
-#~ msgstr "Diagnostic Report"
-
-#~ msgid "Keine Fehler oder Warnungen gefunden."
-#~ msgstr "No errors or warnings found."
-
-#~ msgid "Code-Baseline erstellen"
-#~ msgstr "Create Code Baseline"
-
-#~ msgid "Baseline-Bezeichner:"
-#~ msgstr "Baseline identifier:"
