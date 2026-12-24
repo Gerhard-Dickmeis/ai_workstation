@@ -8,13 +8,13 @@
 
 namespace gui {
 
-ActionManager::ActionManager(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled) {
-    createActions(parentWindow, callbacks, voiceEnabled);
+ActionManager::ActionManager(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled, bool tooltipsEnabled) {
+    createActions(parentWindow, callbacks, voiceEnabled, tooltipsEnabled);
     setupShortcuts(parentWindow);
     buildMenu();
 }
 
-void ActionManager::createActions(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled) {
+void ActionManager::createActions(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled, bool tooltipsEnabled) {
     m_ActionGroup = Gio::SimpleActionGroup::create();
 
     auto addSimple = [this](const std::string& name, const std::function<void()>& cb) {
@@ -51,6 +51,16 @@ void ActionManager::createActions(Gtk::Window& parentWindow, const ActionCallbac
     m_ActionWfTester = addSimple("wf_tester", callbacks.on_wf_tester);
     m_ActionWfDocumenter = addSimple("wf_documenter", callbacks.on_wf_documenter);
 
+    if (callbacks.on_tool_toggle_tooltips) {
+        m_ActionTooltips = Gio::SimpleAction::create_bool("tool_toggle_tooltips", tooltipsEnabled);
+        m_ActionTooltips->signal_change_state().connect([this, cb = callbacks.on_tool_toggle_tooltips](const Glib::VariantBase& val) {
+            bool state = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(val).get();
+            m_ActionTooltips->set_state(Glib::Variant<bool>::create(state));
+            cb(state);
+        });
+        m_ActionGroup->add_action(m_ActionTooltips);
+    }
+
     m_ActionToolUndo = addSimple("tool_undo", callbacks.on_tool_undo);
     m_ActionToolBaseline = addSimple("tool_baseline", callbacks.on_tool_baseline);
     addSimple("tool_shell", callbacks.on_tool_shell);
@@ -62,7 +72,7 @@ void ActionManager::createActions(Gtk::Window& parentWindow, const ActionCallbac
     addSimple("tool_log_analyzer", callbacks.on_tool_log_analyzer);
 
     if (callbacks.on_tool_toggle_voice) {
-        auto action_voice = Gio::SimpleAction::create("tool_toggle_voice", Glib::Variant<bool>::create(voiceEnabled));
+        auto action_voice = Gio::SimpleAction::create_bool("tool_toggle_voice", voiceEnabled);
         action_voice->signal_change_state().connect([action_voice, cb = callbacks.on_tool_toggle_voice](const Glib::VariantBase& val) {
             bool state = Glib::VariantBase::cast_dynamic<Glib::Variant<bool>>(val).get();
             action_voice->set_state(Glib::Variant<bool>::create(state));
@@ -171,6 +181,7 @@ void ActionManager::buildMenu() {
     submenu_voice->append(_("Hier diktieren"), "win.voice_dictate");
 
     auto submenu_tools = Gio::Menu::create();
+    submenu_tools->append(_("Tooltip"), "win.tool_toggle_tooltips");
     submenu_tools->append(_("Undo..."), "win.tool_undo");
     submenu_tools->append(_("Baseline..."), "win.tool_baseline");
     submenu_tools->append(_("Shell"), "win.tool_shell");
@@ -201,6 +212,12 @@ void ActionManager::buildMenu() {
     submenu_help->append(_("Lizenz"), "win.help_license");
     submenu_help->append(_("Einstellungen..."), "win.help_settings");
     m_MenuModel->append_submenu(_("Hilfe"), submenu_help);
+}
+
+void ActionManager::setTooltipsEnabled(bool enabled) {
+    if (m_ActionTooltips) {
+        m_ActionTooltips->set_state(Glib::Variant<bool>::create(enabled));
+    }
 }
 
 void ActionManager::updateMenuSensitivities(bool hasTabs) {

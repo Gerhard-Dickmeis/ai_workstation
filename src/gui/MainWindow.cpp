@@ -18,6 +18,7 @@
 #include "ConfigManager.hpp"
 #include "IniConfig.hpp"
 #include "BuildInfo.hpp"
+#include <gtk/gtk.h>
 #include <iostream>
 #include <filesystem>
 #include <fstream>
@@ -90,11 +91,29 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
     if (config.get("Voice", "PiperModel", "").empty()) { config.set("Voice", "PiperModel", "models/de_DE-thorsten-medium.onnx"); configChanged = true; }
     if (config.get("Voice", "AudioOutputDevice", "").empty()) { config.set("Voice", "AudioOutputDevice", "plughw:2,0"); configChanged = true; }
 
+    // Tooltips-Default
+    if (config.get("General", "EnableTooltips", "").empty()) { config.set("General", "EnableTooltips", true); configChanged = true; }
+
     if (configChanged) {
         config.save(iniPath.string());
     }
 
+    std::string current_project = m_ProjectManager.initializeDefaultProject();
+
     m_VoiceSystemEnabled = config.get("Voice", "Enabled", false);
+    m_TooltipsEnabled = config.get("General", "EnableTooltips", true);
+
+    // Prüfe auch die lokale projekt.ini des aktuellen Projekts
+    std::filesystem::path localIni = std::filesystem::path(current_project) / "projekt.ini";
+    if (!std::filesystem::exists(localIni) && std::filesystem::exists("projekt.ini")) {
+        localIni = "projekt.ini";
+    }
+    if (std::filesystem::exists(localIni)) {
+        IniConfig localCfg;
+        if (localCfg.load(localIni.string())) {
+            m_TooltipsEnabled = localCfg.get("General", "EnableTooltips", m_TooltipsEnabled);
+        }
+    }
 
     int width = config.get("Window", "Width", 1280);
     if (width < 200) width = 1280;
@@ -105,7 +124,6 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
     int right_pos = config.get("Layout", "RightSplitter", 900);
     int chat_splitter_pos = config.get("Layout", "ChatSplitter", 750);
 
-    std::string current_project = m_ProjectManager.initializeDefaultProject();
     m_GitController.setRepoPath(current_project);
     m_GitPanel.set_repo_path(current_project);
     m_FileExplorer.set_root_path(current_project);
@@ -181,6 +199,33 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         m_WorkflowController->runWorkflowAgent("Documenter", config.get("Commands", "WorkflowDocumenter", "./ai_orchestrator doc"));
     };
 
+    callbacks.on_tool_toggle_tooltips = [this](bool state) {
+        m_TooltipsEnabled = state;
+        applyTooltipsState(m_TooltipsEnabled);
+
+        auto path = ConfigManager::getConfigFile();
+        IniConfig cfg;
+        cfg.load(path.string());
+        cfg.set("General", "EnableTooltips", m_TooltipsEnabled);
+        cfg.save(path.string());
+
+        // Auch in der lokalen projekt.ini sichern für vollständige Persistenz
+        std::filesystem::path localIni = std::filesystem::path(m_ProjectManager.getCurrentProjectPath()) / "projekt.ini";
+        if (std::filesystem::exists(localIni)) {
+            IniConfig projCfg;
+            projCfg.load(localIni.string());
+            projCfg.set("General", "EnableTooltips", m_TooltipsEnabled);
+            projCfg.save(localIni.string());
+        } else if (std::filesystem::exists("projekt.ini")) {
+            IniConfig curCfg;
+            curCfg.load("projekt.ini");
+            curCfg.set("General", "EnableTooltips", m_TooltipsEnabled);
+            curCfg.save("projekt.ini");
+        }
+
+        logMessage(m_TooltipsEnabled ? _("[*] Tooltips aktiviert.\n") : _("[*] Tooltips deaktiviert.\n"));
+    };
+
     callbacks.on_tool_undo = [this]() { on_tool_undo(); };
     callbacks.on_tool_baseline = [this]() { on_tool_baseline(); };
     callbacks.on_tool_shell = [this]() { m_WorkflowController->runShell(); };
@@ -197,6 +242,10 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         });
         dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
         dialog->present();
+        if (!m_TooltipsEnabled) {
+            applyTooltipsState(false);
+            Glib::signal_idle().connect_once([this]() { applyTooltipsState(false); });
+        }
     };
 
     callbacks.on_tool_toggle_voice = [this](bool state) {
@@ -205,6 +254,11 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         m_BtnSpeaker.set_visible(m_VoiceSystemEnabled);
         m_BtnMic.set_tooltip_text(_("Mikrofon-Diktat an Cursorposition im Quelltext starten"));
         m_BtnSpeaker.set_tooltip_text(_("Markierten Quelltext oder ab Cursorposition vorlesen"));
+
+        if (!m_TooltipsEnabled) {
+            m_BtnMic.set_has_tooltip(false);
+            m_BtnSpeaker.set_has_tooltip(false);
+        }
 
         IniConfig cfg;
         auto path = ConfigManager::getConfigFile();
@@ -273,18 +327,27 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         auto dialog = new gui::dialogs::LicenseDialog(*this);
         dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
         dialog->present();
+        if (!m_TooltipsEnabled) {
+            applyTooltipsState(false);
+            Glib::signal_idle().connect_once([this]() { applyTooltipsState(false); });
+        }
     };
 
     callbacks.on_help_settings = [this]() {
         auto dialog = new gui::dialogs::SettingsDialog(*this, [this]() {
             logMessage(_("[*] Einstellungen und Orchestrator-Modus in projekt.ini aktualisiert.\n"));
             m_ChatView.update_llama_settings();
+            updateWorkflowButtons(m_WorkflowController->isRunning());
         });
         dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
         dialog->present();
+        if (!m_TooltipsEnabled) {
+            applyTooltipsState(false);
+            Glib::signal_idle().connect_once([this]() { applyTooltipsState(false); });
+        }
     };
 
-    m_ActionManager = std::make_unique<gui::ActionManager>(*this, callbacks, m_VoiceSystemEnabled);
+    m_ActionManager = std::make_unique<gui::ActionManager>(*this, callbacks, m_VoiceSystemEnabled, m_TooltipsEnabled);
 
     setupUI();
     updateToolSensitivities();
@@ -309,6 +372,9 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
                     m_BtnSpeaker.remove_css_class("workflow-running");
                     m_BtnSpeaker.set_tooltip_text(_("Markierten Quelltext oder ab Cursorposition vorlesen"));
                 }
+                if (!m_TooltipsEnabled) {
+                    m_BtnSpeaker.set_has_tooltip(false);
+                }
                 return false;
             });
         }
@@ -327,6 +393,7 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         m_HorizontalPaned.set_position(left_pos);
         m_RightPaned.set_position(right_pos);
         m_EditorChatPaned.set_position(chat_splitter_pos);
+        applyTooltipsState(m_TooltipsEnabled);
         m_Initializing = false;
         return false;
     });
@@ -379,6 +446,41 @@ MainWindow::~MainWindow() {
     core::LogManager::getInstance().clearLogCallback();
 }
 
+void MainWindow::applyTooltipsState(bool enabled) {
+    auto apply_to_widget = [](auto& self, GtkWidget* w, bool en) -> void {
+        if (!w) return;
+
+        if (!en) {
+            gtk_widget_set_has_tooltip(w, FALSE);
+        } else {
+            const char* txt = gtk_widget_get_tooltip_text(w);
+            const char* markup = gtk_widget_get_tooltip_markup(w);
+            if ((txt && txt[0] != '\0') || (markup && markup[0] != '\0')) {
+                gtk_widget_set_has_tooltip(w, TRUE);
+            }
+        }
+
+        for (GtkWidget* child = gtk_widget_get_first_child(w);
+             child != nullptr;
+             child = gtk_widget_get_next_sibling(child)) {
+            self(self, child, en);
+        }
+    };
+
+    if (gobj()) {
+        apply_to_widget(apply_to_widget, GTK_WIDGET(gobj()), enabled);
+    }
+
+    if (auto app = get_application()) {
+        auto win_list = app->get_windows();
+        for (auto* win : win_list) {
+            if (win && win != this && win->gobj()) {
+                apply_to_widget(apply_to_widget, GTK_WIDGET(win->gobj()), enabled);
+            }
+        }
+    }
+}
+
 void MainWindow::logMessage(const std::string& message) {
     auto alive = m_AliveFlag;
     Glib::signal_idle().connect([this, alive, message]() {
@@ -409,6 +511,7 @@ bool MainWindow::on_close_request() {
     config.set("Layout", "LeftSplitter", cleanValue(m_HorizontalPaned.get_position()));
     config.set("Layout", "RightSplitter", cleanValue(m_RightPaned.get_position()));
     config.set("Layout", "ChatSplitter", cleanValue(m_EditorChatPaned.get_position()));
+    config.set("General", "EnableTooltips", m_TooltipsEnabled);
     config.save(iniPath.string());
 
     if (m_EditorView.has_unsaved_tabs()) {
@@ -731,9 +834,15 @@ void MainWindow::setupUI() {
         });
     });
 
-    m_EditorView.signal_tabs_changed().connect(sigc::mem_fun(*this, &MainWindow::updateMenuSensitivites));
+    m_EditorView.signal_tabs_changed().connect([this](bool hasTabs) {
+        updateMenuSensitivites(hasTabs);
+        if (!m_TooltipsEnabled) {
+            applyTooltipsState(false);
+        }
+    });
     updateMenuSensitivites(false);
     updateWorkflowButtons(false);
+    applyTooltipsState(m_TooltipsEnabled);
 }
 
 void MainWindow::updateGitBranchStatus() {
@@ -748,6 +857,9 @@ void MainWindow::updateGitBranchStatus() {
         m_BtnGitBranch.remove_css_class("git-clean");
         if (m_ActionManager) {
             m_ActionManager->updateGitSensitivities(false, false, false);
+        }
+        if (!m_TooltipsEnabled) {
+            m_BtnGitBranch.set_has_tooltip(false);
         }
         return;
     }
@@ -794,6 +906,10 @@ void MainWindow::updateGitBranchStatus() {
     }
     tooltip += _("\n(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)");
     m_BtnGitBranch.set_tooltip_text(tooltip);
+    if (!m_TooltipsEnabled) {
+        m_BtnGitBranch.set_has_tooltip(false);
+    }
+
     bool hasStaged = false;
     for (const auto& f : status.files) {
         if (f.staged) {
@@ -812,6 +928,9 @@ void MainWindow::on_toggle_chat() {
     m_ChatView.set_visible(active);
     m_BtnToggleChat.set_tooltip_text(
         active ? _("KI-Chat-Bereich ausblenden") : _("KI-Chat-Bereich einblenden"));
+    if (!m_TooltipsEnabled) {
+        m_BtnToggleChat.set_has_tooltip(false);
+    }
     logMessage(active ? _("[*] KI-Chat-Fenster geöffnet.\n") : _("[*] KI-Chat-Fenster geschlossen.\n"));
 }
 
@@ -825,6 +944,9 @@ void MainWindow::on_red_flag_clicked() {
 
     m_BtnToggleChat.set_active(true);
     m_BtnToggleChat.set_tooltip_text(_("KI-Chat-Bereich ausblenden"));
+    if (!m_TooltipsEnabled) {
+        m_BtnToggleChat.set_has_tooltip(false);
+    }
     m_ChatView.set_visible(true);
     m_ChatView.show_red_flag_report(report);
 
@@ -877,6 +999,10 @@ void MainWindow::on_tool_undo() {
         return false;
     }, false);
     dialog->present();
+    if (!m_TooltipsEnabled) {
+        applyTooltipsState(false);
+        Glib::signal_idle().connect_once([this]() { applyTooltipsState(false); });
+    }
 }
 
 void MainWindow::on_tool_baseline() {
@@ -894,6 +1020,10 @@ void MainWindow::on_tool_baseline() {
         return false;
     }, false);
     dialog->present();
+    if (!m_TooltipsEnabled) {
+        applyTooltipsState(false);
+        Glib::signal_idle().connect_once([this]() { applyTooltipsState(false); });
+    }
 }
 
 void MainWindow::on_select_audio_device() {
@@ -902,6 +1032,10 @@ void MainWindow::on_select_audio_device() {
     });
     dialog->signal_close_request().connect([dialog]() { delete dialog; return false; }, false);
     dialog->present();
+    if (!m_TooltipsEnabled) {
+        applyTooltipsState(false);
+        Glib::signal_idle().connect_once([this]() { applyTooltipsState(false); });
+    }
 }
 
 void MainWindow::updateMenuSensitivites(bool hasTabs) {
@@ -1027,8 +1161,23 @@ void MainWindow::on_project_new() {
                         m_EditorView.set_project_root(projectPath);
                         m_ChatView.set_project_dir(projectPath);
                         m_ChatView.set_voice_enabled(m_VoiceSystemEnabled, m_VoiceEngine.get());
+
+                        // Tooltip-Einstellung des gewechselten Projekts laden
+                        std::filesystem::path pIni = std::filesystem::path(projectPath) / "projekt.ini";
+                        if (std::filesystem::exists(pIni)) {
+                            IniConfig pCfg;
+                            if (pCfg.load(pIni.string())) {
+                                m_TooltipsEnabled = pCfg.get("General", "EnableTooltips", m_TooltipsEnabled);
+                                if (m_ActionManager) {
+                                    m_ActionManager->setTooltipsEnabled(m_TooltipsEnabled);
+                                }
+                            }
+                        }
+
                         updateToolSensitivities();
                         updateGitBranchStatus();
+                        updateWorkflowButtons(m_WorkflowController->isRunning());
+                        applyTooltipsState(m_TooltipsEnabled);
 
                         m_EditorView.open_file(m_ProjectManager.getRequirementsPath());
                     }
@@ -1063,8 +1212,23 @@ void MainWindow::on_project_switch() {
                         m_FileExplorer.set_root_path(projectPath);
                         m_EditorView.set_project_root(projectPath);
                         m_ChatView.set_project_dir(projectPath);
+
+                        // Tooltip-Einstellung des gewechselten Projekts laden
+                        std::filesystem::path pIni = std::filesystem::path(projectPath) / "projekt.ini";
+                        if (std::filesystem::exists(pIni)) {
+                            IniConfig pCfg;
+                            if (pCfg.load(pIni.string())) {
+                                m_TooltipsEnabled = pCfg.get("General", "EnableTooltips", m_TooltipsEnabled);
+                                if (m_ActionManager) {
+                                    m_ActionManager->setTooltipsEnabled(m_TooltipsEnabled);
+                                }
+                            }
+                        }
+
                         updateToolSensitivities();
                         updateGitBranchStatus();
+                        updateWorkflowButtons(m_WorkflowController->isRunning());
+                        applyTooltipsState(m_TooltipsEnabled);
                     }
                 }
             } catch (const Glib::Error& err) {
@@ -1102,14 +1266,33 @@ bool MainWindow::checkOrchestratorStatus() {
         m_BtnRedFlag.set_tooltip_text(_("Keine Rote Fahne aktiv"));
     }
 
+    if (!m_TooltipsEnabled) {
+        m_BtnRedFlag.set_has_tooltip(false);
+    }
+
     if (++m_GitCheckCounter % 4 == 0) {
         updateGitBranchStatus();
+    }
+
+    if (!m_TooltipsEnabled) {
+        applyTooltipsState(false);
     }
 
     return true;
 }
 
 void MainWindow::updateWorkflowButtons(bool isRunning) {
+    auto iniPath = ConfigManager::getConfigFile();
+    IniConfig config;
+    config.load(iniPath.string());
+
+    std::string artReq = config.get("Commands", "ArtRequirements", "docs/requirements.txt");
+    std::string artTask = config.get("Commands", "ArtTask", "docs/newtask.txt");
+    std::string artMgr = config.get("Commands", "ArtManager", "docs/manager_concept.md");
+    std::string artDev = config.get("Commands", "ArtDeveloper", "docs/developer_concept.md");
+    std::string artTest = config.get("Commands", "ArtTest", "docs/test_concept.md");
+    std::string artDoc = config.get("Commands", "ArtDoc", "docs/documentation.pdf");
+
     if (isRunning) {
         m_BtnOrchestrator.set_label(_("Aufgabe stoppen"));
         m_BtnOrchestrator.set_tooltip_text(_("Laufenden Orchestrator-Workflow stoppen und abbrechen"));
@@ -1127,26 +1310,64 @@ void MainWindow::updateWorkflowButtons(bool isRunning) {
     } else {
         m_BtnOrchestrator.set_label(_("Aufgabe starten"));
         m_BtnOrchestrator.set_tooltip_text(
-            _("Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via Orchestrator"));
+            Glib::ustring::compose(
+                _("Einzelaufgabe ausführen\n• Input:  %1, Quellcode (src/, include/)\n• Output: Modifizierter Quellcode, Backup (.orchestrator/bck/)"),
+                artTask
+            )
+        );
         m_BtnOrchestrator.set_sensitive(true);
+
+        m_BtnManager.set_label(_("Architekt"));
         m_BtnManager.set_sensitive(true);
         m_BtnManager.set_tooltip_text(
-            _("Startet den Architekten zur Konzeption und Etappenplanung (docs/manager_concept.md)"));
+            Glib::ustring::compose(
+                _("Architektur- & Etappenplanung\n• Input:  %1\n• Output: %2"),
+                artReq, artMgr
+            )
+        );
+
+        m_BtnDeveloper.set_label(_("Developer"));
         m_BtnDeveloper.set_sensitive(true);
         m_BtnDeveloper.set_tooltip_text(
-            _("Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts"));
+            Glib::ustring::compose(
+                _("C++ Implementierung der Architektur\n• Input:  %1, bestehender Quellcode\n• Output: Quellcode (src/, include/), %2"),
+                artMgr, artDev
+            )
+        );
+
+        m_BtnTester.set_label(_("Tester"));
         m_BtnTester.set_sensitive(true);
         m_BtnTester.set_tooltip_text(
-            _("Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)"));
+            Glib::ustring::compose(
+                _("Qualitätssicherung & Sicherheitsaudit\n• Input:  Quellcode (src/, include/), Makefile\n• Output: %1"),
+                artTest
+            )
+        );
+
+        m_BtnDoc.set_label(_("Dokumenter"));
         m_BtnDoc.set_sensitive(true);
         m_BtnDoc.set_tooltip_text(
-            _("Generiert die technische Projektdokumentation (docs/documentation.pdf)"));
+            Glib::ustring::compose(
+                _("Technische Projektdokumentation\n• Input:  %1, %2, %3, Quellcode\n• Output: %4"),
+                artMgr, artDev, artTest, artDoc
+            )
+        );
+
+        m_BtnLoop.set_label(_("Autonomer Loop"));
         m_BtnLoop.set_sensitive(true);
         m_BtnLoop.set_tooltip_text(
-            _("Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)"));
+            Glib::ustring::compose(
+                _("Autonomer Entwicklungs- & Reparaturzyklus\n• Input:  %1, %2, bestehender Quellcode\n• Output: Validierter Quellcode, %3, %4, %5"),
+                artTask, artMgr, artDev, artTest, artDoc
+            )
+        );
     }
     if (m_ActionManager) {
         m_ActionManager->updateWorkflowSensitivities(isRunning);
+    }
+
+    if (!m_TooltipsEnabled) {
+        applyTooltipsState(false);
     }
 
     m_BtnOrchestrator.remove_css_class("workflow-running");

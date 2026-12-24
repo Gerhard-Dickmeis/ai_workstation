@@ -31,6 +31,7 @@ private:
     void updateWorkflowButtons(bool isRunning);
     void updateGitBranchStatus();
     bool checkOrchestratorStatus();
+    void applyTooltipsState(bool enabled);
 
     void on_toggle_chat();
     void on_red_flag_clicked();
@@ -98,5 +99,6 @@ private:
     int m_GitCheckCounter{0};
 
     bool m_VoiceSystemEnabled{false};
+    bool m_TooltipsEnabled{true};
     std::unique_ptr<ai::voice::VoiceEngine> m_VoiceEngine;
 };

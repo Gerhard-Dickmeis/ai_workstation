@@ -12,6 +12,7 @@
 #include <map>
 #include <sstream>
 #include <algorithm>
+#include <locale>
 
 /**
  * @class IniConfig
@@ -109,6 +110,7 @@ public:
             for (const auto& el : secIt->elements) {
                 if (el.type == Element::KEY_VALUE && el.key == key) {
                     std::stringstream ss(el.value);
+                    ss.imbue(std::locale::classic());
                     T val;
                     return (ss >> val) ? val : defaultValue;
                 }
@@ -127,8 +129,9 @@ public:
     template <typename T>
     void set(const std::string& section, const std::string& key, const T& value) {
         std::stringstream ss;
+        ss.imbue(std::locale::classic());
         ss << value;
-        
+
         auto secIt = std::find_if(sections_.begin(), sections_.end(), [&section](const Section& s) {
             return s.name == section;
         });
@@ -148,14 +151,14 @@ public:
                 return;
             }
         }
-        
+
         // Wenn Key neu ist, hängen wir ihn sauber an die Sektion an
         Element newEl;
         newEl.type = Element::KEY_VALUE;
         newEl.rawLine = "";
         newEl.key = key;
         newEl.value = ss.str();
-        
+
         targetSec->elements.push_back(newEl);
     }
 
@@ -177,6 +180,7 @@ public:
             for (const auto& el : secIt->elements) {
                 if (el.type == Element::KEY_VALUE && el.key == key) {
                     std::stringstream ss(el.value);
+                    ss.imbue(std::locale::classic());
                     T val;
                     if (ss >> val) {
                         value = val;
@@ -221,5 +225,44 @@ private:
      */
     std::string trim(const std::string& str) const;
 };
+
+// Spezialisierung für bool zur robusten Behandlung von true/false/1/0
+template <>
+inline bool IniConfig::get<bool>(const std::string& section, const std::string& key, const bool& defaultValue) const {
+    std::string val = get(section, key, "");
+    if (val.empty()) return defaultValue;
+    std::string lower = trim(val);
+    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) {
+        return static_cast<char>(::tolower(c));
+    });
+    if (lower == "true" || lower == "1" || lower == "yes" || lower == "on") return true;
+    if (lower == "false" || lower == "0" || lower == "no" || lower == "off") return false;
+    return defaultValue;
+}
+
+template <>
+inline void IniConfig::set<bool>(const std::string& section, const std::string& key, const bool& value) {
+    set(section, key, std::string(value ? "true" : "false"));
+}
+
+template <>
+inline bool IniConfig::getParameter<bool>(const std::string& section, const std::string& key, bool& value) const {
+    std::string val;
+    if (getParameter(section, key, val)) {
+        std::string lower = trim(val);
+        std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) {
+            return static_cast<char>(::tolower(c));
+        });
+        if (lower == "true" || lower == "1" || lower == "yes" || lower == "on") {
+            value = true;
+            return true;
+        }
+        if (lower == "false" || lower == "0" || lower == "no" || lower == "off") {
+            value = false;
+            return true;
+        }
+    }
+    return false;
+}
 
 #endif // INICONFIG_HPP

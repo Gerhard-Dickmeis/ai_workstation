@@ -49,6 +49,7 @@ struct ActionCallbacks {
     std::function<void()> on_wf_loop;          ///< Callback zum Ausführen der automatisierten Workflow-Schleife.
 
     // --- Werkzeug-Aktionen ---
+    std::function<void(bool)> on_tool_toggle_tooltips; ///< Callback zum Umschalten der Tooltips (aktiviert/deaktiviert).
     std::function<void()> on_tool_undo;              ///< Callback zum Öffnen der Undo-Verwaltung.
     std::function<void()> on_tool_baseline;          ///< Callback zum Erstellen einer Baseline.
     std::function<void()> on_tool_shell;             ///< Callback zum Öffnen der integrierten Shell / des Terminals.
@@ -93,8 +94,9 @@ public:
      * @param parentWindow Referenz auf das Hauptfenster, an dem Aktionen und Shortcuts registriert werden.
      * @param callbacks Struktur mit allen auszuführenden Callback-Funktionen.
      * @param voiceEnabled Gibt an, ob die Sprachsteuerung initial aktiviert ist.
+     * @param tooltipsEnabled Gibt an, ob Tooltips initial aktiviert sind.
      */
-    ActionManager(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled);
+    ActionManager(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled, bool tooltipsEnabled);
 
     /**
      * @brief Liefert das erzeugte Menümodell zurück.
@@ -131,8 +133,14 @@ public:
      */
     void updateGitSensitivities(bool isRepo, bool hasStaged, bool hasChanges);
 
+    /**
+     * @brief Aktualisiert den Zustand der Tooltip-Aktion im Menü.
+     * @param enabled Neuer Zustand der Tooltips.
+     */
+    void setTooltipsEnabled(bool enabled);
+
 private:
-    void createActions(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled);
+    void createActions(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled, bool tooltipsEnabled);
     void setupShortcuts(Gtk::Window& parentWindow);
     void buildMenu();
 
@@ -157,6 +165,7 @@ private:
     Glib::RefPtr<Gio::SimpleAction> m_ActionWfDocumenter;
 
     // Aktionen mit dynamischer Aktivierung (Build & Ausführung & Tools)
+    Glib::RefPtr<Gio::SimpleAction> m_ActionTooltips;
     Glib::RefPtr<Gio::SimpleAction> m_ActionToolUndo;
     Glib::RefPtr<Gio::SimpleAction> m_ActionToolBaseline;
     Glib::RefPtr<Gio::SimpleAction> m_ActionMakeClean;
