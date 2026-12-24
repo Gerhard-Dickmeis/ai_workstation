@@ -352,11 +352,11 @@ void GitPanel::set_repo_path(const std::string& repoPath) {
 
 void GitPanel::init_repo() {
     if (m_git_controller.initRepo()) {
-        core::LogManager::getInstance().logInfo("Git-Repository erfolgreich initialisiert in: " + m_git_controller.getRepoPath());
+        core::LogManager::getInstance().logInfo(_("Git-Repository erfolgreich initialisiert in: ") + m_git_controller.getRepoPath());
         refresh();
         m_signal_git_changed.emit();
     } else {
-        core::LogManager::getInstance().logError("Initialisierung des Git-Repositories fehlgeschlagen.");
+        core::LogManager::getInstance().logError(_("Initialisierung des Git-Repositories fehlgeschlagen."));
         m_lbl_status.set_text(_("Fehler bei 'git init'!"));
     }
 }
@@ -402,7 +402,7 @@ void GitPanel::generate_ai_commit_message() {
     }
 
     if (diff.size() > 12000) {
-        diff = diff.substr(0, 12000) + "\n... [Diff gekürzt]";
+        diff = diff.substr(0, 12000) + _("\n... [Diff gekürzt]");
     }
 
     m_btn_ai_msg.set_sensitive(false);
@@ -432,7 +432,7 @@ void GitPanel::generate_ai_commit_message() {
                 "Antworte AUSSCHLIESSLICH mit der einzeiligen oder maximal dreizeiligen Commit-Message ohne Anführungszeichen, "
                 "ohne Markdown-Backticks und ohne jede weitere Erklärung.";
 
-            std::string prompt = "Erstelle die Commit-Message basierend auf diesem Diff:\n\n" + diff;
+            std::string prompt = _("Erstelle die Commit-Message basierend auf diesem Diff:\n\n") + diff;
             std::string response = client.generateContent(prompt, systemPrompt);
 
             auto trim = [](std::string& s) {
@@ -457,7 +457,7 @@ void GitPanel::generate_ai_commit_message() {
                 m_btn_ai_msg.set_sensitive(true);
                 update_commit_sensitivity();
                 m_lbl_status.set_text(_("✓ KI-Vorschlag eingefügt."));
-                core::LogManager::getInstance().logInfo("KI-Commit-Message generiert: " + response);
+                core::LogManager::getInstance().logInfo(_("KI-Commit-Message generiert: ") + response);
                 return false;
             });
         } catch (const std::exception& e) {
@@ -465,7 +465,7 @@ void GitPanel::generate_ai_commit_message() {
             Glib::signal_idle().connect([this, err]() {
                 m_btn_ai_msg.set_sensitive(true);
                 m_lbl_status.set_text(_("Fehler bei KI-Generierung."));
-                core::LogManager::getInstance().logWarning("KI-Commit-Message Fehler: " + err);
+                core::LogManager::getInstance().logWarning(_("KI-Commit-Message Fehler: ") + err);
                 return false;
             });
         }
@@ -559,11 +559,11 @@ void GitPanel::refresh() {
             sync_text += "↓" + std::to_string(status.behind);
         }
         m_lbl_sync_info.set_text(sync_text);
-        m_lbl_sync_info.set_tooltip_text("Commits: " + std::to_string(status.ahead) + " voraus (ahead), " +
-                                         std::to_string(status.behind) + " hinterher (behind)");
+        m_lbl_sync_info.set_tooltip_text(_("Commits: ") + std::to_string(status.ahead) + _(" voraus, ") +
+                                         std::to_string(status.behind) + _(" hinterher"));
     } else if (!status.upstream_branch.empty()) {
         m_lbl_sync_info.set_text(_("✓ Sync"));
-        m_lbl_sync_info.set_tooltip_text("Branch ist synchron mit " + status.upstream_branch);
+        m_lbl_sync_info.set_tooltip_text(_("Branch ist synchron mit ") + status.upstream_branch);
     } else {
         m_lbl_sync_info.set_text(_("Lokal"));
         m_lbl_sync_info.set_tooltip_text(_("Kein Upstream-Tracking eingerichtet."));
@@ -642,12 +642,12 @@ void GitPanel::on_branch_selected() {
         std::string target = chosen_branch.raw();
 
         if (m_git_controller.checkoutBranch(target)) {
-            core::LogManager::getInstance().logInfo("Auf Git-Branch gewechselt: " + target);
-            m_lbl_status.set_text("Branch: " + target);
+            core::LogManager::getInstance().logInfo(_("Auf Git-Branch gewechselt: ") + target);
+            m_lbl_status.set_text(_("Branch: ") + target);
             refresh();
             m_signal_git_changed.emit();
         } else {
-            core::LogManager::getInstance().logError("Fehler beim Wechseln auf Branch '" + target + "'. Möglicherweise ungespeicherte Konflikte vorhanden.");
+            core::LogManager::getInstance().logError(_("Fehler beim Wechseln auf Branch '") + target + _("'. Möglicherweise ungespeicherte Konflikte vorhanden."));
             m_lbl_status.set_text(_("Fehler beim Branch-Wechsel!"));
             refresh();
         }
@@ -706,14 +706,15 @@ void GitPanel::on_new_branch_clicked() {
         if (!name.empty()) {
             bool checkout = chk_checkout->get_active();
             if (m_git_controller.createBranch(name, checkout)) {
-                core::LogManager::getInstance().logInfo("Branch '" + name + "' erfolgreich erstellt" +
-                                                        (checkout ? " und ausgecheckt." : "."));
+                core::LogManager::getInstance().logInfo(
+                    _("Branch '") + name + _("' erfolgreich erstellt") + (checkout ? _(" und ausgecheckt.") : ".")
+                );
                 Glib::signal_idle().connect_once([this]() {
                     refresh();
                     m_signal_git_changed.emit();
                 });
             } else {
-                core::LogManager::getInstance().logError("Fehler beim Erstellen des Branches '" + name + "'.");
+                core::LogManager::getInstance().logError(_("Fehler beim Erstellen des Branches '") + name + _("'."));
             }
         }
         dialog->close();
@@ -740,10 +741,10 @@ void GitPanel::on_fetch_clicked() {
         Glib::signal_idle().connect([this, ok, out]() {
             set_remote_buttons_sensitive(true);
             if (ok) {
-                core::LogManager::getInstance().logInfo("Git Fetch erfolgreich ausgeführt.\n" + out);
+                core::LogManager::getInstance().logInfo(_("Git Fetch erfolgreich ausgeführt.\n") + out);
                 m_lbl_status.set_text(_("✓ Fetch erfolgreich."));
             } else {
-                core::LogManager::getInstance().logWarning("Git Fetch fehlgeschlagen:\n" + out);
+                core::LogManager::getInstance().logWarning(_("Git Fetch fehlgeschlagen:\n") + out);
                 m_lbl_status.set_text(_("Fehler bei Fetch."));
             }
             refresh();
@@ -763,10 +764,10 @@ void GitPanel::on_pull_clicked() {
         Glib::signal_idle().connect([this, ok, out]() {
             set_remote_buttons_sensitive(true);
             if (ok) {
-                core::LogManager::getInstance().logInfo("Git Pull erfolgreich ausgeführt.\n" + out);
+                core::LogManager::getInstance().logInfo(_("Git Pull erfolgreich ausgeführt.\n") + out);
                 m_lbl_status.set_text(_("✓ Pull erfolgreich."));
             } else {
-                core::LogManager::getInstance().logWarning("Git Pull fehlgeschlagen:\n" + out);
+                core::LogManager::getInstance().logWarning(_("Git Pull fehlgeschlagen:\n") + out);
                 m_lbl_status.set_text(_("Fehler bei Pull."));
             }
             refresh();
@@ -786,10 +787,10 @@ void GitPanel::on_push_clicked() {
         Glib::signal_idle().connect([this, ok, out]() {
             set_remote_buttons_sensitive(true);
             if (ok) {
-                core::LogManager::getInstance().logInfo("Git Push erfolgreich ausgeführt.\n" + out);
+                core::LogManager::getInstance().logInfo(_("Git Push erfolgreich ausgeführt.\n") + out);
                 m_lbl_status.set_text(_("✓ Push erfolgreich."));
             } else {
-                core::LogManager::getInstance().logWarning("Git Push fehlgeschlagen:\n" + out);
+                core::LogManager::getInstance().logWarning(_("Git Push fehlgeschlagen:\n") + out);
                 m_lbl_status.set_text(_("Fehler bei Push."));
             }
             refresh();

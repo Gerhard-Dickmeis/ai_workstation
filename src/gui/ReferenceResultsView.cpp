@@ -28,20 +28,20 @@ namespace gui {
 namespace {
 
 /**
- * @brief Wandelt das Enum ReferenceKind in eine lesbare deutsche Beschreibung um.
+ * @brief Wandelt das Enum ReferenceKind in eine lesbare Beschreibung um.
  * @param[in] kind Referenztyp.
  * @return Textuelle Beschreibung als std::string.
  */
 std::string reference_kind_to_string(ReferenceKind kind) {
     switch (kind) {
-        case ReferenceKind::Declaration: return "Deklaration";
-        case ReferenceKind::Definition:  return "Definition";
-        case ReferenceKind::Call:        return "Aufruf";
-        case ReferenceKind::TypeRef:     return "Typverwendung";
-        case ReferenceKind::Read:        return "Lesend";
-        case ReferenceKind::Write:       return "Schreibend";
+        case ReferenceKind::Declaration: return _("Deklaration");
+        case ReferenceKind::Definition:  return _("Definition");
+        case ReferenceKind::Call:        return _("Aufruf");
+        case ReferenceKind::TypeRef:     return _("Typverwendung");
+        case ReferenceKind::Read:        return _("Lesend");
+        case ReferenceKind::Write:       return _("Schreibend");
         case ReferenceKind::Other:
-        default:                         return "Referenz";
+        default:                         return _("Referenz");
     }
 }
 
@@ -87,7 +87,7 @@ ReferenceResultsView::ReferenceResultsView()
 
     // Spalte 1: Symbol / Position
     auto renderer_loc = Gtk::manage(new Gtk::CellRendererText());
-    int col_loc_idx = m_TreeView.append_column("Position / Datei", *renderer_loc);
+    int col_loc_idx = m_TreeView.append_column(_("Position / Datei"), *renderer_loc);
     m_ColLocation = m_TreeView.get_column(col_loc_idx - 1);
     if (m_ColLocation) {
         m_ColLocation->set_resizable(true);
@@ -107,7 +107,7 @@ ReferenceResultsView::ReferenceResultsView()
 
     // Spalte 2: Art des Vorkommens
     auto renderer_kind = Gtk::manage(new Gtk::CellRendererText());
-    int col_kind_idx = m_TreeView.append_column("Art", *renderer_kind);
+    int col_kind_idx = m_TreeView.append_column(_("Art"), *renderer_kind);
     m_ColKind = m_TreeView.get_column(col_kind_idx - 1);
     if (m_ColKind) {
         m_ColKind->set_resizable(true);
@@ -126,7 +126,7 @@ ReferenceResultsView::ReferenceResultsView()
     // Spalte 3: Code-Vorschau
     auto renderer_preview = Gtk::manage(new Gtk::CellRendererText());
     renderer_preview->property_family() = "Monospace";
-    int col_prev_idx = m_TreeView.append_column("Code-Ausschnitt", *renderer_preview);
+    int col_prev_idx = m_TreeView.append_column(_("Code-Ausschnitt"), *renderer_preview);
     m_ColPreview = m_TreeView.get_column(col_prev_idx - 1);
     if (m_ColPreview) {
         m_ColPreview->set_resizable(true);
@@ -204,14 +204,18 @@ void ReferenceResultsView::activate_selected_row() {
 void ReferenceResultsView::set_results(const ReferenceSearchResult& results) {
     m_TreeModel->clear();
 
-    std::string sym = results.symbol_name.empty() ? "Symbol" : Glib::Markup::escape_text(results.symbol_name);
+    std::string sym = results.symbol_name.empty() ? _("Symbol") : Glib::Markup::escape_text(results.symbol_name);
     if (results.references.empty()) {
-        m_TitleLabel.set_markup("Keine Referenzen für ’<b>" + sym + "</b>’ gefunden.");
+        m_TitleLabel.set_markup(Glib::ustring::compose(_("Keine Referenzen für ’<b>%1</b>’ gefunden."), sym));
         set_visible(true);
         return;
     }
 
-    m_TitleLabel.set_markup("<b>" + std::to_string(results.references.size()) + "</b> Referenz(en) für ’<b>" + sym + "</b>’");
+    m_TitleLabel.set_markup(Glib::ustring::compose(
+        _("<b>%1</b> Referenz(en) für ’<b>%2</b>’"),
+        results.references.size(),
+        sym
+    ));
 
     // Anzahl der Treffer je Datei vorab ermitteln
     std::unordered_map<std::string, size_t> file_counts;
@@ -231,7 +235,7 @@ void ReferenceResultsView::set_results(const ReferenceSearchResult& results) {
             std::filesystem::path p(ref.file_path);
             std::string filename = p.filename().string();
             size_t count = file_counts[ref.file_path];
-            row[m_Columns.m_col_location] = filename + " (" + std::to_string(count) + " Treffer)";
+            row[m_Columns.m_col_location] = Glib::ustring::compose(_("%1 (%2 Treffer)"), filename, count);
             row[m_Columns.m_col_kind] = "";
             row[m_Columns.m_col_preview] = ref.file_path;
             row[m_Columns.m_col_filepath] = ref.file_path;
@@ -243,7 +247,7 @@ void ReferenceResultsView::set_results(const ReferenceSearchResult& results) {
         // Treffer als Kindknoten der aktuellen Datei anhängen
         auto child_iter = m_TreeModel->append(file_group_iter->children());
         auto row = *child_iter;
-        row[m_Columns.m_col_location] = "Zeile " + std::to_string(ref.line) + ", Spalte " + std::to_string(ref.column);
+        row[m_Columns.m_col_location] = Glib::ustring::compose(_("Zeile %1, Spalte %2"), ref.line, ref.column);
         row[m_Columns.m_col_kind] = reference_kind_to_string(ref.kind);
         row[m_Columns.m_col_preview] = ref.line_preview;
         row[m_Columns.m_col_filepath] = ref.file_path;

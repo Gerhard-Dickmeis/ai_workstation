@@ -1,17 +1,14 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the PACKAGE package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+# English translations for AI Engineering Workstation.
+# Copyright (C) 2026
 #
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: ai_workstation 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 18:37+0100\n"
-"PO-Revision-Date: 2026-12-10 18:49+0100\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
+"POT-Creation-Date: 2026-12-17 11:55+0100\n"
+"PO-Revision-Date: 2026-12-17 14:00+0100\n"
+"Last-Translator: Gerhard Dickmeis\n"
+"Language-Team: English\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -217,8 +214,8 @@ msgstr "Pull (⬇)\tCtrl+Alt+L"
 msgid "Push (⬆)\tCtrl+Alt+P"
 msgstr "Push (⬆)\tCtrl+Alt+P"
 
-#: src/gui/ActionManager.cpp:195 src/gui/FileExplorer.cpp:114
-#: src/gui/MainWindow.cpp:591
+#: src/gui/ActionManager.cpp:195 src/gui/MainWindow.cpp:591
+#: src/gui/FileExplorer.cpp:114
 msgid "Git"
 msgstr "Git"
 
@@ -238,226 +235,382 @@ msgstr "Settings..."
 msgid "Hilfe"
 msgstr "Help"
 
-#: src/gui/ChatView.cpp:197
-msgid "↩ Rollback"
-msgstr "↩ Rollback"
+#: src/gui/MainWindow.cpp:28
+msgid "AI Engineering Workstation"
+msgstr "AI Engineering Workstation"
 
-#: src/gui/ChatView.cpp:198 src/gui/ChatView.cpp:637
-msgid "Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine Sicherung vorhanden)"
-msgstr "Restores source code to state before last AI modification (no backup available)"
+#: src/gui/MainWindow.cpp:122
+msgid "[*] Datei gespeichert.\n"
+msgstr "[*] File saved.\n"
 
-#: src/gui/ChatView.cpp:204
-msgid "🗑 Verlauf leeren"
-msgstr "🗑 Clear History"
+#: src/gui/MainWindow.cpp:206 src/gui/MainWindow.cpp:522
+#: src/gui/MainWindow.cpp:528
+msgid "Mikrofon-Diktat an Cursorposition im Quelltext starten"
+msgstr "Start microphone dictation at cursor position in source code"
 
-#: src/gui/ChatView.cpp:205
-msgid "Löscht den Chatverlauf und verschiebt die Sitzung in den Papierkorb"
-msgstr "Clears chat history and moves session to trash"
+#: src/gui/MainWindow.cpp:207 src/gui/MainWindow.cpp:306
+#: src/gui/MainWindow.cpp:564
+msgid "Markierten Quelltext oder ab Cursorposition vorlesen"
+msgstr "Read selected source code or text from cursor position aloud"
 
-#: src/gui/ChatView.cpp:210
-msgid "Kontext anhängen"
-msgstr "Append Context"
+#: src/gui/MainWindow.cpp:260
+msgid ""
+"AI Engineering Workstation\n"
+"Autor: Gerhard Dickmeis\n"
+"\n"
+"Modulare C++/GTKmm 4 Entwicklungsumgebung für KI-Agenten und interaktive "
+"Sitzungen.\n"
+"\n"
+msgstr ""
+"AI Engineering Workstation\n"
+"Author: Gerhard Dickmeis\n"
+"\n"
+"Modular C++/GTKmm 4 development environment for AI agents and interactive "
+"sessions.\n"
+"\n"
 
-#: src/gui/ChatView.cpp:211
-msgid "Hängt den Quellcode der aktuell im Editor aktiven Datei an jede Anfrage an"
-msgstr "Appends the source code of the active editor file to every prompt"
+#: src/gui/MainWindow.cpp:276
+msgid "[*] Einstellungen und Orchestrator-Modus in projekt.ini aktualisiert.\n"
+msgstr "[*] Settings and orchestrator mode updated in projekt.ini.\n"
 
-#: src/gui/ChatView.cpp:216
-msgid "Lokales Llama"
-msgstr "Local Llama"
+#: src/gui/MainWindow.cpp:303
+msgid "Sprachausgabe stoppen (Vorlesen läuft...)"
+msgstr "Stop speech output (reading in progress...)"
 
-#: src/gui/ChatView.cpp:217 src/gui/ChatView.cpp:445
-msgid "Lokales LLaMA-Modell (Ollama) anstelle von Google Gemini verwenden"
-msgstr "Use local LLaMA model (Ollama) instead of Google Gemini"
+#: src/gui/MainWindow.cpp:316
+msgid "[*] Rote-Fahne-Auflösung übermittelt: Option %1%2\n"
+msgstr "[*] Red flag resolution transmitted: Option %1%2\n"
 
-#: src/gui/ChatView.cpp:234 src/gui/ChatView.cpp:241
-msgid "Spracheingabe per Mikrofon in das Chat-Eingabefeld starten"
-msgstr "Start microphone voice input into chat field"
+#: src/gui/MainWindow.cpp:318
+msgid " | Hinweis: %1"
+msgstr " | Hint: %1"
 
-#: src/gui/ChatView.cpp:255
-msgid "Spracheingabe stoppen (Aufnahme aktiv...)"
-msgstr "Stop voice input (recording active...)"
+#: src/gui/MainWindow.cpp:470 src/gui/MainWindow.cpp:1124
+msgid "Aufgabe starten"
+msgstr "Start Task"
 
-#: src/gui/ChatView.cpp:289
-msgid "Chat-Verlauf (Read-Only Editor: Text frei selektier- und mit Strg+C kopierbar)"
-msgstr "Chat History (Read-only editor: text selectable and copyable with Ctrl+C)"
+#: src/gui/MainWindow.cpp:484
+msgid "🚩 Rote Fahne: Data benötigt Rücksprache"
+msgstr "🚩 Red Flag: Data requires consultation"
 
-#: src/gui/ChatView.cpp:299
-msgid "✓ Änderungen in Quellcode übernehmen"
-msgstr "✓ Apply Changes to Source Code"
+#: src/gui/MainWindow.cpp:486 src/gui/MainWindow.cpp:1095
+msgid ""
+"🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im "
+"Chat zu öffnen"
+msgstr ""
+"🚩 Red flag active: Data requires consultation! Click to open situation "
+"report in chat"
 
-#: src/gui/ChatView.cpp:301
-msgid "Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und aktualisiert den Editor"
-msgstr "Writes AI-generated file blocks directly to project and refreshes editor"
+#: src/gui/MainWindow.cpp:490
+msgid "KI-Chat"
+msgstr "AI Chat"
 
-#: src/gui/ChatView.cpp:313
-msgid "[1] Mit Hinweis wiederholen"
-msgstr "[1] Retry with Hint"
+#: src/gui/MainWindow.cpp:492 src/gui/MainWindow.cpp:810
+msgid "KI-Chat-Bereich einblenden"
+msgstr "Show AI Chat Pane"
 
-#: src/gui/ChatView.cpp:314
-msgid "Setzt den Prompt auf 'Hinweis: ' – gib im Eingabefeld eine Instruktion zur Lösung ein"
-msgstr "Sets prompt to 'Hint: ' – enter instructions for resolution in the input field"
+#: src/gui/MainWindow.cpp:497 src/gui/MainWindow.cpp:740
+msgid "⎇ (kein Git)"
+msgstr "⎇ (no git)"
 
-#: src/gui/ChatView.cpp:321
-msgid "[2] Schritt überspringen"
-msgstr "[2] Skip Step"
+#: src/gui/MainWindow.cpp:499
+msgid ""
+"Git-Repository-Status und aktiver Branch (Klicken zum Öffnen des Git-Panels)"
+msgstr "Git repository status and active branch (Click to open Git panel)"
 
-#: src/gui/ChatView.cpp:322
-msgid "Überspringt die aktuelle Etappe und setzt die Arbeit mit dem nächsten Teilschritt fort"
-msgstr "Skips current stage and continues work with the next step"
+#: src/gui/MainWindow.cpp:508
+msgid ""
+"[Git] Repository: %1\n"
+"      Branch: %2%3, Geänderte Dateien: %4\n"
+msgstr ""
+"[Git] Repository: %1\n"
+"      Branch: %2%3, Modified files: %4\n"
 
-#: src/gui/ChatView.cpp:326 src/gui/ChatView.cpp:337 src/gui/ChatView.cpp:566
-#: src/gui/ChatView.cpp:704 src/gui/ChatView.cpp:735 src/gui/ChatView.cpp:913
-msgid "Du"
-msgstr "You"
+#: src/gui/MainWindow.cpp:511
+msgid " (Upstream: %1)"
+msgstr " (Upstream: %1)"
 
-#: src/gui/ChatView.cpp:326
-msgid "[2] Diesen Teilschritt überspringen"
-msgstr "[2] Skip this step"
+#: src/gui/MainWindow.cpp:515
+msgid "[Git] Aktuelles Verzeichnis ist kein Git-Repository.\n"
+msgstr "[Git] Current directory is not a Git repository.\n"
 
-#: src/gui/ChatView.cpp:332
-msgid "[3] Rollback"
-msgstr "[3] Rollback"
+#: src/gui/MainWindow.cpp:529
+msgid "[Voice] Diktat beendet.\n"
+msgstr "[Voice] Dictation finished.\n"
 
-#: src/gui/ChatView.cpp:333
-msgid "Verwirft alle Änderungen dieses Teilschritts und stellt den vorherigen Sicherungspunkt wieder her"
-msgstr "Discards all changes of this step and restores previous checkpoint"
+#: src/gui/MainWindow.cpp:533 src/gui/MainWindow.cpp:1242
+msgid "[Voice] Kein aktiver Editor-Tab für Diktat.\n"
+msgstr "[Voice] No active editor tab for dictation.\n"
 
-#: src/gui/ChatView.cpp:337
-msgid "[3] Rollback zum vorherigen Checkpoint"
-msgstr "[3] Rollback to previous checkpoint"
+#: src/gui/MainWindow.cpp:556
+msgid "Mikrofon-Diktat beenden (Sprachaufnahme läuft...)"
+msgstr "Stop microphone dictation (recording in progress...)"
 
-#: src/gui/ChatView.cpp:358
-msgid "Prompt-Eingabe (Strg+V für Zwischenablage-Bilder, Drag-and-Drop für Dateien unterstützt)"
-msgstr "Prompt Input (Ctrl+V for clipboard images, drag-and-drop for files supported)"
+#: src/gui/MainWindow.cpp:557
+msgid "[Voice] Diktat im Editor gestartet...\n"
+msgstr "[Voice] Editor dictation started...\n"
 
-#: src/gui/ChatView.cpp:365
-msgid "Senden ➤"
-msgstr "Send ➤"
+#: src/gui/MainWindow.cpp:586
+msgid "Dateien"
+msgstr "Files"
 
-#: src/gui/ChatView.cpp:366 src/gui/ChatView.cpp:815 src/gui/ChatView.cpp:832
-msgid "Prompt an das KI-Modell absenden"
-msgstr "Send prompt to AI model"
+#: src/gui/MainWindow.cpp:587
+msgid "Projekt-Dateibaum und Dateiverwaltung"
+msgstr "Project file tree and file management"
 
-#: src/gui/ChatView.cpp:440
-msgid "Keine [Llama]-Einstellung in der projekt.ini vorhanden"
-msgstr "No [Llama] configuration found in projekt.ini"
+#: src/gui/MainWindow.cpp:592
+msgid ""
+"Git-Versionskontrolle: Staging, Commits, Branches und Remote-Synchronisation "
+"(Strg+Alt+G)"
+msgstr ""
+"Git Version Control: staging, commits, branches and remote sync (Ctrl+Alt+G)"
 
-#: src/gui/ChatView.cpp:454
-msgid "Automatische Sprachausgabe: Aktiviert (Klicken zum Stummschalten)"
-msgstr "Automatic Speech Output: Enabled (Click to mute)"
+#: src/gui/MainWindow.cpp:688
+msgid "[*] Editor für Datei neu geladen: %1\n"
+msgstr "[*] Editor reloaded for file: %1\n"
 
-#: src/gui/ChatView.cpp:457
-msgid "Automatische Sprachausgabe: Stummgeschaltet (Klicken zum Aktivieren)"
-msgstr "Automatic Speech Output: Muted (Click to enable)"
+#: src/gui/MainWindow.cpp:698
+msgid "[*] KI-Code-Vorschlag in aktiven Editor übernommen.\n"
+msgstr "[*] AI code suggestion applied to active editor.\n"
 
-#: src/gui/ChatView.cpp:601
-msgid "[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben."
-msgstr "[*] Project chat history has been moved to trash."
+#: src/gui/MainWindow.cpp:709 src/gui/MainWindow.cpp:713
+msgid "Live-Protokoll der Workstation und Agenten-Aktivitäten"
+msgstr "Live log of workstation and agent activities"
 
-#: src/gui/ChatView.cpp:635
-msgid "↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: "
-msgstr "↩ Successfully restored to previous state (Checkpoint: "
+#: src/gui/MainWindow.cpp:718
+msgid ""
+"[*] AI Engineering Workstation erfolgreich gestartet.\n"
+"[*] Warte auf Aktionen...\n"
+msgstr ""
+"[*] AI Engineering Workstation started successfully.\n"
+"[*] Waiting for actions...\n"
 
-#: src/gui/ChatView.cpp:663
-msgid "4-PUNKTE-LAGEBERICHT: ROTE FAHNE"
-msgstr "4-POINT SITUATION REPORT: RED FLAG"
+#: src/gui/MainWindow.cpp:741
+msgid "Projektverzeichnis ist kein Git-Repository (Klicken zum Überprüfen)"
+msgstr "Project directory is not a Git repository (Click to check)"
 
-#: src/gui/ChatView.cpp:666
-msgid "1. Wo stehen wir?"
-msgstr "1. Current status:"
+#: src/gui/MainWindow.cpp:778
+msgid ""
+"Git-Repository: %1\n"
+"Branch: %2"
+msgstr ""
+"Git repository: %1\n"
+"Branch: %2"
 
-#: src/gui/ChatView.cpp:671
-msgid "2. Was ist das Problem?"
-msgstr "2. Problem description:"
+#: src/gui/MainWindow.cpp:780
+msgid ""
+"\n"
+"Upstream: %1"
+msgstr ""
+"\n"
+"Upstream: %1"
 
-#: src/gui/ChatView.cpp:676
-msgid "3. Warum stoppe ich?"
-msgstr "3. Reason for stopping:"
+#: src/gui/MainWindow.cpp:783
+msgid ""
+"\n"
+"Ahead: %1, Behind: %2"
+msgstr ""
+"\n"
+"Ahead: %1, Behind: %2"
 
-#: src/gui/ChatView.cpp:681
-msgid "4. Optionen zur Auswahl:"
-msgstr "4. Available options:"
+#: src/gui/MainWindow.cpp:786
+msgid ""
+"\n"
+"Status: Sauber"
+msgstr ""
+"\n"
+"Status: Clean"
 
-#: src/gui/ChatView.cpp:684
-msgid "  [1] Weiterer Versuch mit individuellem Hinweis"
-msgstr "  [1] Another attempt with custom hint"
+#: src/gui/MainWindow.cpp:789
+msgid ""
+"\n"
+"Status: %1 modifizierte/ungetrackte Datei(en)"
+msgstr ""
+"\n"
+"Status: %1 modified/untracked file(s)"
 
-#: src/gui/ChatView.cpp:685
-msgid "  [2] Diesen Teilschritt überspringen und fortfahren"
-msgstr "  [2] Skip this step and proceed"
+#: src/gui/MainWindow.cpp:791
+msgid ""
+"\n"
+"(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)"
+msgstr ""
+"\n"
+"(Click to open Git panel | Ctrl+Alt+G)"
 
-#: src/gui/ChatView.cpp:686
-msgid "  [3] Rollback zum vorherigen Checkpoint"
-msgstr "  [3] Rollback to previous checkpoint"
+#: src/gui/MainWindow.cpp:810 src/gui/MainWindow.cpp:823
+msgid "KI-Chat-Bereich ausblenden"
+msgstr "Hide AI Chat Pane"
 
-#: src/gui/ChatView.cpp:724
-msgid "Verstanden. Ich nehme die Arbeit an dieser Etappe mit deinem Hinweis wieder auf..."
-msgstr "Understood. Resuming work on this stage using your hint..."
+#: src/gui/MainWindow.cpp:811
+msgid "[*] KI-Chat-Fenster geöffnet.\n"
+msgstr "[*] AI chat pane opened.\n"
 
-#: src/gui/ChatView.cpp:741
-msgid "KI-Antwort wird generiert... bitte warten"
-msgstr "Generating AI response... please wait"
+#: src/gui/MainWindow.cpp:811
+msgid "[*] KI-Chat-Fenster geschlossen.\n"
+msgstr "[*] AI chat pane closed.\n"
 
-#: src/gui/ChatView.cpp:763
-msgid "Generiert Antwort... bitte warten"
-msgstr "Generating response... please wait"
+#: src/gui/MainWindow.cpp:829
+msgid ""
+"Data meldet eine rote Fahne in Schritt %1. %2. Bitte wähle eine Option im "
+"Chat."
+msgstr ""
+"Data reported a red flag in step %1. %2. Please choose an option in chat."
 
-#: src/gui/ChatView.cpp:769
-msgid "Bitte warten..."
-msgstr "Please wait..."
+#: src/gui/MainWindow.cpp:857
+msgid ""
+"[*] Rollback auf Sicherungspunkt %1 erfolgreich ausgeführt. %2 neuere "
+"Sicherung(en) in den Papierkorb verschoben.\n"
+msgstr ""
+"[*] Rollback to checkpoint %1 executed successfully. %2 newer backup(s) "
+"moved to trash.\n"
 
-#: src/gui/ChatView.cpp:830
-msgid "Fehler bei KI-Anfrage: "
-msgstr "Error during AI request: "
+#: src/gui/MainWindow.cpp:885
+msgid "[*] Baseline '%1' erfolgreich erstellt (Rollback-Segment: %2).\n"
+msgstr "[*] Baseline '%1' created successfully (rollback segment: %2).\n"
 
-#: src/gui/ChatView.cpp:844
-msgid "Stellt den Quellcode-Stand vor der letzten Änderung wieder her (Checkpoint: "
-msgstr "Restores source code to state before last modification (Checkpoint: "
+#: src/gui/MainWindow.cpp:897
+msgid "[Voice] Ausgabegerät gewechselt auf: %1\n"
+msgstr "[Voice] Output device switched to: %1\n"
 
-#: src/gui/ChatView.cpp:882
-msgid "Quelldatei(en) übernommen und Editor aktualisiert."
-msgstr "Source file(s) applied and editor updated."
+#: src/gui/MainWindow.cpp:953
+msgid "[*] Starte externen Viewer für: %1\n"
+msgstr "[*] Launching external viewer for: %1\n"
 
-#: src/gui/ChatView.cpp:884
-msgid "ungültige Einträge ignoriert"
-msgstr "invalid entries ignored"
+#: src/gui/MainWindow.cpp:959
+msgid "[*] Datei im Editor geöffnet: %1\n"
+msgstr "[*] File opened in editor: %1\n"
 
-#: src/gui/ChatView.cpp:916
-msgid "Data"
-msgstr "Data"
+#: src/gui/MainWindow.cpp:961
+msgid "[!] Datei existiert nicht: %1\n"
+msgstr "[!] File does not exist: %1\n"
 
-#: src/gui/ChatView.cpp:917
-msgid "System"
-msgstr "System"
+#: src/gui/MainWindow.cpp:971
+msgid "[Git] Verzeichnis ist kein Git-Repository: %1\n"
+msgstr "[Git] Directory is not a Git repository: %1\n"
 
-#: src/gui/ChatView.cpp:943
-msgid "Gedankengang:"
-msgstr "Thought process:"
+#: src/gui/MainWindow.cpp:985
+msgid "[Git] Datei liegt außerhalb des Repositories: %1\n"
+msgstr "[Git] File is located outside the repository: %1\n"
 
-#: src/gui/ChatView.cpp:1024
-msgid "[*] Quell-/Textdatei erfolgreich geladen: "
-msgstr "[*] Source/text file loaded successfully: "
+#: src/gui/MainWindow.cpp:995
+msgid "--- Keine ungespeicherten oder gestagten Änderungen für '%1' ---\n"
+msgstr "--- No unsaved or staged changes for '%1' ---\n"
 
-#: src/gui/ChatView.cpp:1026
-msgid "[!] Konnte Datei nicht lesen: "
-msgstr "[!] Could not read file: "
+#: src/gui/MainWindow.cpp:998
+msgid "[Git] Diff angezeigt für: %1\n"
+msgstr "[Git] Diff displayed for: %1\n"
 
-#: src/gui/ChatView.cpp:1043
-msgid "[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: "
-msgstr "[*] PDF content extracted and provided successfully: "
+#: src/gui/MainWindow.cpp:1007
+msgid "Projektverzeichnis auswählen oder erstellen"
+msgstr "Select or Create Project Directory"
 
-#: src/gui/ChatView.cpp:1046
-msgid "[!] Konnte keinen Text aus PDF extrahieren: "
-msgstr "[!] Could not extract text from PDF: "
+#: src/gui/MainWindow.cpp:1033
+msgid "[!] Projektauswahl abgebrochen: %1\n"
+msgstr "[!] Project selection cancelled: %1\n"
 
-#: src/gui/ChatView.cpp:1050
-msgid "[*] Datei bereitgestellt: "
-msgstr "[*] File provided: "
+#: src/gui/MainWindow.cpp:1044
+msgid "Bestehendes Projektverzeichnis auswählen"
+msgstr "Select Existing Project Directory"
 
-#: src/gui/ChatView.cpp:1082
-msgid "[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt."
-msgstr "[*] Screenshot received from clipboard and provided."
+#: src/gui/MainWindow.cpp:1067
+msgid "[!] Projektwechsel abgebrochen: %1\n"
+msgstr "[!] Project switch cancelled: %1\n"
+
+#: src/gui/MainWindow.cpp:1078
+msgid "[*] Öffne Anforderungsdatei: %1\n"
+msgstr "[*] Opening requirements file: %1\n"
+
+#: src/gui/MainWindow.cpp:1098
+msgid "Keine Rote Fahne aktiv"
+msgstr "No red flag active"
+
+#: src/gui/MainWindow.cpp:1110
+msgid "Aufgabe stoppen"
+msgstr "Stop Task"
+
+#: src/gui/MainWindow.cpp:1111
+msgid "Laufenden Orchestrator-Workflow stoppen und abbrechen"
+msgstr "Stop and cancel running orchestrator workflow"
+
+#: src/gui/MainWindow.cpp:1114
+msgid "Architekt (inaktiv: Workflow läuft bereits)"
+msgstr "Architect (inactive: workflow already running)"
+
+#: src/gui/MainWindow.cpp:1116
+msgid "Developer (inaktiv: Workflow läuft bereits)"
+msgstr "Developer (inactive: workflow already running)"
+
+#: src/gui/MainWindow.cpp:1118
+msgid "Tester (inaktiv: Workflow läuft bereits)"
+msgstr "Tester (inactive: workflow already running)"
+
+#: src/gui/MainWindow.cpp:1120
+msgid "Dokumenter (inaktiv: Workflow läuft bereits)"
+msgstr "Documenter (inactive: workflow already running)"
+
+#: src/gui/MainWindow.cpp:1122
+msgid "Loop (inaktiv: Workflow läuft bereits)"
+msgstr "Loop (inactive: workflow already running)"
+
+#: src/gui/MainWindow.cpp:1126
+msgid ""
+"Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via "
+"Orchestrator"
+msgstr "Starts execution of pending task (docs/newtask.txt) via Orchestrator"
+
+#: src/gui/MainWindow.cpp:1130
+msgid ""
+"Startet den Architekten zur Konzeption und Etappenplanung (docs/"
+"manager_concept.md)"
+msgstr ""
+"Starts architect agent for concept and stage planning (docs/"
+"manager_concept.md)"
+
+#: src/gui/MainWindow.cpp:1133
+msgid "Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts"
+msgstr "Starts C++ developer agent to implement architectural concept"
+
+#: src/gui/MainWindow.cpp:1136
+msgid ""
+"Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)"
+msgstr "Starts QA, build and security audit agent (docs/test_concept.md)"
+
+#: src/gui/MainWindow.cpp:1139
+msgid "Generiert die technische Projektdokumentation (docs/documentation.pdf)"
+msgstr "Generates technical project documentation (docs/documentation.pdf)"
+
+#: src/gui/MainWindow.cpp:1142
+msgid ""
+"Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)"
+msgstr "Starts autonomous development, test and repair cycle (Data-Loop)"
+
+#: src/gui/MainWindow.cpp:1167
+msgid "[!] Keine aktive Datei zum Speichern gefunden.\n"
+msgstr "[!] No active file found to save.\n"
+
+#: src/gui/MainWindow.cpp:1190
+msgid "[*] Datei erfolgreich gespeichert unter: %1\n"
+msgstr "[*] File saved successfully as: %1\n"
+
+#: src/gui/MainWindow.cpp:1195
+msgid "[!] Fehler beim Schreiben der Datei: %1\n"
+msgstr "[!] Error writing file: %1\n"
+
+#: src/gui/MainWindow.cpp:1200
+msgid "[!] Speichern unter abgebrochen: %1\n"
+msgstr "[!] Save As cancelled: %1\n"
+
+#: src/gui/MainWindow.cpp:1212
+msgid "[Voice] Kein aktiver Editor-Tab zum Vorlesen.\n"
+msgstr "[Voice] No active editor tab to read aloud.\n"
+
+#: src/gui/MainWindow.cpp:1247
+msgid "[Voice] VoiceEngine nicht initialisiert.\n"
+msgstr "[Voice] VoiceEngine not initialized.\n"
+
+#: src/gui/MainWindow.cpp:1251
+msgid "[Voice] Diktat im Editor gestartet... Sprich jetzt.\n"
+msgstr "[Voice] Dictation started in editor... Speak now.\n"
 
 #: src/gui/EditorView.cpp:154
 msgid "Suchen nach..."
@@ -504,8 +657,8 @@ msgid "Alle Vorkommen des Suchbegriffs im Dokument ersetzen"
 msgstr "Replace all occurrences of search term in document"
 
 #: src/gui/EditorView.cpp:324
-msgid "[!] Konnte Datei nicht lesen: %1"
-msgstr "[!] Could not read file: %1"
+msgid "Konnte Datei nicht lesen: %1"
+msgstr "Could not read file: %1"
 
 #: src/gui/EditorView.cpp:374
 msgid "Gehe nach Deklaration"
@@ -536,8 +689,8 @@ msgid "Diff-Ansicht schließen (Strg+W)"
 msgstr "Close diff view (Ctrl+W)"
 
 #: src/gui/EditorView.cpp:543
-msgid "[!] Fehler beim Speichern: %1"
-msgstr "[!] Error saving file: %1"
+msgid "Fehler beim Speichern: %1"
+msgstr "Error saving file: %1"
 
 #: src/gui/EditorView.cpp:567
 msgid "(ungespeichert)"
@@ -558,11 +711,11 @@ msgstr "Do you want to save changes before closing?"
 #: src/gui/EditorView.cpp:585 src/gui/EditorView.cpp:968
 #: src/gui/FileExplorer.cpp:1269 src/gui/FileExplorer.cpp:1327
 #: src/gui/FileExplorer.cpp:1415 src/gui/GitPanel.cpp:317
-#: src/gui/GitPanel.cpp:688
+#: src/gui/GitPanel.cpp:688 include/gui/dialogs/SettingsDialog.hpp:72
 msgid "Abbrechen"
 msgstr "Cancel"
 
-#: src/gui/EditorView.cpp:585
+#: src/gui/EditorView.cpp:585 include/gui/dialogs/SettingsDialog.hpp:73
 msgid "Speichern"
 msgstr "Save"
 
@@ -587,40 +740,40 @@ msgid "ersetzt"
 msgstr "replaced"
 
 #: src/gui/EditorView.cpp:786
-msgid "[!] Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
-msgstr "[!] Print failed: No active tab or buffer found."
+msgid "Drucken fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
+msgstr "Print failed: No active tab or buffer found."
 
 #: src/gui/EditorView.cpp:847
-msgid "[!] Fehler beim Rendern von Seite %1: %2"
-msgstr "[!] Error rendering page %1: %2"
+msgid "Fehler beim Rendern von Seite %1: %2"
+msgstr "Error rendering page %1: %2"
 
 #: src/gui/EditorView.cpp:861
 msgid "[*] Druckvorgang erfolgreich an CUPS übergeben."
 msgstr "[*] Print job submitted successfully to CUPS."
 
 #: src/gui/EditorView.cpp:863
-msgid "[!] Druckoperation mit Fehler abgebrochen."
-msgstr "[!] Print operation aborted with error."
+msgid "Druckoperation mit Fehler abgebrochen."
+msgstr "Print operation aborted with error."
 
 #: src/gui/EditorView.cpp:866
-msgid "[!] Ausnahme im Druck-Workflow: %1"
-msgstr "[!] Exception in print workflow: %1"
+msgid "Ausnahme im Druck-Workflow: %1"
+msgstr "Exception in print workflow: %1"
 
 #: src/gui/EditorView.cpp:876
-msgid "[!] Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
-msgstr "[!] Preview failed: No active tab or buffer found."
+msgid "Vorschau fehlgeschlagen: Kein aktiver Tab oder Puffer gefunden."
+msgstr "Preview failed: No active tab or buffer found."
 
 #: src/gui/EditorView.cpp:940
-msgid "[!] Fehler beim Rendern der Vorschau-Seite %1: %2"
-msgstr "[!] Error rendering preview page %1: %2"
+msgid "Fehler beim Rendern der Vorschau-Seite %1: %2"
+msgstr "Error rendering preview page %1: %2"
 
 #: src/gui/EditorView.cpp:948
 msgid "[*] Vorschau erfolgreich generiert und geöffnet."
 msgstr "[*] Preview generated and opened successfully."
 
 #: src/gui/EditorView.cpp:951
-msgid "[!] Ausnahme in der Vorschau: %1"
-msgstr "[!] Exception in preview: %1"
+msgid "Ausnahme in der Vorschau: %1"
+msgstr "Exception in preview: %1"
 
 #: src/gui/EditorView.cpp:966
 msgid "Es gibt ungespeicherte Änderungen in offenen Tabs."
@@ -639,8 +792,12 @@ msgid "Symbol-Indexierung abgeschlossen: %1 Symbole, %2 Referenzen erfasst."
 msgstr "Symbol indexing finished: %1 symbols, %2 references indexed."
 
 #: src/gui/FileExplorer.cpp:50
-msgid "Projektbaum: Doppelklick zum Öffnen, Klick in Spalte 'Git' für Diff, Rechtsklick für Kontextmenü"
-msgstr "Project Tree: Double-click to open, click 'Git' column for diff, right-click for context menu"
+msgid ""
+"Projektbaum: Doppelklick zum Öffnen, Klick in Spalte 'Git' für Diff, "
+"Rechtsklick für Kontextmenü"
+msgstr ""
+"Project Tree: Double-click to open, click 'Git' column for diff, right-click "
+"for context menu"
 
 #: src/gui/FileExplorer.cpp:57
 msgid "Projektstruktur"
@@ -735,7 +892,7 @@ msgstr "Create"
 msgid "Neue Datei anlegen und im Editor öffnen"
 msgstr "Create new file and open in editor"
 
-#: src/gui/FileExplorer.cpp:1288
+#: src/gui/FileExplorer.cpp:1288 src/core/AgentExecutor.cpp:579
 msgid "[!] Fehler beim Erstellen der Datei: "
 msgstr "[!] Error creating file: "
 
@@ -864,8 +1021,11 @@ msgid "Alle Dateien aus dem Staging-Bereich entfernen"
 msgstr "Unstage all files from staging area"
 
 #: src/gui/GitPanel.cpp:123
-msgid "Git-Änderungen: Doppelklick oder Enter zum Stagen/Unstagen, Rechtsklick für Optionen"
-msgstr "Git Changes: Double-click or Enter to stage/unstage, right-click for options"
+msgid ""
+"Git-Änderungen: Doppelklick oder Enter zum Stagen/Unstagen, Rechtsklick für "
+"Optionen"
+msgstr ""
+"Git Changes: Double-click or Enter to stage/unstage, right-click for options"
 
 #: src/gui/GitPanel.cpp:147
 msgid "Commit-Nachricht:"
@@ -899,13 +1059,21 @@ msgstr "Changes"
 msgid "Status"
 msgstr "Status"
 
-#: src/gui/GitPanel.cpp:315 src/gui/GitPanel.cpp:881
+#: src/gui/GitPanel.cpp:315 src/gui/GitPanel.cpp:882
 msgid "Änderungen verwerfen"
 msgstr "Discard Changes"
 
 #: src/gui/GitPanel.cpp:316
 msgid "Möchtest du alle lokalen Änderungen unwiderruflich verwerfen?"
 msgstr "Do you want to permanently discard all local changes?"
+
+#: src/gui/GitPanel.cpp:355
+msgid "Git-Repository erfolgreich initialisiert in: "
+msgstr "Git repository initialized successfully in: "
+
+#: src/gui/GitPanel.cpp:359
+msgid "Initialisierung des Git-Repositories fehlgeschlagen."
+msgstr "Initialization of Git repository failed."
 
 #: src/gui/GitPanel.cpp:360
 msgid "Fehler bei 'git init'!"
@@ -919,17 +1087,41 @@ msgstr "Not a Git repository."
 msgid "Keine Änderungen für KI-Vorschlag vorhanden."
 msgstr "No changes available for AI suggestion."
 
+#: src/gui/GitPanel.cpp:405
+msgid ""
+"\n"
+"... [Diff gekürzt]"
+msgstr ""
+"\n"
+"... [Diff truncated]"
+
 #: src/gui/GitPanel.cpp:409
 msgid "Generiere KI-Commit-Message..."
 msgstr "Generating AI commit message..."
+
+#: src/gui/GitPanel.cpp:435
+msgid ""
+"Erstelle die Commit-Message basierend auf diesem Diff:\n"
+"\n"
+msgstr ""
+"Create the commit message based on this diff:\n"
+"\n"
 
 #: src/gui/GitPanel.cpp:459
 msgid "✓ KI-Vorschlag eingefügt."
 msgstr "✓ AI suggestion inserted."
 
+#: src/gui/GitPanel.cpp:460
+msgid "KI-Commit-Message generiert: "
+msgstr "AI commit message generated: "
+
 #: src/gui/GitPanel.cpp:467
 msgid "Fehler bei KI-Generierung."
 msgstr "Error generating AI suggestion."
+
+#: src/gui/GitPanel.cpp:468
+msgid "KI-Commit-Message Fehler: "
+msgstr "AI commit message error: "
 
 #: src/gui/GitPanel.cpp:495
 msgid "Kein Git-Repository"
@@ -939,9 +1131,25 @@ msgstr "Not a Git repository"
 msgid "Verzeichnis nicht unter Versionskontrolle."
 msgstr "Directory not under version control."
 
+#: src/gui/GitPanel.cpp:562
+msgid "Commits: "
+msgstr "Commits: "
+
+#: src/gui/GitPanel.cpp:562
+msgid " voraus, "
+msgstr " ahead, "
+
+#: src/gui/GitPanel.cpp:563
+msgid " hinterher"
+msgstr " behind"
+
 #: src/gui/GitPanel.cpp:565
 msgid "✓ Sync"
 msgstr "✓ Sync"
+
+#: src/gui/GitPanel.cpp:566
+msgid "Branch ist synchron mit "
+msgstr "Branch is up to date with "
 
 #: src/gui/GitPanel.cpp:568
 msgid "Lokal"
@@ -955,7 +1163,7 @@ msgstr "No upstream tracking configured."
 msgid "Bereitgestellte Änderungen"
 msgstr "Staged Changes"
 
-#: src/gui/GitPanel.cpp:621 src/gui/GitPanel.cpp:958
+#: src/gui/GitPanel.cpp:621 src/gui/GitPanel.cpp:959
 msgid "Keine Änderungen (sauber)."
 msgstr "No changes (clean)."
 
@@ -966,6 +1174,22 @@ msgstr "staged"
 #: src/gui/GitPanel.cpp:624
 msgid "ungestaged."
 msgstr "unstaged."
+
+#: src/gui/GitPanel.cpp:645
+msgid "Auf Git-Branch gewechselt: "
+msgstr "Switched to Git branch: "
+
+#: src/gui/GitPanel.cpp:646
+msgid "Branch: "
+msgstr "Branch: "
+
+#: src/gui/GitPanel.cpp:650
+msgid "Fehler beim Wechseln auf Branch '"
+msgstr "Error switching to branch '"
+
+#: src/gui/GitPanel.cpp:650
+msgid "'. Möglicherweise ungespeicherte Konflikte vorhanden."
+msgstr "'. There might be unsaved conflicts."
 
 #: src/gui/GitPanel.cpp:651
 msgid "Fehler beim Branch-Wechsel!"
@@ -1003,485 +1227,471 @@ msgstr "Cancel branch creation"
 msgid "Neuen Branch erstellen"
 msgstr "Create New Branch"
 
-#: src/gui/GitPanel.cpp:735
+#: src/gui/GitPanel.cpp:710
+msgid "Branch '"
+msgstr "Branch '"
+
+#: src/gui/GitPanel.cpp:710
+msgid "' erfolgreich erstellt"
+msgstr "' created successfully"
+
+#: src/gui/GitPanel.cpp:710
+msgid " und ausgecheckt."
+msgstr " and checked out."
+
+#: src/gui/GitPanel.cpp:717
+msgid "Fehler beim Erstellen des Branches '"
+msgstr "Error creating branch '"
+
+#: src/gui/GitPanel.cpp:717
+msgid "'."
+msgstr "'."
+
+#: src/gui/GitPanel.cpp:736
 msgid "Führe 'git fetch' aus..."
 msgstr "Executing 'git fetch'..."
 
 #: src/gui/GitPanel.cpp:744
+msgid "Git Fetch erfolgreich ausgeführt.\n"
+msgstr "Git fetch executed successfully.\n"
+
+#: src/gui/GitPanel.cpp:745
 msgid "✓ Fetch erfolgreich."
 msgstr "✓ Fetch successful."
 
 #: src/gui/GitPanel.cpp:747
+msgid "Git Fetch fehlgeschlagen:\n"
+msgstr "Git fetch failed:\n"
+
+#: src/gui/GitPanel.cpp:748
 msgid "Fehler bei Fetch."
 msgstr "Error during fetch."
 
-#: src/gui/GitPanel.cpp:758
+#: src/gui/GitPanel.cpp:759
 msgid "Führe 'git pull' aus..."
 msgstr "Executing 'git pull'..."
 
 #: src/gui/GitPanel.cpp:767
+msgid "Git Pull erfolgreich ausgeführt.\n"
+msgstr "Git pull executed successfully.\n"
+
+#: src/gui/GitPanel.cpp:768
 msgid "✓ Pull erfolgreich."
 msgstr "✓ Pull successful."
 
 #: src/gui/GitPanel.cpp:770
+msgid "Git Pull fehlgeschlagen:\n"
+msgstr "Git pull failed:\n"
+
+#: src/gui/GitPanel.cpp:771
 msgid "Fehler bei Pull."
 msgstr "Error during pull."
 
-#: src/gui/GitPanel.cpp:781
+#: src/gui/GitPanel.cpp:782
 msgid "Führe 'git push' aus..."
 msgstr "Executing 'git push'..."
 
 #: src/gui/GitPanel.cpp:790
+msgid "Git Push erfolgreich ausgeführt.\n"
+msgstr "Git push executed successfully.\n"
+
+#: src/gui/GitPanel.cpp:791
 msgid "✓ Push erfolgreich."
 msgstr "✓ Push successful."
 
 #: src/gui/GitPanel.cpp:793
+msgid "Git Push fehlgeschlagen:\n"
+msgstr "Git push failed:\n"
+
+#: src/gui/GitPanel.cpp:794
 msgid "Fehler bei Push."
 msgstr "Error during push."
 
-#: src/gui/GitPanel.cpp:875
+#: src/gui/GitPanel.cpp:876
 msgid "Datei öffnen"
 msgstr "Open File"
 
-#: src/gui/GitPanel.cpp:878
+#: src/gui/GitPanel.cpp:879
 msgid "Aus Staging entfernen (Unstage)"
 msgstr "Unstage File"
 
-#: src/gui/GitPanel.cpp:880
+#: src/gui/GitPanel.cpp:881
 msgid "Änderungen stagen (+)"
 msgstr "Stage Changes (+)"
 
-#: src/gui/GitPanel.cpp:941
+#: src/gui/GitPanel.cpp:942
 msgid "Fehler: Bitte eine Commit-Nachricht eingeben."
 msgstr "Error: Please enter a commit message."
 
-#: src/gui/GitPanel.cpp:946
+#: src/gui/GitPanel.cpp:947
 msgid "Fehler: Keine Änderungen im Staging-Bereich."
 msgstr "Error: No staged changes to commit."
 
-#: src/gui/GitPanel.cpp:952
+#: src/gui/GitPanel.cpp:953
 msgid "✓ Commit erfolgreich erstellt!"
 msgstr "✓ Commit created successfully!"
 
-#: src/gui/GitPanel.cpp:962
+#: src/gui/GitPanel.cpp:963
 msgid "Fehler beim Erstellen des Commits."
 msgstr "Error creating commit."
 
-#: src/gui/MainWindow.cpp:28
-msgid "AI Engineering Workstation"
-msgstr "AI Engineering Workstation"
+#: src/gui/ChatView.cpp:197
+msgid "↩ Rollback"
+msgstr "↩ Rollback"
 
-#: src/gui/MainWindow.cpp:122
-msgid "[*] Datei gespeichert.\n"
-msgstr "[*] File saved.\n"
-
-#: src/gui/MainWindow.cpp:206 src/gui/MainWindow.cpp:522
-#: src/gui/MainWindow.cpp:528
-msgid "Mikrofon-Diktat an Cursorposition im Quelltext starten"
-msgstr "Start microphone dictation at cursor position in source code"
-
-#: src/gui/MainWindow.cpp:207 src/gui/MainWindow.cpp:306
-#: src/gui/MainWindow.cpp:564
-msgid "Markierten Quelltext oder ab Cursorposition vorlesen"
-msgstr "Read selected source code or text from cursor position aloud"
-
-#: src/gui/MainWindow.cpp:260
+#: src/gui/ChatView.cpp:198 src/gui/ChatView.cpp:641
 msgid ""
-"AI Engineering Workstation\n"
-"Autor: Gerhard Dickmeis\n"
-"\n"
-"Modulare C++/GTKmm 4 Entwicklungsumgebung für KI-Agenten und interaktive Sitzungen.\n"
-"\n"
+"Stellt den Quellcode-Stand vor der letzten KI-Änderung wieder her (keine "
+"Sicherung vorhanden)"
 msgstr ""
-"AI Engineering Workstation\n"
-"Author: Gerhard Dickmeis\n"
-"\n"
-"Modular C++/GTKmm 4 development environment for AI agents and interactive sessions.\n"
-"\n"
+"Restores source code to state before last AI modification (no backup "
+"available)"
 
-#: src/gui/MainWindow.cpp:276
-msgid "[*] Einstellungen und Orchestrator-Modus in projekt.ini aktualisiert.\n"
-msgstr "[*] Settings and orchestrator mode updated in projekt.ini.\n"
+#: src/gui/ChatView.cpp:204
+msgid "🗑 Verlauf leeren"
+msgstr "🗑 Clear History"
 
-#: src/gui/MainWindow.cpp:303
-msgid "Sprachausgabe stoppen (Vorlesen läuft...)"
-msgstr "Stop speech output (reading in progress...)"
+#: src/gui/ChatView.cpp:205
+msgid "Löscht den Chatverlauf und verschiebt die Sitzung in den Papierkorb"
+msgstr "Clears chat history and moves session to trash"
 
-#: src/gui/MainWindow.cpp:316
-msgid "[*] Rote-Fahne-Auflösung übermittelt: Option %1%2\n"
-msgstr "[*] Red flag resolution transmitted: Option %1%2\n"
+#: src/gui/ChatView.cpp:210
+msgid "Kontext anhängen"
+msgstr "Append Context"
 
-#: src/gui/MainWindow.cpp:318
-msgid " | Hinweis: %1"
-msgstr " | Hint: %1"
-
-#: src/gui/MainWindow.cpp:470 src/gui/MainWindow.cpp:1124
-msgid "Aufgabe starten"
-msgstr "Start Task"
-
-#: src/gui/MainWindow.cpp:484
-msgid "🚩 Rote Fahne: Data benötigt Rücksprache"
-msgstr "🚩 Red Flag: Data requires consultation"
-
-#: src/gui/MainWindow.cpp:486 src/gui/MainWindow.cpp:1095
-msgid "🚩 Rote Fahne aktiv: Data benötigt Rücksprache! Klicken, um Lagebericht im Chat zu öffnen"
-msgstr "🚩 Red flag active: Data requires consultation! Click to open situation report in chat"
-
-#: src/gui/MainWindow.cpp:490
-msgid "KI-Chat"
-msgstr "AI Chat"
-
-#: src/gui/MainWindow.cpp:492 src/gui/MainWindow.cpp:810
-msgid "KI-Chat-Bereich einblenden"
-msgstr "Show AI Chat Pane"
-
-#: src/gui/MainWindow.cpp:497 src/gui/MainWindow.cpp:740
-msgid "⎇ (kein Git)"
-msgstr "⎇ (no git)"
-
-#: src/gui/MainWindow.cpp:499
-msgid "Git-Repository-Status und aktiver Branch (Klicken zum Öffnen des Git-Panels)"
-msgstr "Git repository status and active branch (Click to open Git panel)"
-
-#: src/gui/MainWindow.cpp:508
+#: src/gui/ChatView.cpp:211
 msgid ""
-"[Git] Repository: %1\n"
-"      Branch: %2%3, Geänderte Dateien: %4\n"
-msgstr ""
-"[Git] Repository: %1\n"
-"      Branch: %2%3, Modified files: %4\n"
+"Hängt den Quellcode der aktuell im Editor aktiven Datei an jede Anfrage an"
+msgstr "Appends the source code of the active editor file to every prompt"
 
-#: src/gui/MainWindow.cpp:511
-msgid " (Upstream: %1)"
-msgstr " (Upstream: %1)"
+#: src/gui/ChatView.cpp:216
+msgid "Lokales Llama"
+msgstr "Local Llama"
 
-#: src/gui/MainWindow.cpp:515
-msgid "[Git] Aktuelles Verzeichnis ist kein Git-Repository.\n"
-msgstr "[Git] Current directory is not a Git repository.\n"
+#: src/gui/ChatView.cpp:217 src/gui/ChatView.cpp:445
+msgid "Lokales LLaMA-Modell (Ollama) anstelle von Google Gemini verwenden"
+msgstr "Use local LLaMA model (Ollama) instead of Google Gemini"
 
-#: src/gui/MainWindow.cpp:529
-msgid "[Voice] Diktat beendet.\n"
-msgstr "[Voice] Dictation finished.\n"
+#: src/gui/ChatView.cpp:234 src/gui/ChatView.cpp:241
+msgid "Spracheingabe per Mikrofon in das Chat-Eingabefeld starten"
+msgstr "Start microphone voice input into chat field"
 
-#: src/gui/MainWindow.cpp:533 src/gui/MainWindow.cpp:1242
-msgid "[Voice] Kein aktiver Editor-Tab für Diktat.\n"
-msgstr "[Voice] No active editor tab for dictation.\n"
+#: src/gui/ChatView.cpp:255
+msgid "Spracheingabe stoppen (Aufnahme aktiv...)"
+msgstr "Stop voice input (recording active...)"
 
-#: src/gui/MainWindow.cpp:556
-msgid "Mikrofon-Diktat beenden (Sprachaufnahme läuft...)"
-msgstr "Stop microphone dictation (recording in progress...)"
-
-#: src/gui/MainWindow.cpp:557
-msgid "[Voice] Diktat im Editor gestartet...\n"
-msgstr "[Voice] Editor dictation started...\n"
-
-#: src/gui/MainWindow.cpp:586
-msgid "Dateien"
-msgstr "Files"
-
-#: src/gui/MainWindow.cpp:587
-msgid "Projekt-Dateibaum und Dateiverwaltung"
-msgstr "Project file tree and file management"
-
-#: src/gui/MainWindow.cpp:592
-msgid "Git-Versionskontrolle: Staging, Commits, Branches und Remote-Synchronisation (Strg+Alt+G)"
-msgstr "Git Version Control: staging, commits, branches and remote sync (Ctrl+Alt+G)"
-
-#: src/gui/MainWindow.cpp:688
-msgid "[*] Editor für Datei neu geladen: %1\n"
-msgstr "[*] Editor reloaded for file: %1\n"
-
-#: src/gui/MainWindow.cpp:698
-msgid "[*] KI-Code-Vorschlag in aktiven Editor übernommen.\n"
-msgstr "[*] AI code suggestion applied to active editor.\n"
-
-#: src/gui/MainWindow.cpp:709 src/gui/MainWindow.cpp:713
-msgid "Live-Protokoll der Workstation und Agenten-Aktivitäten"
-msgstr "Live log of workstation and agent activities"
-
-#: src/gui/MainWindow.cpp:718
+#: src/gui/ChatView.cpp:289
 msgid ""
-"[*] AI Engineering Workstation erfolgreich gestartet.\n"
-"[*] Warte auf Aktionen...\n"
+"Chat-Verlauf (Read-Only Editor: Text frei selektier- und mit Strg+C "
+"kopierbar)"
 msgstr ""
-"[*] AI Engineering Workstation started successfully.\n"
-"[*] Waiting for actions...\n"
+"Chat History (Read-only editor: text selectable and copyable with Ctrl+C)"
 
-#: src/gui/MainWindow.cpp:741
-msgid "Projektverzeichnis ist kein Git-Repository (Klicken zum Überprüfen)"
-msgstr "Project directory is not a Git repository (Click to check)"
+#: src/gui/ChatView.cpp:299
+msgid "✓ Änderungen in Quellcode übernehmen"
+msgstr "✓ Apply Changes to Source Code"
 
-#: src/gui/MainWindow.cpp:778
+#: src/gui/ChatView.cpp:301
 msgid ""
-"Git-Repository: %1\n"
-"Branch: %2"
+"Schreibt die von der KI generierten Dateiblöcke direkt in das Projekt und "
+"aktualisiert den Editor"
 msgstr ""
-"Git repository: %1\n"
-"Branch: %2"
+"Writes AI-generated file blocks directly to project and refreshes editor"
 
-#: src/gui/MainWindow.cpp:780
+#: src/gui/ChatView.cpp:313
+msgid "[1] Mit Hinweis wiederholen"
+msgstr "[1] Retry with Hint"
+
+#: src/gui/ChatView.cpp:314
 msgid ""
-"\n"
-"Upstream: %1"
+"Setzt den Prompt auf 'Hinweis: ' – gib im Eingabefeld eine Instruktion zur "
+"Lösung ein"
 msgstr ""
-"\n"
-"Upstream: %1"
+"Sets prompt to 'Hint: ' – enter instructions for resolution in the input "
+"field"
 
-#: src/gui/MainWindow.cpp:783
+#: src/gui/ChatView.cpp:321
+msgid "[2] Schritt überspringen"
+msgstr "[2] Skip Step"
+
+#: src/gui/ChatView.cpp:322
 msgid ""
-"\n"
-"Ahead: %1, Behind: %2"
-msgstr ""
-"\n"
-"Ahead: %1, Behind: %2"
+"Überspringt die aktuelle Etappe und setzt die Arbeit mit dem nächsten "
+"Teilschritt fort"
+msgstr "Skips current stage and continues work with the next step"
 
-#: src/gui/MainWindow.cpp:786
+#: src/gui/ChatView.cpp:326 src/gui/ChatView.cpp:337 src/gui/ChatView.cpp:566
+#: src/gui/ChatView.cpp:708 src/gui/ChatView.cpp:739 src/gui/ChatView.cpp:919
+msgid "Du"
+msgstr "You"
+
+#: src/gui/ChatView.cpp:326
+msgid "[2] Diesen Teilschritt überspringen"
+msgstr "[2] Skip this step"
+
+#: src/gui/ChatView.cpp:332
+msgid "[3] Rollback"
+msgstr "[3] Rollback"
+
+#: src/gui/ChatView.cpp:333
 msgid ""
-"\n"
-"Status: Sauber"
-msgstr ""
-"\n"
-"Status: Clean"
+"Verwirft alle Änderungen dieses Teilschritts und stellt den vorherigen "
+"Sicherungspunkt wieder her"
+msgstr "Discards all changes of this step and restores previous checkpoint"
 
-#: src/gui/MainWindow.cpp:789
+#: src/gui/ChatView.cpp:337
+msgid "[3] Rollback zum vorherigen Checkpoint"
+msgstr "[3] Rollback to previous checkpoint"
+
+#: src/gui/ChatView.cpp:358
 msgid ""
-"\n"
-"Status: %1 modifizierte/ungetrackte Datei(en)"
+"Prompt-Eingabe (Strg+V für Zwischenablage-Bilder, Drag-and-Drop für Dateien "
+"unterstützt)"
 msgstr ""
-"\n"
-"Status: %1 modified/untracked file(s)"
+"Prompt Input (Ctrl+V for clipboard images, drag-and-drop for files supported)"
 
-#: src/gui/MainWindow.cpp:791
+#: src/gui/ChatView.cpp:365
+msgid "Senden ➤"
+msgstr "Send ➤"
+
+#: src/gui/ChatView.cpp:366 src/gui/ChatView.cpp:819 src/gui/ChatView.cpp:836
+msgid "Prompt an das KI-Modell absenden"
+msgstr "Send prompt to AI model"
+
+#: src/gui/ChatView.cpp:440
+msgid "Keine [Llama]-Einstellung in der projekt.ini vorhanden"
+msgstr "No [Llama] configuration found in projekt.ini"
+
+#: src/gui/ChatView.cpp:454
+msgid "Automatische Sprachausgabe: Aktiviert (Klicken zum Stummschalten)"
+msgstr "Automatic Speech Output: Enabled (Click to mute)"
+
+#: src/gui/ChatView.cpp:457
+msgid "Automatische Sprachausgabe: Stummgeschaltet (Klicken zum Aktivieren)"
+msgstr "Automatic Speech Output: Muted (Click to enable)"
+
+#: src/gui/ChatView.cpp:574
+msgid "[!] Fehler beim Laden der Chat-Historie: "
+msgstr "[!] Error loading chat history: "
+
+#: src/gui/ChatView.cpp:602
+msgid "[*] Projektbezogener Chat-Verlauf wurde in den Papierkorb verschoben."
+msgstr "[*] Project chat history has been moved to trash."
+
+#: src/gui/ChatView.cpp:639
+msgid "↩ Erfolgreich zum letzten Stand zurückgekehrt (Checkpoint: "
+msgstr "↩ Successfully restored to previous state (Checkpoint: "
+
+#: src/gui/ChatView.cpp:667
+msgid "4-PUNKTE-LAGEBERICHT: ROTE FAHNE"
+msgstr "4-POINT SITUATION REPORT: RED FLAG"
+
+#: src/gui/ChatView.cpp:670
+msgid "1. Wo stehen wir?"
+msgstr "1. Current status:"
+
+#: src/gui/ChatView.cpp:675
+msgid "2. Was ist das Problem?"
+msgstr "2. Problem description:"
+
+#: src/gui/ChatView.cpp:680
+msgid "3. Warum stoppe ich?"
+msgstr "3. Reason for stopping:"
+
+#: src/gui/ChatView.cpp:685
+msgid "4. Optionen zur Auswahl:"
+msgstr "4. Available options:"
+
+#: src/gui/ChatView.cpp:688
+msgid "  [1] Weiterer Versuch mit individuellem Hinweis"
+msgstr "  [1] Another attempt with custom hint"
+
+#: src/gui/ChatView.cpp:689
+msgid "  [2] Diesen Teilschritt überspringen und fortfahren"
+msgstr "  [2] Skip this step and proceed"
+
+#: src/gui/ChatView.cpp:690
+msgid "  [3] Rollback zum vorherigen Checkpoint"
+msgstr "  [3] Rollback to previous checkpoint"
+
+#: src/gui/ChatView.cpp:728
 msgid ""
-"\n"
-"(Klicken zum Öffnen des Git-Panels | Strg+Alt+G)"
-msgstr ""
-"\n"
-"(Click to open Git panel | Ctrl+Alt+G)"
+"Verstanden. Ich nehme die Arbeit an dieser Etappe mit deinem Hinweis wieder "
+"auf..."
+msgstr "Understood. Resuming work on this stage using your hint..."
 
-#: src/gui/MainWindow.cpp:810 src/gui/MainWindow.cpp:823
-msgid "KI-Chat-Bereich ausblenden"
-msgstr "Hide AI Chat Pane"
+#: src/gui/ChatView.cpp:745
+msgid "KI-Antwort wird generiert... bitte warten"
+msgstr "Generating AI response... please wait"
 
-#: src/gui/MainWindow.cpp:811
-msgid "[*] KI-Chat-Fenster geöffnet.\n"
-msgstr "[*] AI chat pane opened.\n"
+#: src/gui/ChatView.cpp:767
+msgid "Generiert Antwort... bitte warten"
+msgstr "Generating response... please wait"
 
-#: src/gui/MainWindow.cpp:811
-msgid "[*] KI-Chat-Fenster geschlossen.\n"
-msgstr "[*] AI chat pane closed.\n"
+#: src/gui/ChatView.cpp:773
+msgid "Bitte warten..."
+msgstr "Please wait..."
 
-#: src/gui/MainWindow.cpp:829
-msgid "Data meldet eine rote Fahne in Schritt %1. %2. Bitte wähle eine Option im Chat."
-msgstr "Data reported a red flag in step %1. %2. Please choose an option in chat."
+#: src/gui/ChatView.cpp:834
+msgid "Fehler bei KI-Anfrage: "
+msgstr "Error during AI request: "
 
-#: src/gui/MainWindow.cpp:857
-msgid "[*] Rollback auf Sicherungspunkt %1 erfolgreich ausgeführt. %2 neuere Sicherung(en) in den Papierkorb verschoben.\n"
-msgstr "[*] Rollback to checkpoint %1 executed successfully. %2 newer backup(s) moved to trash.\n"
+#: src/gui/ChatView.cpp:848
+msgid ""
+"Stellt den Quellcode-Stand vor der letzten Änderung wieder her (Checkpoint: "
+msgstr "Restores source code to state before last modification (Checkpoint: "
 
-#: src/gui/MainWindow.cpp:885
-msgid "[*] Baseline '%1' erfolgreich erstellt (Rollback-Segment: %2).\n"
-msgstr "[*] Baseline '%1' created successfully (rollback segment: %2).\n"
+#: src/gui/ChatView.cpp:879
+msgid "[!] [ChatView] Konnte Datei nicht öffnen: "
+msgstr "[!] [ChatView] Could not open file: "
 
-#: src/gui/MainWindow.cpp:897
-msgid "[Voice] Ausgabegerät gewechselt auf: %1\n"
-msgstr "[Voice] Output device switched to: %1\n"
+#: src/gui/ChatView.cpp:884
+msgid "[!] [ChatView] Datei abgelehnt: "
+msgstr "[!] [ChatView] File rejected: "
 
-#: src/gui/MainWindow.cpp:953
-msgid "[*] Starte externen Viewer für: %1\n"
-msgstr "[*] Launching external viewer for: %1\n"
+#: src/gui/ChatView.cpp:888
+msgid "Quelldatei(en) übernommen und Editor aktualisiert."
+msgstr "Source file(s) applied and editor updated."
 
-#: src/gui/MainWindow.cpp:959
-msgid "[*] Datei im Editor geöffnet: %1\n"
-msgstr "[*] File opened in editor: %1\n"
+#: src/gui/ChatView.cpp:890
+msgid "ungültige Einträge ignoriert"
+msgstr "invalid entries ignored"
 
-#: src/gui/MainWindow.cpp:961
-msgid "[!] Datei existiert nicht: %1\n"
-msgstr "[!] File does not exist: %1\n"
+#: src/gui/ChatView.cpp:922
+msgid "Data"
+msgstr "Data"
 
-#: src/gui/MainWindow.cpp:971
-msgid "[Git] Verzeichnis ist kein Git-Repository: %1\n"
-msgstr "[Git] Directory is not a Git repository: %1\n"
+#: src/gui/ChatView.cpp:923
+msgid "System"
+msgstr "System"
 
-#: src/gui/MainWindow.cpp:985
-msgid "[Git] Datei liegt außerhalb des Repositories: %1\n"
-msgstr "[Git] File is located outside the repository: %1\n"
+#: src/gui/ChatView.cpp:949
+msgid "Gedankengang:"
+msgstr "Thought process:"
 
-#: src/gui/MainWindow.cpp:995
-msgid "--- Keine ungespeicherten oder gestagten Änderungen für '%1' ---\n"
-msgstr "--- No unsaved or staged changes for '%1' ---\n"
+#: src/gui/ChatView.cpp:1030
+msgid "[*] Quell-/Textdatei erfolgreich geladen: "
+msgstr "[*] Source/text file loaded successfully: "
 
-#: src/gui/MainWindow.cpp:998
-msgid "[Git] Diff angezeigt für: %1\n"
-msgstr "[Git] Diff displayed for: %1\n"
+#: src/gui/ChatView.cpp:1032
+msgid "[!] Konnte Datei nicht lesen: "
+msgstr "[!] Could not read file: "
 
-#: src/gui/MainWindow.cpp:1007
-msgid "Projektverzeichnis auswählen oder erstellen"
-msgstr "Select or Create Project Directory"
+#: src/gui/ChatView.cpp:1049
+msgid "[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: "
+msgstr "[*] PDF content extracted and provided successfully: "
 
-#: src/gui/MainWindow.cpp:1033
-msgid "[!] Projektauswahl abgebrochen: %1\n"
-msgstr "[!] Project selection cancelled: %1\n"
+#: src/gui/ChatView.cpp:1052
+msgid "[!] Konnte keinen Text aus PDF extrahieren: "
+msgstr "[!] Could not extract text from PDF: "
 
-#: src/gui/MainWindow.cpp:1044
-msgid "Bestehendes Projektverzeichnis auswählen"
-msgstr "Select Existing Project Directory"
+#: src/gui/ChatView.cpp:1056
+msgid "[*] Datei bereitgestellt: "
+msgstr "[*] File provided: "
 
-#: src/gui/MainWindow.cpp:1067
-msgid "[!] Projektwechsel abgebrochen: %1\n"
-msgstr "[!] Project switch cancelled: %1\n"
+#: src/gui/ChatView.cpp:1088
+msgid "[*] Screenshot aus der Zwischenablage empfangen und bereitgestellt."
+msgstr "[*] Screenshot received from clipboard and provided."
 
-#: src/gui/MainWindow.cpp:1078
-msgid "[*] Öffne Anforderungsdatei: %1\n"
-msgstr "[*] Opening requirements file: %1\n"
+#: src/gui/ChatView.cpp:1093
+msgid "[!] Fehler beim Verarbeiten des Clipboard-Bildes: "
+msgstr "[!] Error processing clipboard image: "
 
-#: src/gui/MainWindow.cpp:1098
-msgid "Keine Rote Fahne aktiv"
-msgstr "No red flag active"
+#: src/gui/ClangNavigator.cpp:313
+msgid "[SymbolReferenceStore] Fehler beim Speichern des Index-Caches: "
+msgstr "[SymbolReferenceStore] Error saving index cache: "
 
-#: src/gui/MainWindow.cpp:1110
-msgid "Aufgabe stoppen"
-msgstr "Stop Task"
+#: src/gui/ClangNavigator.cpp:317
+msgid ""
+"[SymbolReferenceStore] Unbekannter Fehler beim Speichern des Index-Caches."
+msgstr "[SymbolReferenceStore] Unknown error saving index cache."
 
-#: src/gui/MainWindow.cpp:1111
-msgid "Laufenden Orchestrator-Workflow stoppen und abbrechen"
-msgstr "Stop and cancel running orchestrator workflow"
+#: src/gui/ClangNavigator.cpp:574
+msgid "[ClangNavigator] Fehler bei discover_project_files: "
+msgstr "[ClangNavigator] Error in discover_project_files: "
 
-#: src/gui/MainWindow.cpp:1114
-msgid "Architekt (inaktiv: Workflow läuft bereits)"
-msgstr "Architect (inactive: workflow already running)"
+#: src/gui/ClangNavigator.cpp:929
+msgid "Symbol-Index aus Cache geladen: "
+msgstr "Symbol index loaded from cache: "
 
-#: src/gui/MainWindow.cpp:1116
-msgid "Developer (inaktiv: Workflow läuft bereits)"
-msgstr "Developer (inactive: workflow already running)"
+#: src/gui/ClangNavigator.cpp:930
+msgid " Symbole, "
+msgstr " symbols, "
 
-#: src/gui/MainWindow.cpp:1118
-msgid "Tester (inaktiv: Workflow läuft bereits)"
-msgstr "Tester (inactive: workflow already running)"
+#: src/gui/ClangNavigator.cpp:930
+msgid " Referenzen."
+msgstr " references."
 
-#: src/gui/MainWindow.cpp:1120
-msgid "Dokumenter (inaktiv: Workflow läuft bereits)"
-msgstr "Documenter (inactive: workflow already running)"
+#: src/gui/ReferenceResultsView.cpp:37
+msgid "Deklaration"
+msgstr "Declaration"
 
-#: src/gui/MainWindow.cpp:1122
-msgid "Loop (inaktiv: Workflow läuft bereits)"
-msgstr "Loop (inactive: workflow already running)"
+#: src/gui/ReferenceResultsView.cpp:38
+msgid "Definition"
+msgstr "Definition"
 
-#: src/gui/MainWindow.cpp:1126
-msgid "Startet die Ausführung der anstehenden Einzelaufgabe (docs/newtask.txt) via Orchestrator"
-msgstr "Starts execution of pending task (docs/newtask.txt) via Orchestrator"
+#: src/gui/ReferenceResultsView.cpp:39
+msgid "Aufruf"
+msgstr "Call"
 
-#: src/gui/MainWindow.cpp:1130
-msgid "Startet den Architekten zur Konzeption und Etappenplanung (docs/manager_concept.md)"
-msgstr "Starts architect agent for concept and stage planning (docs/manager_concept.md)"
+#: src/gui/ReferenceResultsView.cpp:40
+msgid "Typverwendung"
+msgstr "Usage"
 
-#: src/gui/MainWindow.cpp:1133
-msgid "Startet den C++-Entwickleragenten zur Umsetzung des Architekturkonzepts"
-msgstr "Starts C++ developer agent to implement architectural concept"
+#: src/gui/ReferenceResultsView.cpp:41
+msgid "Lesend"
+msgstr "Read"
 
-#: src/gui/MainWindow.cpp:1136
-msgid "Startet den QA-, Build- und Sicherheitsaudit-Agenten (docs/test_concept.md)"
-msgstr "Starts QA, build and security audit agent (docs/test_concept.md)"
+#: src/gui/ReferenceResultsView.cpp:42
+msgid "Schreibend"
+msgstr "Write"
 
-#: src/gui/MainWindow.cpp:1139
-msgid "Generiert die technische Projektdokumentation (docs/documentation.pdf)"
-msgstr "Generates technical project documentation (docs/documentation.pdf)"
-
-#: src/gui/MainWindow.cpp:1142
-msgid "Startet den autonomen Entwicklungs-, Test- und Reparaturzyklus (Data-Loop)"
-msgstr "Starts autonomous development, test and repair cycle (Data-Loop)"
-
-#: src/gui/MainWindow.cpp:1167
-msgid "[!] Keine aktive Datei zum Speichern gefunden.\n"
-msgstr "[!] No active file found to save.\n"
-
-#: src/gui/MainWindow.cpp:1190
-msgid "[*] Datei erfolgreich gespeichert unter: %1\n"
-msgstr "[*] File saved successfully as: %1\n"
-
-#: src/gui/MainWindow.cpp:1195
-msgid "[!] Fehler beim Schreiben der Datei: %1\n"
-msgstr "[!] Error writing file: %1\n"
-
-#: src/gui/MainWindow.cpp:1200
-msgid "[!] Speichern unter abgebrochen: %1\n"
-msgstr "[!] Save As cancelled: %1\n"
-
-#: src/gui/MainWindow.cpp:1212
-msgid "[Voice] Kein aktiver Editor-Tab zum Vorlesen.\n"
-msgstr "[Voice] No active editor tab to read aloud.\n"
-
-#: src/gui/MainWindow.cpp:1247
-msgid "[Voice] VoiceEngine nicht initialisiert.\n"
-msgstr "[Voice] VoiceEngine not initialized.\n"
-
-#: src/gui/MainWindow.cpp:1251
-msgid "[Voice] Diktat im Editor gestartet... Sprich jetzt.\n"
-msgstr "[Voice] Dictation started in editor... Speak now.\n"
+#: src/gui/ReferenceResultsView.cpp:44
+msgid "Referenz"
+msgstr "Reference"
 
 #: src/gui/ReferenceResultsView.cpp:69
 msgid "Referenzliste schließen (Esc)"
 msgstr "Close reference list (Esc)"
 
 #: src/gui/ReferenceResultsView.cpp:86
-msgid "Referenzliste: Doppelklick oder Enter springt zur Quelltextposition (Esc zum Schließen)"
-msgstr "Reference List: Double-click or Enter jumps to source location (Esc to close)"
+msgid ""
+"Referenzliste: Doppelklick oder Enter springt zur Quelltextposition (Esc zum "
+"Schließen)"
+msgstr ""
+"Reference List: Double-click or Enter jumps to source location (Esc to close)"
 
-#: src/gui/dialogs/AudioDeviceDialog.cpp:104
-msgid "ALSA-Wiedergabegerät für die Sprachausgabe (Piper TTS) auswählen"
-msgstr "Select ALSA playback device for speech output (Piper TTS)"
+#: src/gui/ReferenceResultsView.cpp:90
+msgid "Position / Datei"
+msgstr "Position / File"
 
-#: src/gui/dialogs/AudioDeviceDialog.cpp:122
-msgid "Ausgewähltes Audiogerät in projekt.ini übernehmen und aktivieren"
-msgstr "Apply selected audio device to projekt.ini and activate"
+#: src/gui/ReferenceResultsView.cpp:110
+msgid "Art"
+msgstr "Type"
 
-#: src/gui/dialogs/AudioDeviceDialog.cpp:141
-msgid "Geräteauswahl abbrechen und bisheriges Gerät beibehalten"
-msgstr "Cancel device selection and keep current device"
+#: src/gui/ReferenceResultsView.cpp:129
+msgid "Code-Ausschnitt"
+msgstr "Code Snippet"
 
-#: src/gui/dialogs/BaselineDialog.cpp:25
-msgid "Eindeutigen Bezeichner für diese Code-Baseline eingeben (z. B. Milestone_1)"
-msgstr "Enter unique identifier for this code baseline (e.g. Milestone_1)"
+#: src/gui/ReferenceResultsView.cpp:207
+msgid "Symbol"
+msgstr "Symbol"
 
-#: src/gui/dialogs/BaselineDialog.cpp:32
-msgid "Erstellung der Baseline abbrechen"
-msgstr "Cancel baseline creation"
+#: src/gui/ReferenceResultsView.cpp:209
+msgid "Keine Referenzen für ’<b>%1</b>’ gefunden."
+msgstr "No references found for ’<b>%1</b>’."
 
-#: src/gui/dialogs/BaselineDialog.cpp:37
-msgid "Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
-msgstr "Save snapshot of current source code and Makefile as rollback baseline"
+#: src/gui/ReferenceResultsView.cpp:215
+msgid "<b>%1</b> Referenz(en) für ’<b>%2</b>’"
+msgstr "<b>%1</b> reference(s) for ’<b>%2</b>’"
 
-#: src/gui/dialogs/LicenseDialog.cpp:64
-msgid "Lizenz und Haftungsausschluss"
-msgstr "License and Disclaimer"
+#: src/gui/ReferenceResultsView.cpp:238
+msgid "%1 (%2 Treffer)"
+msgstr "%1 (%2 matches)"
 
-#: src/gui/dialogs/LicenseDialog.cpp:78
-msgid "Volltext der MIT-Lizenz und des Haftungsausschlusses"
-msgstr "Full text of MIT license and disclaimer"
-
-#: src/gui/dialogs/LicenseDialog.cpp:85
-msgid "Schließen"
-msgstr "Close"
-
-#: src/gui/dialogs/LicenseDialog.cpp:86
-msgid "Lizenzdialog schließen"
-msgstr "Close license dialog"
-
-#: src/gui/dialogs/LogAnalyzerDialog.cpp:33
-msgid "Aktuell im Hauptfenster sichtbares Protokoll auswerten und Diagnosebericht erstellen"
-msgstr "Analyze log currently visible in main window and generate diagnostic report"
-
-#: src/gui/dialogs/LogAnalyzerDialog.cpp:34
-msgid "Eine externe .log- oder Textdatei zur Diagnose und Fehlersuche auswählen"
-msgstr "Select external .log or text file for diagnosis and troubleshooting"
-
-#: src/gui/dialogs/LogAnalyzerDialog.cpp:45
-msgid "Statistische Auswertung und gefundene Fehler/Warnungen"
-msgstr "Statistical summary and detected errors/warnings"
-
-#: src/gui/dialogs/LogAnalyzerDialog.cpp:50
-msgid "Log-Analyse-Dialog schließen"
-msgstr "Close log analyzer dialog"
+#: src/gui/ReferenceResultsView.cpp:250
+msgid "Zeile %1, Spalte %2"
+msgstr "Line %1, Column %2"
 
 #: src/gui/dialogs/SettingsDialog.cpp:23
 msgid "Einstellungen & Erfahrungsgedächtnis"
@@ -1503,13 +1713,13 @@ msgstr "Save configuration to projekt.ini and close dialog"
 msgid "Änderungen an den Einstellungen verwerfen"
 msgstr "Discard settings changes"
 
-#: src/gui/dialogs/SettingsDialog.cpp:67
-msgid "Erfahrungsgedächtnis zurücksetzen"
-msgstr "Reset Experience Memory"
-
 #: src/gui/dialogs/SettingsDialog.cpp:86
-msgid "Aktiviert: Orchestrator läuft als interner C++ Thread. Deaktiviert: Ausführung als separater Terminal-Subprozess"
-msgstr "Enabled: Orchestrator runs as internal C++ thread. Disabled: Execution as separate terminal sub-process"
+msgid ""
+"Aktiviert: Orchestrator läuft als interner C++ Thread. Deaktiviert: "
+"Ausführung als separater Terminal-Subprozess"
+msgstr ""
+"Enabled: Orchestrator runs as internal C++ thread. Disabled: Execution as "
+"separate terminal sub-process"
 
 #: src/gui/dialogs/SettingsDialog.cpp:98
 msgid "Gemini Modell-ID:"
@@ -1604,12 +1814,20 @@ msgid "Einstellung [%1] %2 (Standard: %3)"
 msgstr "Setting [%1] %2 (Default: %3)"
 
 #: src/gui/dialogs/SettingsDialog.cpp:159
-msgid "Aktuelle Leitplanken, Reifegrade und Erfolgsbilanz des Data-Erfahrungsgedächtnisses"
-msgstr "Current guidelines, maturity levels and track record of Data experience memory"
+msgid ""
+"Aktuelle Leitplanken, Reifegrade und Erfolgsbilanz des Data-"
+"Erfahrungsgedächtnisses"
+msgstr ""
+"Current guidelines, maturity levels and track record of Data experience "
+"memory"
 
 #: src/gui/dialogs/SettingsDialog.cpp:164
-msgid "Löscht alle gelernten Leitplanken und setzt Reifegrade aller Domänen auf 1 zurück"
-msgstr "Deletes all learned guidelines and resets maturity levels across all domains to 1"
+msgid ""
+"Löscht alle gelernten Leitplanken und setzt Reifegrade aller Domänen auf 1 "
+"zurück"
+msgstr ""
+"Deletes all learned guidelines and resets maturity levels across all domains "
+"to 1"
 
 #: src/gui/dialogs/SettingsDialog.cpp:181
 msgid "DATA ERFAHRUNGSGEDÄCHTNIS & REIFEGRAD-ÜBERSICHT"
@@ -1647,18 +1865,852 @@ msgstr "Guidelines (%1):"
 msgid "(Noch keine Leitplanken hinterlegt)"
 msgstr "(No guidelines recorded yet)"
 
-#: src/gui/dialogs/UndoDialog.cpp:103
-msgid "Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick zum Wiederherstellen"
-msgstr "Checkpoints: Select a row and click 'Undo' or press Enter/Double-click to restore"
+#: src/gui/dialogs/AudioDeviceDialog.cpp:87
+msgid "Audio-Ausgabegerät wählen"
+msgstr "Select Audio Output Device"
 
-#: src/gui/dialogs/UndoDialog.cpp:174
-msgid "Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben"
+#: src/gui/dialogs/AudioDeviceDialog.cpp:104
+msgid "ALSA-Wiedergabegerät für die Sprachausgabe (Piper TTS) auswählen"
+msgstr "Select ALSA playback device for speech output (Piper TTS)"
+
+#: src/gui/dialogs/AudioDeviceDialog.cpp:122
+msgid "Ausgewähltes Audiogerät in projekt.ini übernehmen und aktivieren"
+msgstr "Apply selected audio device to projekt.ini and activate"
+
+#: src/gui/dialogs/AudioDeviceDialog.cpp:141
+msgid "Geräteauswahl abbrechen und bisheriges Gerät beibehalten"
+msgstr "Cancel device selection and keep current device"
+
+#: src/gui/dialogs/LicenseDialog.cpp:64
+msgid "Lizenz und Haftungsausschluss"
+msgstr "License and Disclaimer"
+
+#: src/gui/dialogs/LicenseDialog.cpp:78
+msgid "Volltext der MIT-Lizenz und des Haftungsausschlusses"
+msgstr "Full text of MIT license and disclaimer"
+
+#: src/gui/dialogs/LicenseDialog.cpp:85
+msgid "Schließen"
+msgstr "Close"
+
+#: src/gui/dialogs/LicenseDialog.cpp:86
+msgid "Lizenzdialog schließen"
+msgstr "Close license dialog"
+
+#: src/gui/dialogs/UndoDialog.cpp:89
+msgid "Projektstand wiederherstellen (Undo)"
+msgstr "Restore Project State (Undo)"
+
+#: src/gui/dialogs/UndoDialog.cpp:102
+msgid ""
+"Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick "
+"zum Wiederherstellen"
+msgstr ""
+"Checkpoints: Select a row and click 'Undo' or press Enter/Double-click to "
+"restore"
+
+#: src/gui/dialogs/UndoDialog.cpp:173
+msgid ""
+"Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben"
 msgstr "Permanently move all saved checkpoints to trash"
 
-#: src/gui/dialogs/UndoDialog.cpp:182
-msgid "Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups werden verworfen)"
-msgstr "Roll back project to selected checkpoint (newer backups will be discarded)"
+#: src/gui/dialogs/UndoDialog.cpp:181
+msgid ""
+"Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups "
+"werden verworfen)"
+msgstr ""
+"Roll back project to selected checkpoint (newer backups will be discarded)"
 
-#: src/gui/dialogs/UndoDialog.cpp:184
+#: src/gui/dialogs/UndoDialog.cpp:183
 msgid "Undo-Dialog schließen ohne Änderungen"
 msgstr "Close undo dialog without making changes"
+
+#: src/gui/dialogs/UndoDialog.cpp:224
+msgid "(leer)"
+msgstr "(empty)"
+
+#: src/gui/dialogs/UndoDialog.cpp:239
+msgid "Keine Sicherungspunkte (Checkpoints) in .orchestrator/bck vorhanden."
+msgstr "No checkpoints available in .orchestrator/bck."
+
+#: src/gui/dialogs/UndoDialog.cpp:282
+msgid "Alle Rollback-Ordner in "
+msgstr "All rollback folders in "
+
+#: src/gui/dialogs/UndoDialog.cpp:282
+msgid " wurden in den Papierkorb verschoben."
+msgstr " were moved to trash."
+
+#: src/gui/dialogs/UndoDialog.cpp:287 src/gui/dialogs/UndoDialog.cpp:291
+msgid "Fehler beim Verschieben des Rollback-Ordners in den Papierkorb: "
+msgstr "Error moving rollback folder to trash: "
+
+#: src/gui/dialogs/UndoDialog.cpp:338
+msgid "Konnte Ordner nicht in Papierkorb verschieben: "
+msgstr "Could not move folder to trash: "
+
+#: src/gui/dialogs/UndoDialog.cpp:342
+msgid "Fehler beim Verschieben in den Papierkorb: "
+msgstr "Error moving to trash: "
+
+#: src/gui/dialogs/LogAnalyzerDialog.cpp:33
+msgid ""
+"Aktuell im Hauptfenster sichtbares Protokoll auswerten und Diagnosebericht "
+"erstellen"
+msgstr ""
+"Analyze log currently visible in main window and generate diagnostic report"
+
+#: src/gui/dialogs/LogAnalyzerDialog.cpp:34
+msgid ""
+"Eine externe .log- oder Textdatei zur Diagnose und Fehlersuche auswählen"
+msgstr "Select external .log or text file for diagnosis and troubleshooting"
+
+#: src/gui/dialogs/LogAnalyzerDialog.cpp:45
+msgid "Statistische Auswertung und gefundene Fehler/Warnungen"
+msgstr "Statistical summary and detected errors/warnings"
+
+#: src/gui/dialogs/LogAnalyzerDialog.cpp:50
+msgid "Log-Analyse-Dialog schließen"
+msgstr "Close log analyzer dialog"
+
+#: src/gui/dialogs/BaselineDialog.cpp:25
+msgid ""
+"Eindeutigen Bezeichner für diese Code-Baseline eingeben (z. B. Milestone_1)"
+msgstr "Enter unique identifier for this code baseline (e.g. Milestone_1)"
+
+#: src/gui/dialogs/BaselineDialog.cpp:32
+msgid "Erstellung der Baseline abbrechen"
+msgstr "Cancel baseline creation"
+
+#: src/gui/dialogs/BaselineDialog.cpp:37
+msgid ""
+"Snapshot des aktuellen Quellcodes und Makefiles als Rollback-Baseline sichern"
+msgstr "Save snapshot of current source code and Makefile as rollback baseline"
+
+#: src/voice/VoiceEngine.cpp:89
+msgid "Initialisiere Voice Engine..."
+msgstr "Initializing Voice Engine..."
+
+#: src/voice/VoiceEngine.cpp:98
+msgid "Fehler: Konnte Whisper-Modell nicht laden: "
+msgstr "Error: Could not load Whisper model: "
+
+#: src/voice/VoiceEngine.cpp:102
+msgid "Voice Engine erfolgreich initialisiert."
+msgstr "Voice Engine initialized successfully."
+
+#: src/voice/VoiceEngine.cpp:138
+msgid "Transkribiere Audio..."
+msgstr "Transcribing audio..."
+
+#: src/voice/VoiceEngine.cpp:143
+msgid "Fehler: Konnte Aufnahme-Datei nicht öffnen."
+msgstr "Error: Could not open recording file."
+
+#: src/voice/VoiceEngine.cpp:157
+msgid "Keine Audio-Daten empfangen."
+msgstr "No audio data received."
+
+#: src/voice/VoiceEngine.cpp:188 src/voice/VoiceEngine.cpp:268
+msgid "Bereit"
+msgstr "Ready"
+
+#: src/voice/VoiceEngine.cpp:190
+msgid "Fehler bei Whisper-Inferenz."
+msgstr "Error during Whisper inference."
+
+#: src/voice/VoiceEngine.cpp:240
+msgid "Spreche den angegebenen Text"
+msgstr "Speaking the provided text"
+
+#: src/voice/VoiceEngine.cpp:264
+msgid "Fehler: Sprachausgabe fehlgeschlagen (Code: "
+msgstr "Error: Speech output failed (Code: "
+
+#: src/core/GeminiClient.cpp:70
+msgid ""
+"FEHLER: Kein Google Gemini API-Key gefunden.\n"
+"Bitte setze die Umgebungsvariable in deinem Terminal:\n"
+"  export GEMINI_API_KEY=\"dein_echter_api_key\"\n"
+msgstr ""
+"ERROR: No Google Gemini API key found.\n"
+"Please set the environment variable in your terminal:\n"
+"  export GEMINI_API_KEY=\"your_actual_api_key\"\n"
+
+#: src/core/GeminiClient.cpp:73
+msgid "GEMINI_API_KEY Umgebungsvariable ist nicht gesetzt."
+msgstr "GEMINI_API_KEY environment variable is not set."
+
+#: src/core/GeminiClient.cpp:84
+msgid "CURL Initialisierung fehlgeschlagen."
+msgstr "CURL initialization failed."
+
+#: src/core/GeminiClient.cpp:104
+msgid ""
+"\n"
+"[!] ZEITÜBERSCHREITUNG (Timeout): Die Anfrage an das LLM hat das "
+"konfigurierte Limit von "
+msgstr ""
+"\n"
+"[!] TIMEOUT: Request to LLM exceeded configured limit of "
+
+#: src/core/GeminiClient.cpp:105
+msgid " Sekunden überschritten!\n"
+msgstr " seconds!\n"
+
+#: src/core/GeminiClient.cpp:117 src/core/GeminiClient.cpp:128
+msgid "--- Response ---\n"
+msgstr "--- Response ---\n"
+
+#: src/core/GeminiClient.cpp:117 src/core/GeminiClient.cpp:128
+msgid ""
+"\n"
+"----------------\n"
+msgstr ""
+"\n"
+"----------------\n"
+
+#: src/core/GeminiClient.cpp:135
+msgid "Return ohne KI Einsprung\n"
+msgstr "Return without AI entry\n"
+
+#: src/core/GeminiClient.cpp:151
+msgid "--- Timeout: "
+msgstr "--- Timeout: "
+
+#: src/core/GeminiClient.cpp:152
+msgid " Sekunden (Turns: "
+msgstr " seconds (Turns: "
+
+#: src/core/GeminiClient.cpp:152
+msgid ") ---\n"
+msgstr ") ---\n"
+
+#: src/core/AgentExecutor.cpp:174
+msgid "[*] Lade Rolle: "
+msgstr "[*] Loading role: "
+
+#: src/core/AgentExecutor.cpp:174
+msgid " (aus config/roles/role_"
+msgstr " (from config/roles/role_"
+
+#: src/core/AgentExecutor.cpp:175
+msgid "[*] Sende Aufgabe an Agenten ("
+msgstr "[*] Sending task to agent ("
+
+#: src/core/AgentExecutor.cpp:175 src/core/Orchestrator.cpp:202
+#: src/core/Orchestrator.cpp:417 src/core/Orchestrator.cpp:546
+msgid ")...\n"
+msgstr ")...\n"
+
+#: src/core/AgentExecutor.cpp:184
+msgid ""
+"\n"
+"[!] Fehler bei Agenten-Ausführung ("
+msgstr ""
+"\n"
+"[!] Error during agent execution ("
+
+#: src/core/AgentExecutor.cpp:381
+msgid ""
+"[*] Starte DocGenerator-Agenten über zentralen AgentExecutor (mit Code-"
+"Kontext)...\n"
+msgstr ""
+"[*] Starting DocGenerator agent via central AgentExecutor (with code "
+"context)...\n"
+
+#: src/core/AgentExecutor.cpp:473
+msgid "[*] Finale Projektdokumentation erfolgreich erstellt: \""
+msgstr "[*] Final project documentation created successfully: \""
+
+#: src/core/AgentExecutor.cpp:486
+msgid "[*] Agenten-Log gespeichert unter: "
+msgstr "[*] Agent log saved under: "
+
+#: src/core/AgentExecutor.cpp:513
+msgid "Erstellung von Datei in verstecktem Ordner abgelehnt: "
+msgstr "Creation of file in hidden folder rejected: "
+
+#: src/core/AgentExecutor.cpp:532
+msgid "Unerwünschte Anforderungsdatei '"
+msgstr "Unwanted requirements file '"
+
+#: src/core/AgentExecutor.cpp:532
+msgid "' abgefangen. Automatische Umleitung auf: "
+msgstr "' intercepted. Automatically redirected to: "
+
+#: src/core/AgentExecutor.cpp:544
+msgid "[!] Hinweis: Keine <file path=...> XML-Tags im Response gefunden.\n"
+msgstr "[!] Note: No <file path=...> XML tags found in response.\n"
+
+#: src/core/AgentExecutor.cpp:548
+msgid " Projektdateien erfolgreich via XML im Zielverzeichnis aktualisiert!\n"
+msgstr ""
+" project files updated successfully via XML in target directory!\n"
+
+#: src/core/AgentExecutor.cpp:559
+msgid "saveProjectFile ignoriert Datei in verstecktem Ordner: "
+msgstr "saveProjectFile ignores file in hidden folder: "
+
+#: src/core/AgentExecutor.cpp:577
+msgid "[*] Projektdatei erfolgreich erstellt: "
+msgstr "[*] Project file created successfully: "
+
+#: src/core/AgentExecutor.cpp:617
+msgid "[*] Backup (Checkpoint "
+msgstr "[*] Backup (Checkpoint "
+
+#: src/core/AgentExecutor.cpp:617
+msgid ") im Projektordner erstellt.\n"
+msgstr ") created in project directory.\n"
+
+#: src/core/AgentExecutor.cpp:642
+msgid "[!] Rollback-Fehler: Checkpoint-Ordner "
+msgstr "[!] Rollback error: Checkpoint folder "
+
+#: src/core/AgentExecutor.cpp:642
+msgid " existiert nicht.\n"
+msgstr " does not exist.\n"
+
+#: src/core/AgentExecutor.cpp:656 src/core/AgentExecutor.cpp:660
+msgid "Konnte "
+msgstr "Could not "
+
+#: src/core/AgentExecutor.cpp:656 src/core/AgentExecutor.cpp:660
+msgid " nicht in Papierkorb verschieben: "
+msgstr " move to trash: "
+
+#: src/core/AgentExecutor.cpp:690
+msgid "[!] Rollback durchgeführt. Ursprünglicher Zustand aus Checkpoint "
+msgstr "[!] Rollback executed. Original state from Checkpoint "
+
+#: src/core/AgentExecutor.cpp:690
+msgid " wiederhergestellt.\n"
+msgstr " restored.\n"
+
+#: src/core/AgentExecutor.cpp:695
+msgid "[*] Starte Build-Befehl (mit Output-Capture): "
+msgstr "[*] Starting build command (with output capture): "
+
+#: src/core/AgentExecutor.cpp:741
+msgid "[*] Task in orchestrator/requirements.txt dokumentiert.\n"
+msgstr "[*] Task documented in orchestrator/requirements.txt.\n"
+
+#: src/core/AgentExecutor.cpp:760
+msgid "[*] Build erfolgreich! Task-Zyklus abgeschlossen.\n"
+msgstr "[*] Build successful! Task cycle completed.\n"
+
+#: src/core/AgentExecutor.cpp:765 src/core/AgentExecutor.cpp:768
+msgid "[!] Build fehlgeschlagen (Exit-Code: "
+msgstr "[!] Build failed (Exit code: "
+
+#: src/core/AgentExecutor.cpp:765
+msgid ")! Starte automatischen Rollback...\n"
+msgstr ")! Starting automatic rollback...\n"
+
+#: src/core/AgentExecutor.cpp:768
+msgid ""
+")! Kein automatischer Rollback durchgeführt. Ergebnisse bleiben erhalten. "
+"Ein Rollback kann bei Bedarf manuell durchgeführt werden (Sicherungspunkt: "
+msgstr ""
+")! No automatic rollback performed. Results preserved. A rollback can be "
+"performed manually if needed (Checkpoint: "
+
+#: src/core/Orchestrator.cpp:44
+msgid ""
+"\n"
+"[Orchestrator Signal "
+msgstr ""
+"\n"
+"[Orchestrator Signal "
+
+#: src/core/Orchestrator.cpp:44
+msgid "] Abgefangen. Räume Lock auf...\n"
+msgstr "] Caught. Cleaning up lock...\n"
+
+#: src/core/Orchestrator.cpp:64
+msgid "[!] Fehler: projekt.ini konnte nicht geladen werden!\n"
+msgstr "[!] Error: Could not load projekt.ini!\n"
+
+#: src/core/Orchestrator.cpp:192
+msgid ""
+"\n"
+"🚩 [ROTE FAHNE AUSGELÖST]\n"
+"   1. Wo stehen wir:   "
+msgstr ""
+"\n"
+"🚩 [RED FLAG TRIGGERED]\n"
+"   1. Current status:   "
+
+#: src/core/Orchestrator.cpp:193
+msgid ""
+"\n"
+"   2. Was ist Problem: "
+msgstr ""
+"\n"
+"   2. Problem:         "
+
+#: src/core/Orchestrator.cpp:194
+msgid ""
+"\n"
+"   3. Warum Stopp:     "
+msgstr ""
+"\n"
+"   3. Reason for stop: "
+
+#: src/core/Orchestrator.cpp:195
+msgid ""
+"\n"
+"   4. Optionen:        [1] Hinweis / [2] Überspringen / [3] Rollback\n"
+"   Zwischenstand gesichert in .orchestrator/red_flag_state.json.\n"
+msgstr ""
+"\n"
+"   4. Options:         [1] Hint / [2] Skip / [3] Rollback\n"
+"   Checkpoint saved in .orchestrator/red_flag_state.json.\n"
+
+#: src/core/Orchestrator.cpp:202
+msgid ""
+"\n"
+"[Data-Reflexion] Nachlese für Domäne '"
+msgstr ""
+"\n"
+"[Data Reflection] Review for domain '"
+
+#: src/core/Orchestrator.cpp:202
+msgid "' (Etappe "
+msgstr "' (Stage "
+
+#: src/core/Orchestrator.cpp:211
+msgid "[Data-Reifegrad] Domäne: "
+msgstr "[Data Maturity] Domain: "
+
+#: src/core/Orchestrator.cpp:211
+msgid " -> Reifegrad "
+msgstr " -> Maturity "
+
+#: src/core/Orchestrator.cpp:212
+msgid " (Erfolge: "
+msgstr " (Successes: "
+
+#: src/core/Orchestrator.cpp:212
+msgid ", Fehlschläge: "
+msgstr ", Failures: "
+
+#: src/core/Orchestrator.cpp:213
+msgid ", Leitplanken: "
+msgstr ", Guidelines: "
+
+#: src/core/Orchestrator.cpp:213 src/core/Orchestrator.cpp:629
+msgid ")\n"
+msgstr ")\n"
+
+#: src/core/Orchestrator.cpp:281
+msgid ""
+"=================================================================\n"
+"AI Engineering Workstation CLI Orchestrator\n"
+"Verwendung:\n"
+msgstr ""
+"=================================================================\n"
+"AI Engineering Workstation CLI Orchestrator\n"
+"Usage:\n"
+
+#: src/core/Orchestrator.cpp:284
+msgid ""
+" [Befehl] [Task/Argument] [--workspace <pfad>] [-req <datei>] [--llama "
+"[url]] [--model <name>]\n"
+"\n"
+"Verfügbare Befehle:\n"
+"  manager [Task/Datei] Startet den Architekten\n"
+"  developer          Startet den C++17 Entwickler\n"
+"  builder            Führt 'clean && make' aus\n"
+"  tester             QA & Security-Audit\n"
+"  doc/docs           Generiert Projektdokumentation\n"
+"  loop               Startet autonomen Korrektur- und Testkreis\n"
+"  task [Beschreibung] Inkrementelle Task-Ausführung\n"
+"  resume [1|2|3] [hint] Fortsetzung nach Roter Fahne\n"
+msgstr ""
+" [command] [task/argument] [--workspace <path>] [-req <file>] [--llama "
+"[url]] [--model <name>]\n"
+"\n"
+"Available commands:\n"
+"  manager [task/file]   Starts the architect\n"
+"  developer             Starts the C++17 developer\n"
+"  builder               Executes 'clean && make'\n"
+"  tester                QA & security audit\n"
+"  doc/docs              Generates project documentation\n"
+"  loop                  Starts autonomous correction and test loop\n"
+"  task [description]    Incremental task execution\n"
+"  resume [1|2|3] [hint] Resume after Red Flag\n"
+
+#: src/core/Orchestrator.cpp:317
+msgid "[*] Lese Anforderungen aus Projektdatei: "
+msgstr "[*] Reading requirements from project file: "
+
+#: src/core/Orchestrator.cpp:343
+msgid "[*] Artefakt erfolgreich gespeichert: "
+msgstr "[*] Artifact saved successfully: "
+
+#: src/core/Orchestrator.cpp:347
+msgid "[*] Manager-Etappenplan extrahiert: "
+msgstr "[*] Manager stage plan extracted: "
+
+#: src/core/Orchestrator.cpp:347
+msgid " Einzelschritte identifiziert.\n"
+msgstr " individual steps identified.\n"
+
+#: src/core/Orchestrator.cpp:349
+msgid "    -> [Schritt "
+msgstr "    -> [Step "
+
+#: src/core/Orchestrator.cpp:373
+msgid "[!] Fehler: Kein Manager-Konzept unter "
+msgstr "[!] Error: No manager concept found at "
+
+#: src/core/Orchestrator.cpp:373
+msgid " gefunden!\n"
+msgstr " found!\n"
+
+#: src/core/Orchestrator.cpp:393
+msgid "[*] Developer Selbsteinschätzung: Konfidenz="
+msgstr "[*] Developer self-assessment: Confidence="
+
+#: src/core/Orchestrator.cpp:394
+msgid ", Externer Blocker="
+msgstr ", External blocker="
+
+#: src/core/Orchestrator.cpp:394 src/core/Orchestrator.cpp:441
+#: src/core/Orchestrator.cpp:629 src/core/Orchestrator.cpp:731
+msgid "JA"
+msgstr "YES"
+
+#: src/core/Orchestrator.cpp:394 src/core/Orchestrator.cpp:441
+#: src/core/Orchestrator.cpp:629 src/core/Orchestrator.cpp:731
+msgid "NEIN"
+msgstr "NO"
+
+#: src/core/Orchestrator.cpp:395 src/core/Orchestrator.cpp:695
+msgid ", Begründung: "
+msgstr ", Justification: "
+
+#: src/core/Orchestrator.cpp:416
+msgid "[*] Builder-Durchlauf für Domäne '"
+msgstr "[*] Builder run for domain '"
+
+#: src/core/Orchestrator.cpp:416
+msgid "' (Versuch "
+msgstr "' (Attempt "
+
+#: src/core/Orchestrator.cpp:417
+msgid " von "
+msgstr " of "
+
+#: src/core/Orchestrator.cpp:423
+msgid "[Loop] Runde "
+msgstr "[Loop] Round "
+
+#: src/core/Orchestrator.cpp:424 src/core/Orchestrator.cpp:681
+msgid ": Kompilierung fehlgeschlagen, speise Fehler in Entwickler ein...\n"
+msgstr ": Compilation failed, feeding errors into developer...\n"
+
+#: src/core/Orchestrator.cpp:440
+msgid "[*] Developer Selbsteinschätzung (Fix): Konfidenz="
+msgstr "[*] Developer self-assessment (Fix): Confidence="
+
+#: src/core/Orchestrator.cpp:441
+msgid ", Blocker="
+msgstr ", Blocker="
+
+#: src/core/Orchestrator.cpp:446
+msgid "[!] Maximale Anzahl an Korrekturversuchen ("
+msgstr "[!] Maximum number of correction attempts ("
+
+#: src/core/Orchestrator.cpp:446
+msgid ") erreicht. Abbruch.\n"
+msgstr ") reached. Aborting.\n"
+
+#: src/core/Orchestrator.cpp:453
+msgid "[*] Build erfolgreich nach "
+msgstr "[*] Build successful after "
+
+#: src/core/Orchestrator.cpp:453
+msgid " Durchlauf(en).\n"
+msgstr " run(s).\n"
+
+#: src/core/Orchestrator.cpp:485
+msgid "[*] Testbericht gespeichert unter: "
+msgstr "[*] Test report saved under: "
+
+#: src/core/Orchestrator.cpp:524
+msgid "[*] Rote Fahne: Rollback auf Checkpoint "
+msgstr "[*] Red flag: Rollback to checkpoint "
+
+#: src/core/Orchestrator.cpp:524
+msgid " angefordert.\n"
+msgstr " requested.\n"
+
+#: src/core/Orchestrator.cpp:545
+msgid "[*] Starte autonomen Etappen-Loop für Domäne '"
+msgstr "[*] Starting autonomous stage loop for domain '"
+
+#: src/core/Orchestrator.cpp:546
+msgid "' (Reifegrad: "
+msgstr "' (Maturity: "
+
+#: src/core/Orchestrator.cpp:546
+msgid ", Max Retries: "
+msgstr ", Max Retries: "
+
+#: src/core/Orchestrator.cpp:566
+msgid ""
+"[*] Kein vorhandener Etappenplan gefunden. Starte Manager zur "
+"Etappenzerlegung...\n"
+msgstr ""
+"[*] No existing stage plan found. Starting manager for stage "
+"decomposition...\n"
+
+#: src/core/Orchestrator.cpp:571
+msgid "[*] Fallback: Einzelschritt-Abarbeitung für gesamte Aufgabe.\n"
+msgstr "[*] Fallback: Single-step processing for entire task.\n"
+
+#: src/core/Orchestrator.cpp:582
+msgid "[*] Wiederaufnahme: Überspringe Teilschritt "
+msgstr "[*] Resuming: Skipping step "
+
+#: src/core/Orchestrator.cpp:582
+msgid ").\n"
+msgstr ").\n"
+
+#: src/core/Orchestrator.cpp:594
+msgid ""
+"\n"
+"=================================================================\n"
+"[Schritt "
+msgstr ""
+"\n"
+"=================================================================\n"
+"[Step "
+
+#: src/core/Orchestrator.cpp:596
+msgid " [Domäne: "
+msgstr " [Domain: "
+
+#: src/core/Orchestrator.cpp:596
+msgid ", Retries: "
+msgstr ", Retries: "
+
+#: src/core/Orchestrator.cpp:596
+msgid ""
+"]\n"
+"Ziel & Kriterium: "
+msgstr ""
+"]\n"
+"Goal & Criterion: "
+
+#: src/core/Orchestrator.cpp:597
+msgid ""
+"\n"
+"=================================================================\n"
+msgstr ""
+"\n"
+"=================================================================\n"
+
+#: src/core/Orchestrator.cpp:612
+msgid "[*] Wende Benutzerhinweis auf Schritt "
+msgstr "[*] Applying user hint to step "
+
+#: src/core/Orchestrator.cpp:612
+msgid " an: "
+msgstr ": "
+
+#: src/core/Orchestrator.cpp:620
+msgid "[!] Entwickler-Antwort für Schritt "
+msgstr "[!] Developer response for step "
+
+#: src/core/Orchestrator.cpp:620
+msgid " fehlgeschlagen. Rollback...\n"
+msgstr " failed. Rollback...\n"
+
+#: src/core/Orchestrator.cpp:627
+msgid "[Schritt "
+msgstr "[Step "
+
+#: src/core/Orchestrator.cpp:628
+msgid " (Rolle: Developer, Konfidenz: "
+msgstr " (Role: Developer, Confidence: "
+
+#: src/core/Orchestrator.cpp:629 src/core/Orchestrator.cpp:731
+msgid ", Externer Blocker: "
+msgstr ", External Blocker: "
+
+#: src/core/Orchestrator.cpp:641
+msgid "[*] Schritt "
+msgstr "[*] Step "
+
+#: src/core/Orchestrator.cpp:641
+msgid " erfolgreich gebaut und verifiziert.\n"
+msgstr " built and verified successfully.\n"
+
+#: src/core/Orchestrator.cpp:680
+msgid "[Loop] Schritt "
+msgstr "[Loop] Step "
+
+#: src/core/Orchestrator.cpp:680
+msgid " | Korrekturversuch "
+msgstr " | Correction attempt "
+
+#: src/core/Orchestrator.cpp:695
+msgid "[Korrektur] Konfidenz: "
+msgstr "[Correction] Confidence: "
+
+#: src/core/Orchestrator.cpp:698
+msgid "[!] Korrekturanfrage fehlgeschlagen.\n"
+msgstr "[!] Correction request failed.\n"
+
+#: src/core/Orchestrator.cpp:705
+msgid "[!] Schritt "
+msgstr "[!] Step "
+
+#: src/core/Orchestrator.cpp:705
+msgid " konnte nicht erfolgreich fertiggestellt werden.\n"
+msgstr " could not be completed successfully.\n"
+
+#: src/core/Orchestrator.cpp:711
+msgid ""
+"\n"
+"[✓] Alle "
+msgstr ""
+"\n"
+"[✓] All "
+
+#: src/core/Orchestrator.cpp:711
+msgid " Etappen erfolgreich abgeschlossen, validiert und Wissen vertieft!\n"
+msgstr ""
+" stages completed successfully, validated and knowledge reinforced!\n"
+
+#: src/core/Orchestrator.cpp:730
+msgid "[Task] Konfidenz: "
+msgstr "[Task] Confidence: "
+
+#: src/core/Orchestrator.cpp:827
+msgid "[!] Unbekannter Befehl: "
+msgstr "[!] Unknown command: "
+
+#: src/core/ProjectManager.cpp:89
+msgid "[*] Zu Projekt gewechselt: "
+msgstr "[*] Switched to project: "
+
+#: src/core/ProjectManager.cpp:92
+msgid "[!] Fehler beim Projektwechsel: "
+msgstr "[!] Error switching project: "
+
+#: src/core/ProjectManager.cpp:106
+msgid "[*] Ordner 'docs/' erfolgreich erstellt.\n"
+msgstr "[*] Folder 'docs/' created successfully.\n"
+
+#: src/core/ProjectManager.cpp:129
+msgid "[*] Standard-Anforderungsdatei aus Template erstellt: "
+msgstr "[*] Default requirements file created from template: "
+
+#: src/core/ProjectManager.cpp:139
+msgid "[*] Standard-Datei 'docs/newtask.txt' erstellt.\n"
+msgstr "[*] Default file 'docs/newtask.txt' created.\n"
+
+#: src/core/WorkflowController.cpp:132
+msgid "[*] Starte Orchestrator intern (C++ Thread): "
+msgstr "[*] Starting orchestrator internally (C++ thread): "
+
+#: src/core/WorkflowController.cpp:152
+msgid "[!] Fehler: Leeres Orchestrator-Kommando.\n"
+msgstr "[!] Error: Empty orchestrator command.\n"
+
+#: src/core/WorkflowController.cpp:189
+msgid "[*] Interner Orchestrator-Durchlauf beendet.\n"
+msgstr "[*] Internal orchestrator run finished.\n"
+
+#: src/core/WorkflowController.cpp:196 src/core/WorkflowController.cpp:330
+msgid "[!] Ausnahme im internen Orchestrator: "
+msgstr "[!] Exception in internal orchestrator: "
+
+#: src/core/WorkflowController.cpp:208
+msgid "[*] Starte Orchestrator-Hintergrundprozess (extern)...\n"
+msgstr "[*] Starting orchestrator background process (external)...\n"
+
+#: src/core/WorkflowController.cpp:212
+msgid "[*] Orchestrator gestartet: "
+msgstr "[*] Orchestrator started: "
+
+#: src/core/WorkflowController.cpp:215
+msgid "[!] Fehler beim Starten des Orchestrators: "
+msgstr "[!] Error starting orchestrator: "
+
+#: src/core/WorkflowController.cpp:228
+msgid "[*] Stoppe externen Orchestrator-Prozess...\n"
+msgstr "[*] Stopping external orchestrator process...\n"
+
+#: src/core/WorkflowController.cpp:234
+msgid "[*] Räume internes Orchestrator-Lock auf...\n"
+msgstr "[*] Cleaning up internal orchestrator lock...\n"
+
+#: src/core/WorkflowController.cpp:239
+msgid "[*] Orchestrator angehalten.\n"
+msgstr "[*] Orchestrator stopped.\n"
+
+#: src/core/WorkflowController.cpp:245
+msgid "[*] Rote-Fahne-Vorgabe gespeichert (Option "
+msgstr "[*] Red flag specification saved (Option "
+
+#: src/core/WorkflowController.cpp:245
+msgid "). Setze Autonomie-Loop fort...\n"
+msgstr "). Resuming autonomy loop...\n"
+
+#: src/core/WorkflowController.cpp:274
+msgid "[*] Starte Orchestrator-Rolle ["
+msgstr "[*] Starting orchestrator role ["
+
+#: src/core/WorkflowController.cpp:274
+msgid "] intern: "
+msgstr "] internally: "
+
+#: src/core/WorkflowController.cpp:323
+msgid "[*] Interner Rollen-Durchlauf beendet.\n"
+msgstr "[*] Internal role run finished.\n"
+
+#: src/core/WorkflowController.cpp:337
+msgid "[*] Triggere externen Workflow ["
+msgstr "[*] Triggering external workflow ["
+
+#: src/core/WorkflowController.cpp:352
+msgid "Drücke Enter zum Schließen..."
+msgstr "Press Enter to close..."
+
+#: src/core/WorkflowController.cpp:385
+msgid "[*] Öffne externes Terminal (Shell)...\n"
+msgstr "[*] Opening external terminal (Shell)...\n"
+
+#: src/core/WorkflowController.cpp:393
+msgid "[*] Starte 'make clean'...\n"
+msgstr "[*] Starting 'make clean'...\n"
+
+#: src/core/WorkflowController.cpp:404
+msgid "[*] Starte 'make'...\n"
+msgstr "[*] Starting 'make'...\n"
+
+#: src/core/WorkflowController.cpp:415
+msgid "[*] Starte 'make dbg'...\n"
+msgstr "[*] Starting 'make dbg'...\n"
+
+#: src/core/WorkflowController.cpp:426
+msgid "[*] Starte Anwendung (run)...\n"
+msgstr "[*] Starting application (run)...\n"
+
+#: src/core/WorkflowController.cpp:437
+msgid "[*] Starte Anwendung im Debugger (run dbg)...\n"
+msgstr "[*] Starting application in debugger (run dbg)...\n"
+
+#: include/gui/dialogs/SettingsDialog.hpp:56
+msgid "Internen C++ Orchestrator verwenden (Thread-Modus)"
+msgstr "Use internal C++ orchestrator (thread mode)"
+
+#: include/gui/dialogs/SettingsDialog.hpp:67
+msgid "Erfahrungsgedächtnis zurücksetzen"
+msgstr "Reset Experience Memory"

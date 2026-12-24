@@ -9,7 +9,12 @@
 #include "IniConfig.hpp"
 #include <filesystem>
 #include <fstream>
+#include <libintl.h>
 #include <sstream>
+
+#ifndef _
+#define _(String) gettext(String)
+#endif
 
 namespace core {
 
@@ -81,10 +86,10 @@ bool ProjectManager::switchProject(const std::string& project_path) {
         cfg.save(iniPath.string());
 
         initProjectStructure();
-        log("[*] Zu Projekt gewechselt: " + project_path + "\n");
+        log(std::string(_("[*] Zu Projekt gewechselt: ")) + project_path + "\n");
         return true;
     } catch (const std::exception& e) {
-        log("[!] Fehler beim Projektwechsel: " + std::string(e.what()) + "\n");
+        log(std::string(_("[!] Fehler beim Projektwechsel: ")) + e.what() + "\n");
         return false;
     }
 }
@@ -98,7 +103,7 @@ void ProjectManager::initProjectStructure() {
     std::filesystem::path docsDir = std::filesystem::path(m_CurrentProjectPath) / "docs";
     if (!std::filesystem::exists(docsDir)) {
         std::filesystem::create_directory(docsDir);
-        log("[*] Ordner 'docs/' erfolgreich erstellt.\n");
+        log(_("[*] Ordner 'docs/' erfolgreich erstellt.\n"));
     }
 
     std::filesystem::path reqPath = getRequirementsPath();
@@ -121,7 +126,7 @@ void ProjectManager::initProjectStructure() {
             outFile << content;
             outFile.close();
 
-            log("[*] Standard-Anforderungsdatei aus Template erstellt: " + reqPath.string() + "\n");
+            log(std::string(_("[*] Standard-Anforderungsdatei aus Template erstellt: ")) + reqPath.string() + "\n");
         }
     }
 
@@ -131,7 +136,7 @@ void ProjectManager::initProjectStructure() {
         tFile << "# Aktuelle Task / Arbeitsanweisung für Agenten\n\n";
         tFile << "Beschreibe hier die konkrete Teilaufgabe für den nächsten Agenten-Durchlauf.\n";
         tFile.close();
-        log("[*] Standard-Datei 'docs/newtask.txt' erstellt.\n");
+        log(_("[*] Standard-Datei 'docs/newtask.txt' erstellt.\n"));
     }
 }
 

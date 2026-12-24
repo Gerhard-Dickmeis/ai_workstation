@@ -22,6 +22,7 @@
 
 #include "gui/ClangNavigator.hpp"
 #include "core/LogManager.h"
+#include "core/I18n.h"
 #include <glibmm/main.h>
 #include <nlohmann/json.hpp>
 #include <iostream>
@@ -308,10 +309,12 @@ bool SymbolReferenceStore::save_to_file(const std::filesystem::path& file_path, 
         ofs << dumped;
         return static_cast<bool>(ofs);
     } catch (const std::exception& e) {
-        std::cerr << "[SymbolReferenceStore] Fehler beim Speichern des Index-Caches: " << e.what() << std::endl;
+        // ToDo: Noch auf neues Log System umstellen
+        std::cerr << _("[SymbolReferenceStore] Fehler beim Speichern des Index-Caches: ") << e.what() << std::endl;
         return false;
     } catch (...) {
-        std::cerr << "[SymbolReferenceStore] Unbekannter Fehler beim Speichern des Index-Caches." << std::endl;
+        // ToDo: Noch auf neues Log System umstellen
+        std::cerr << _("[SymbolReferenceStore] Unbekannter Fehler beim Speichern des Index-Caches.") << std::endl;
         return false;
     }
 }
@@ -567,7 +570,8 @@ std::vector<std::string> ClangNavigator::discover_project_files() const {
             }
         }
     } catch (const std::exception& e) {
-        std::cerr << "[ClangNavigator] Fehler bei discover_project_files: " << e.what() << std::endl;
+        // ToDo: Noch auf neues Log System umstellen
+        std::cerr << _("[ClangNavigator] Fehler bei discover_project_files: ") << e.what() << std::endl;
     }
 
     std::sort(files.begin(), files.end());
@@ -922,8 +926,8 @@ void ClangNavigator::indexer_worker_loop() {
                     size_t ref_count = m_ref_store.reference_count();
                     Glib::signal_idle().connect([sym_count, ref_count]() {
                         core::LogManager::getInstance().logInfo(
-                            "Symbol-Index aus Cache geladen: " + std::to_string(sym_count) +
-                            " Symbole, " + std::to_string(ref_count) + " Referenzen."
+                            _("Symbol-Index aus Cache geladen: ") + std::to_string(sym_count) +
+                            _(" Symbole, ") + std::to_string(ref_count) + _(" Referenzen.")
                         );
                         return false;
                     });

@@ -7,6 +7,7 @@
 #include "core/Orchestrator.hpp"
 #include "ConfigManager.hpp"
 #include "IniConfig.hpp"
+#include <glibmm/i18n.h>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -128,7 +129,7 @@ void WorkflowController::startOrchestratorAsync() {
     bool useInternal = config.get("Commands", "UseInternalOrchestrator", "true") == "true";
 
     if (useInternal) {
-        log("[*] Starte Orchestrator intern (C++ Thread): " + resolvedCmd + "\n");
+        log(std::string(_("[*] Starte Orchestrator intern (C++ Thread): ")) + resolvedCmd + "\n");
         size_t redirPos = resolvedCmd.find('>');
         std::string cmdPart = resolvedCmd;
         std::string redirectFile = "";
@@ -148,7 +149,7 @@ void WorkflowController::startOrchestratorAsync() {
         }
 
         if (tokens.empty()) {
-            log("[!] Fehler: Leeres Orchestrator-Kommando.\n");
+            log(_("[!] Fehler: Leeres Orchestrator-Kommando.\n"));
             notifyStatus(false);
             return;
         }
@@ -185,14 +186,14 @@ void WorkflowController::startOrchestratorAsync() {
                 orchestrator.runFromCli(static_cast<int>(argv.size()), argv.data());
 
                 Glib::signal_idle().connect([this]() {
-                    log("[*] Interner Orchestrator-Durchlauf beendet.\n");
+                    log(_("[*] Interner Orchestrator-Durchlauf beendet.\n"));
                     notifyStatus(false);
                     return false;
                 });
             } catch (const std::exception& e) {
                 std::string err = e.what();
                 Glib::signal_idle().connect([this, err]() {
-                    log("[!] Ausnahme im internen Orchestrator: " + err + "\n");
+                    log(std::string(_("[!] Ausnahme im internen Orchestrator: ")) + err + "\n");
                     notifyStatus(false);
                     return false;
                 });
@@ -204,14 +205,14 @@ void WorkflowController::startOrchestratorAsync() {
             }
         }).detach();
     } else {
-        log("[*] Starte Orchestrator-Hintergrundprozess (extern)...\n");
+        log(_("[*] Starte Orchestrator-Hintergrundprozess (extern)...\n"));
         try {
             std::vector<std::string> args = {"sh", "-c", resolvedCmd};
             m_OrchestratorProcess = Gio::Subprocess::create(args);
-            log("[*] Orchestrator gestartet: " + resolvedCmd + "\n");
+            log(std::string(_("[*] Orchestrator gestartet: ")) + resolvedCmd + "\n");
             notifyStatus(true);
         } catch (const Glib::Error& err) {
-            log("[!] Fehler beim Starten des Orchestrators: " + std::string(err.what()) + "\n");
+            log(std::string(_("[!] Fehler beim Starten des Orchestrators: ")) + std::string(err.what()) + "\n");
             notifyStatus(false);
         }
     }
@@ -224,24 +225,24 @@ void WorkflowController::startOrchestratorAsync() {
  */
 void WorkflowController::stopOrchestratorAsync() {
     if (m_OrchestratorProcess) {
-        log("[*] Stoppe externen Orchestrator-Prozess...\n");
+        log(_("[*] Stoppe externen Orchestrator-Prozess...\n"));
         m_OrchestratorProcess->force_exit();
         m_OrchestratorProcess.reset();
     }
     auto lockPath = ConfigManager::getConfigDir() / "orchestrator.lock";
     if (std::filesystem::exists(lockPath)) {
-        log("[*] Räume internes Orchestrator-Lock auf...\n");
+        log(_("[*] Räume internes Orchestrator-Lock auf...\n"));
         std::error_code ec;
         std::filesystem::remove(lockPath, ec);
     }
     notifyStatus(false);
-    log("[*] Orchestrator angehalten.\n");
+    log(_("[*] Orchestrator angehalten.\n"));
 }
 
 void WorkflowController::resumeOrchestratorAsync(int option, const std::string& hint) {
     std::string projectPath = m_ProjectMgr.getCurrentProjectPath();
     Orchestrator::saveResolution(projectPath, option, hint);
-    log("[*] Rote-Fahne-Vorgabe gespeichert (Option " + std::to_string(option) + "). Setze Autonomie-Loop fort...\n");
+    log(std::string(_("[*] Rote-Fahne-Vorgabe gespeichert (Option ")) + std::to_string(option) + _("). Setze Autonomie-Loop fort...\n"));
     auto iniPath = ConfigManager::getConfigFile();
     IniConfig config;
     config.load(iniPath.string());        
@@ -270,7 +271,7 @@ void WorkflowController::runWorkflowAgent(const std::string& roleKey, const std:
     bool useInternal = config.get("Commands", "UseInternalOrchestrator", "true") == "true";
 
     if (useInternal) {
-        log("[*] Starte Orchestrator-Rolle [" + roleKey + "] intern: " + resolvedCmd + "\n");
+        log(std::string(_("[*] Starte Orchestrator-Rolle [")) + roleKey + _("] intern: ") + resolvedCmd + "\n");
 
         // 1. Config-String in Tokens zerlegen
         std::vector<std::string> tokens;
@@ -319,21 +320,21 @@ void WorkflowController::runWorkflowAgent(const std::string& roleKey, const std:
                 orchestrator.runFromCli(static_cast<int>(argv.size()), argv.data());
 
                 Glib::signal_idle().connect([this]() {
-                    log("[*] Interner Rollen-Durchlauf beendet.\n");
+                    log(_("[*] Interner Rollen-Durchlauf beendet.\n"));
                     notifyStatus(false);
                     return false;
                 });
             } catch (const std::exception& e) {
                 std::string err = e.what();
                 Glib::signal_idle().connect([this, err]() {
-                    log("[!] Ausnahme im internen Orchestrator: " + err + "\n");
+                    log(std::string(_("[!] Ausnahme im internen Orchestrator: ")) + err + "\n");
                     notifyStatus(false);
                     return false;
                 });
             }
         }).detach();
     } else {
-        log("[*] Triggere externen Workflow [" + roleKey + ":" + resolvedCmd + "]\n");
+        log(std::string(_("[*] Triggere externen Workflow [")) + roleKey + ":" + resolvedCmd + "]\n");
         std::string fullCmd = resolvedCmd + " &";
         std::system(fullCmd.c_str());
     }
@@ -348,9 +349,10 @@ void WorkflowController::runWorkflowAgent(const std::string& roleKey, const std:
  * @param cmd Der auszuführende Shell-Befehl.
  */
 void WorkflowController::runInTerminal(const std::string& cmd) {
+    std::string closePrompt = _("Drücke Enter zum Schließen...");
     std::string fullCmd = (cmd.empty() || cmd == "bash")
                               ? "bash"
-                              : (cmd + "; echo; echo 'Drücke Enter zum Schließen...'; read");
+                              : (cmd + "; echo; echo '" + closePrompt + "'; read");
 
     std::string terminalBinary = "";
     std::string terminalArgs = "";
@@ -380,7 +382,7 @@ void WorkflowController::runInTerminal(const std::string& cmd) {
  * @brief Öffnet ein interaktives Bash-Terminal.
  */
 void WorkflowController::runShell() {
-    log("[*] Öffne externes Terminal (Shell)...\n");
+    log(_("[*] Öffne externes Terminal (Shell)...\n"));
     runInTerminal("bash");
 }
 
@@ -388,7 +390,7 @@ void WorkflowController::runShell() {
  * @brief Führt den konfigurierten 'make clean'-Befehl in einem Terminalfenster aus.
  */
 void WorkflowController::runMakeClean() {
-    log("[*] Starte 'make clean'...\n");
+    log(_("[*] Starte 'make clean'...\n"));
     IniConfig config;
     config.load(ConfigManager::getConfigFile().string());
     std::string cmd = config.get("Commands", "ToolMakeClean", "make clean");
@@ -399,7 +401,7 @@ void WorkflowController::runMakeClean() {
  * @brief Führt den konfigurierten 'make'-Befehl in einem Terminalfenster aus.
  */
 void WorkflowController::runMake() {
-    log("[*] Starte 'make'...\n");
+    log(_("[*] Starte 'make'...\n"));
     IniConfig config;
     config.load(ConfigManager::getConfigFile().string());
     std::string cmd = config.get("Commands", "ToolMake", "make");
@@ -410,7 +412,7 @@ void WorkflowController::runMake() {
  * @brief Führt den konfigurierten 'make dbg'-Befehl in einem Terminalfenster aus.
  */
 void WorkflowController::runMakeDbg() {
-    log("[*] Starte 'make dbg'...\n");
+    log(_("[*] Starte 'make dbg'...\n"));
     IniConfig config;
     config.load(ConfigManager::getConfigFile().string());
     std::string cmd = config.get("Commands", "ToolMakeDbg", "make dbg");
@@ -421,7 +423,7 @@ void WorkflowController::runMakeDbg() {
  * @brief Startet die Anwendung über den konfigurierten Ausführungsbefehl in einem Terminalfenster.
  */
 void WorkflowController::runRun() {
-    log("[*] Starte Anwendung (run)...\n");
+    log(_("[*] Starte Anwendung (run)...\n"));
     IniConfig config;
     config.load(ConfigManager::getConfigFile().string());
     std::string cmd = config.get("Commands", "ToolRun", "make run");
@@ -432,7 +434,7 @@ void WorkflowController::runRun() {
  * @brief Startet die Anwendung im Debug-Modus über den konfigurierten Befehl in einem Terminalfenster.
  */
 void WorkflowController::runRunDbg() {
-    log("[*] Starte Anwendung im Debugger (run dbg)...\n");
+    log(_("[*] Starte Anwendung im Debugger (run dbg)...\n"));
     IniConfig config;
     config.load(ConfigManager::getConfigFile().string());
     std::string cmd = config.get("Commands", "ToolRunDbg", "make run-dbg");

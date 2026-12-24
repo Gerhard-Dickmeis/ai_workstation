@@ -23,8 +23,13 @@
 #include "core/LogManager.h"
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
+#include <libintl.h>
 #include <stdexcept>
 #include <cstdlib>
+
+#ifndef _
+#define _(String) gettext(String)
+#endif
 
 using json = nlohmann::json;
 
@@ -62,10 +67,10 @@ GeminiClient::GeminiClient(const std::string& modelId, bool useLlama, const std:
 std::string GeminiClient::getApiKey() const {
     const char* env = std::getenv("GEMINI_API_KEY");
     if (!env || std::string(env).empty()) {
-        core::LogManager::getInstance().logError("FEHLER: Kein Google Gemini API-Key gefunden.\n"
+        core::LogManager::getInstance().logError(_("FEHLER: Kein Google Gemini API-Key gefunden.\n"
             "Bitte setze die Umgebungsvariable in deinem Terminal:\n"
-            "  export GEMINI_API_KEY=\"dein_echter_api_key\"\n");
-        throw std::runtime_error("GEMINI_API_KEY Umgebungsvariable ist nicht gesetzt.");
+            "  export GEMINI_API_KEY=\"dein_echter_api_key\"\n"));
+        throw std::runtime_error(_("GEMINI_API_KEY Umgebungsvariable ist nicht gesetzt."));
     }
     return std::string(env);
 }
@@ -76,7 +81,7 @@ std::string GeminiClient::getApiKey() const {
 std::string GeminiClient::executeCurlRequest(const std::string& url, const std::string& jsonStr) const {
     CURL* curl = curl_easy_init();
     if (!curl) {
-        throw std::runtime_error("CURL Initialisierung fehlgeschlagen.");
+        throw std::runtime_error(_("CURL Initialisierung fehlgeschlagen."));
     }
 
     struct curl_slist* headers = nullptr;
@@ -96,8 +101,8 @@ std::string GeminiClient::executeCurlRequest(const std::string& url, const std::
 
     if (res != CURLE_OK) {
         if (res == CURLE_OPERATION_TIMEDOUT) {
-            core::LogManager::getInstance().log("\n[!] ZEITÜBERSCHREITUNG (Timeout): Die Anfrage an das LLM hat das konfigurierte Limit von "
-                      + std::to_string(timeoutSeconds_) + " Sekunden überschritten!\n");
+            core::LogManager::getInstance().log(_("\n[!] ZEITÜBERSCHREITUNG (Timeout): Die Anfrage an das LLM hat das konfigurierte Limit von ")
+                      + std::to_string(timeoutSeconds_) + _(" Sekunden überschritten!\n"));
         }
         throw std::runtime_error("CURL Fehler: " + std::string(curl_easy_strerror(res)));
     }
@@ -109,7 +114,7 @@ std::string GeminiClient::executeCurlRequest(const std::string& url, const std::
             auto& choice = responseJson["choices"][0];
             if (choice.contains("message") && choice["message"].contains("content")) {
                 std::string reply = choice["message"]["content"].get<std::string>();
-                core::LogManager::getInstance().log("--- Response ---\n" + reply + "\n----------------\n");
+                core::LogManager::getInstance().log(_("--- Response ---\n") + reply + _("\n----------------\n"));
                 return reply;
             }
         }
@@ -120,14 +125,14 @@ std::string GeminiClient::executeCurlRequest(const std::string& url, const std::
                 auto& part = candidate["content"]["parts"][0];
                 if (part.contains("text")) {
                     std::string reply = part["text"].get<std::string>();
-                    core::LogManager::getInstance().log("--- Response ---\n" + reply + "\n----------------\n");
+                    core::LogManager::getInstance().log(_("--- Response ---\n") + reply + _("\n----------------\n"));
                     return reply;
                 }
             }
         }
     }
 
-    core::LogManager::getInstance().log("Return ohne KI Einsprung\n" + readBuffer + "\n");
+    core::LogManager::getInstance().log(_("Return ohne KI Einsprung\n") + readBuffer + "\n");
     return readBuffer;
 }
 
@@ -143,8 +148,8 @@ std::string GeminiClient::generateContent(const std::string& prompt, const std::
  * @brief Sendet einen Gesprächsverlauf (Multi-Turn) an das konfigurierte Modell.
  */
 std::string GeminiClient::generateContent(const std::vector<ChatMessage>& history, const std::string& systemInstruction) {
-    core::LogManager::getInstance().log("--- Timeout: " + std::to_string(timeoutSeconds_)
-        + " Sekunden (Turns: " + std::to_string(history.size()) + ") ---\n");
+    core::LogManager::getInstance().log(_("--- Timeout: ") + std::to_string(timeoutSeconds_)
+        + _(" Sekunden (Turns: ") + std::to_string(history.size()) + _(") ---\n"));
 
     std::string url;
     json payload;

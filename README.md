@@ -83,7 +83,7 @@ Wichtig: Es müssen noch diverse Entwicklungsmodule vorhanden sein.
 
    Schlussendlich müssten die Modelle und die Sprachmodule dann im Ordner ~/.config/ai_workstation/models hinterlegt werden.
      
-   Ich hätte das gerne mitgeiefert, aber da zeigt GitHub Grenzen, daher ein kleiner Umweg 😒
+   Ich hätte das gerne mitgeliefert, aber da zeigt GitHub Grenzen, daher ein kleiner Umweg 😒
    
    Wer die Sprachsynthese nicht benutzen will, kann in der ~/-config/ai_workstation/projekt.ini
    den Eintrag:
@@ -126,6 +126,7 @@ ai_workstation/
 ├── include/                 # Header-Dateien (.h / .hpp)
 ├── src/                     # Quellcode (.cpp)
 ├── lib/                     # Externe Bibliotheken / Abhängigkeiten
+├── po/                      # Internationnalisierungs Dateien
 ├── Makefile                 # Build-Konfiguration
 ├── setup_third_party.sh     # Kopieren und Übersetzen der Sprachmodule
 └── Doxyfile                 # Doxygen-Konfiguration

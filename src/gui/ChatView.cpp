@@ -570,7 +570,8 @@ void ChatView::load_history() {
             }
         }
     } catch (const std::exception& e) {
-        std::cerr << "[!] Fehler beim Laden der Chat-Historie: " << e.what() << std::endl;
+        // ToDo: Noch auf neues Log System umstellen
+        std::cerr << _("[!] Fehler beim Laden der Chat-Historie: ") << e.what() << std::endl;
     }
 
     schedule_scroll_to_bottom(m_ScrolledWindow);
@@ -623,8 +624,11 @@ bool ChatView::is_allowed_source_file(const std::string& filepath) const {
     }
     std::string ext = p.extension().string();
     std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+    // ToDo hier noch ggfs. aus der Konfigutation lesen, da das einstellbar sein sollte.
     return (ext == ".cpp" || ext == ".cc" || ext == ".cxx" ||
-            ext == ".h" || ext == ".hpp" || ext == ".hxx" || ext == ".hh");
+            ext == ".h" || ext == ".hpp" || ext == ".hxx" || ext == ".hh" ||
+            ext == ".sh" || ext == ".md" || ext == ".po" || ext == ".pot" ||
+            ext == ".txt");
 }
 
 void ChatView::on_rollback_clicked() {
@@ -871,11 +875,13 @@ void ChatView::apply_ai_files(const std::string& response) {
                     m_FileReloader(fullPath.string());
                 }
             } else {
-                std::cerr << "[!] [ChatView] Konnte Datei nicht öffnen: " << fullPath.string() << std::endl;
+                // ToDo: Noch auf neues Log System umstellen
+                std::cerr << _("[!] [ChatView] Konnte Datei nicht öffnen: ") << fullPath.string() << std::endl;
             }
         } else {
             blockedCount++;
-            std::cerr << "[!] [ChatView] Datei abgelehnt: " << file.path << std::endl;
+            // ToDo: Noch auf neues Log System umstellen
+            std::cerr << _("[!] [ChatView] Datei abgelehnt: ") << file.path << std::endl;
         }
     }
 
@@ -1083,7 +1089,8 @@ void ChatView::handle_clipboard_image(const Glib::RefPtr<Gdk::Texture>& /*textur
         auto buffer = m_InputTextView.get_buffer();
         buffer->set_text(buffer->get_text() + " [Screenshot eingefügt aus Zwischenablage]");
     } catch (const std::exception& e) {
-        std::cerr << "[!] Fehler beim Verarbeiten des Clipboard-Bildes: " << e.what() << std::endl;
+        // ToDo: Noch auf neues Log System umstellen
+        std::cerr << _("[!] Fehler beim Verarbeiten des Clipboard-Bildes: ") << e.what() << std::endl;
     }
 }
 

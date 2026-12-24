@@ -10,6 +10,7 @@
 #include "voice/VoiceEngine.hpp"
 #include "IniConfig.hpp"
 #include "ConfigManager.hpp"
+#include "core/I18n.h"
 #include <whisper.h>
 #include <iostream>
 #include <thread>
@@ -85,7 +86,7 @@ VoiceEngine& VoiceEngine::operator=(VoiceEngine&&) noexcept = default;
  * @return true bei erfolgreicher Initialisierung, false bei Fehlern.
  */
 bool VoiceEngine::initialize() {
-    pimpl_->update_status("Initialisiere Voice Engine...");
+    pimpl_->update_status(_("Initialisiere Voice Engine..."));
     
     // Whisper-Modell über die native C-API laden
     struct whisper_context_params cparams = whisper_context_default_params();
@@ -94,11 +95,11 @@ bool VoiceEngine::initialize() {
     );
     
     if (!pimpl_->whisper_ctx) {
-        pimpl_->update_status("Fehler: Konnte Whisper-Modell nicht laden: " + pimpl_->whisper_model_path);
+        pimpl_->update_status(_("Fehler: Konnte Whisper-Modell nicht laden: ") + pimpl_->whisper_model_path);
         return false;
     }
     
-    pimpl_->update_status("Voice Engine erfolgreich initialisiert.");
+    pimpl_->update_status(_("Voice Engine erfolgreich initialisiert."));
     return true;
 }
 
@@ -134,12 +135,12 @@ bool VoiceEngine::start_listening() {
             pimpl_->record_process = nullptr;
         }
 
-        pimpl_->update_status("Transkribiere Audio...");
+        pimpl_->update_status(_("Transkribiere Audio..."));
 
         // WAV-Datei einlesen und PCM-Samples extrahieren
         std::ifstream file(pimpl_->temp_wav_path, std::ios::binary);
         if (!file.is_open()) {
-            pimpl_->update_status("Fehler: Konnte Aufnahme-Datei nicht öffnen.");
+            pimpl_->update_status(_("Fehler: Konnte Aufnahme-Datei nicht öffnen."));
             return;
         }
 
@@ -153,7 +154,7 @@ bool VoiceEngine::start_listening() {
         file.close();
 
         if (pcm16.empty()) {
-            pimpl_->update_status("Keine Audio-Daten empfangen.");
+            pimpl_->update_status(_("Keine Audio-Daten empfangen."));
             return;
         }
 
@@ -170,6 +171,7 @@ bool VoiceEngine::start_listening() {
             wparams.print_special = false;
             wparams.print_realtime = false;
             wparams.print_timestamps = false;
+            // ToDo noch auf die aktuelle Sprache einstellbar machen
             wparams.language = "de"; // Auf Deutsch einstellen oder "auto"
 
             if (whisper_full(pimpl_->whisper_ctx, wparams, pcmf32.data(), pcmf32.size()) == 0) {
@@ -183,9 +185,9 @@ bool VoiceEngine::start_listening() {
                 if (!full_text.empty() && pimpl_->transcription_cb) {
                     pimpl_->transcription_cb(full_text);
                 }
-                pimpl_->update_status("Bereit");
+                pimpl_->update_status(_("Bereit"));
             } else {
-                pimpl_->update_status("Fehler bei Whisper-Inferenz.");
+                pimpl_->update_status(_("Fehler bei Whisper-Inferenz."));
             }
         }
     });
@@ -235,7 +237,7 @@ void VoiceEngine::speak(const std::string& text) {
     if (text.empty()) return;
     pimpl_->is_speaking = true;
 //    pimpl_->update_status("Spreche: " + text);
-    pimpl_->update_status("Spreche den angegbenen Text");
+    pimpl_->update_status(_("Spreche den angegebenen Text"));
 
     std::thread([this, text]() {
         std::string escaped_text = "";
@@ -259,11 +261,11 @@ void VoiceEngine::speak(const std::string& text) {
         
         int result = std::system(cmd.c_str());
         if (result != 0) {
-            pimpl_->update_status("Fehler: Sprachausgabe fehlgeschlagen (Code: " + std::to_string(result) + ")");
+            pimpl_->update_status(_("Fehler: Sprachausgabe fehlgeschlagen (Code: ") + std::to_string(result) + ")");
         }
 
         pimpl_->is_speaking = false;
-        pimpl_->update_status("Bereit");
+        pimpl_->update_status(_("Bereit"));
     }).detach();
 }
 
