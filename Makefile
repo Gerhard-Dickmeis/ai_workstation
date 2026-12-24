@@ -122,10 +122,10 @@ mo:
 
 # Automatisch setup_third_party.sh aufrufen, falls der Ordner fehlt
 third_party:
-	@if [ -f ./setup_third_party.sh ]; then \
+	@if [ -f ./scripts/setup_third_party.sh ]; then \
 		echo "[3RD-PARTY] Starte automatisches Setup über setup_third_party.sh..."; \
-		chmod +x ./setup_third_party.sh; \
-		./setup_third_party.sh; \
+		chmod +x /scripts/setup_third_party.sh; \
+		./scripts/setup_third_party.sh; \
 	else \
 		echo "Fehler: setup_third_party.sh nicht gefunden!"; exit 1; \
 	fi
