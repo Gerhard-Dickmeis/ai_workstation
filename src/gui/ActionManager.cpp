@@ -97,6 +97,7 @@ void ActionManager::createActions(Gtk::Window& parentWindow, const ActionCallbac
     m_ActionGitPull = addSimple("git_pull", callbacks.on_git_pull);
     m_ActionGitFetch = addSimple("git_fetch", callbacks.on_git_fetch);
 
+    addSimple("help_workflow", callbacks.on_help_workflow);
     addSimple("help_about", callbacks.on_help_about);
     addSimple("help_license", callbacks.on_help_license);
     addSimple("help_settings", callbacks.on_help_settings);
@@ -208,9 +209,10 @@ void ActionManager::buildMenu() {
     m_MenuModel->append_submenu(_("Git"), submenu_git);
 
     auto submenu_help = Gio::Menu::create();
-    submenu_help->append(_("About"), "win.help_about");
-    submenu_help->append(_("Lizenz"), "win.help_license");
+    submenu_help->append(_("Workflow"), "win.help_workflow");
     submenu_help->append(_("Einstellungen..."), "win.help_settings");
+    submenu_help->append(_("Lizenz"), "win.help_license");
+    submenu_help->append(_("About"), "win.help_about");
     m_MenuModel->append_submenu(_("Hilfe"), submenu_help);
 }
 

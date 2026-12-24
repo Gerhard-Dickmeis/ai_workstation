@@ -6,6 +6,7 @@
 
 #include "gui/MainWindow.hpp"
 #include "gui/dialogs/SettingsDialog.hpp"
+#include "gui/dialogs/WorkflowDialog.hpp"
 #include "gui/dialogs/AudioDeviceDialog.hpp"
 #include "gui/dialogs/LogAnalyzerDialog.hpp"
 #include "gui/dialogs/LicenseDialog.hpp"
@@ -312,6 +313,8 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
     callbacks.on_git_fetch = [this]() {
         m_GitPanel.fetch();
     };
+
+    callbacks.on_help_workflow = [this]() { on_help_workflow(); };
 
     callbacks.on_help_about = [this]() {
         std::string about_text =
@@ -1035,6 +1038,36 @@ void MainWindow::on_select_audio_device() {
     if (!m_TooltipsEnabled) {
         applyTooltipsState(false);
         Glib::signal_idle().connect_once([this]() { applyTooltipsState(false); });
+    }
+}
+
+void MainWindow::on_help_workflow() {
+    auto dialog_alive = std::make_shared<bool>(true);
+    auto dialog = new gui::dialogs::WorkflowDialog(*this, [this]() {
+        logMessage(_("[*] Einstellungen aktualisiert.\n"));
+        m_ChatView.update_llama_settings();
+        updateWorkflowButtons(m_WorkflowController->isRunning());
+    }, m_TooltipsEnabled);
+
+    dialog->signal_close_request().connect([dialog, dialog_alive]() {
+        *dialog_alive = false;
+        delete dialog;
+        return false;
+    }, false);
+
+    dialog->present();
+    dialog->applyTooltipsState(m_TooltipsEnabled);
+
+    if (!m_TooltipsEnabled) {
+        applyTooltipsState(false);
+        auto alive = m_AliveFlag;
+        Glib::signal_idle().connect_once([this, alive, dialog, dialog_alive]() {
+            if (!alive || !*alive) return;
+            if (dialog_alive && *dialog_alive) {
+                dialog->applyTooltipsState(false);
+            }
+            applyTooltipsState(false);
+        });
     }
 }
 

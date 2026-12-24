@@ -79,6 +79,7 @@ struct ActionCallbacks {
     std::function<void()> on_git_fetch;             ///< Callback zum Aktualisieren der Remote-Branches.
 
     // --- Hilfe-Aktionen ---
+    std::function<void()> on_help_workflow;    ///< Callback zum Öffnen der Workflow- und Artefakt-Hilfe.
     std::function<void()> on_help_about;       ///< Callback zum Öffnen des "Über"-Dialogs.
     std::function<void()> on_help_license;     ///< Callback zur Anzeige der Lizenzinformationen.
     std::function<void()> on_help_settings;    ///< Callback zum Öffnen der Anwendungseinstellungen.

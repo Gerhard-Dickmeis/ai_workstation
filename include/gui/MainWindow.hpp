@@ -51,6 +51,8 @@ private:
     void on_voice_read_selection();
     void on_voice_dictate_at_cursor();
 
+    void on_help_workflow();
+
     void logMessage(const std::string& message);
 
     bool m_Initializing{true};
