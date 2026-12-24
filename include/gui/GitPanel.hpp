@@ -98,6 +98,11 @@ public:
     void fetch();
 
     /**
+     * @brief Öffnet den Dialog zum Zusammenführen zweier Branches (Git Merge).
+     */
+    void open_merge_dialog();
+
+    /**
      * @brief Liefert Zugriff auf den internen GitController.
      * @return Referenz auf core::GitController.
      */
@@ -162,6 +167,7 @@ private:
 
     void on_branch_selected();
     void on_new_branch_clicked();
+    void on_merge_clicked();
     void on_fetch_clicked();
     void on_pull_clicked();
     void on_push_clicked();
@@ -181,6 +187,7 @@ private:
     Gtk::DropDown m_branch_dropdown;
     Glib::RefPtr<Gtk::StringList> m_branch_list;
     Gtk::Button m_btn_new_branch{"+"};
+    Gtk::Button m_btn_merge{"🔀"};
     Gtk::Button m_btn_refresh{"🔄"};
     bool m_is_updating_branch_dropdown{false};
     std::string m_current_branch_name;

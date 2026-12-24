@@ -92,6 +92,8 @@ AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback
     m_MainBox.set_margin(16);
     set_child(m_MainBox);
 
+    m_Label.set_text(_("Verfügbare Wiedergabegeräte (ALSA):"));
+    m_Label.set_halign(Gtk::Align::START);
     m_MainBox.append(m_Label);
 
     std::vector<Glib::ustring> display_names;
@@ -119,6 +121,7 @@ AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback
     m_MainBox.append(m_Dropdown);
 
     m_BtnBox.set_halign(Gtk::Align::END);
+    m_BtnApply.set_label(_("Übernehmen"));
     m_BtnApply.set_tooltip_text(_("Ausgewähltes Audiogerät in projekt.ini übernehmen und aktivieren"));
     m_BtnApply.signal_clicked().connect([this, iniPath]() {
         unsigned int idx = m_Dropdown.get_selected();
@@ -138,6 +141,7 @@ AudioDeviceDialog::AudioDeviceDialog(Gtk::Window& parent, DeviceSelectedCallback
         close();
     });
 
+    m_BtnCancel.set_label(_("Abbrechen"));
     m_BtnCancel.set_tooltip_text(_("Geräteauswahl abbrechen und bisheriges Gerät beibehalten"));
     m_BtnCancel.signal_clicked().connect([this]() {
         close();

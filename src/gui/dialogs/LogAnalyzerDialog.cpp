@@ -22,7 +22,7 @@ namespace gui::dialogs {
  */
 LogAnalyzerDialog::LogAnalyzerDialog(Gtk::Window& parent, LiveLogProvider log_provider)
     : m_LogProvider(std::move(log_provider)) {
-    set_title("Log-Analyse-Tool");
+    set_title(_("Log-Analyse-Tool"));
     set_modal(true);
     set_transient_for(parent);
     set_default_size(750, 500);
@@ -30,7 +30,9 @@ LogAnalyzerDialog::LogAnalyzerDialog(Gtk::Window& parent, LiveLogProvider log_pr
     m_MainBox.set_margin(12);
     set_child(m_MainBox);
 
+    m_BtnAnalyzeLive.set_label(_("Aktuelles Workstation-Log analysieren"));
     m_BtnAnalyzeLive.set_tooltip_text(_("Aktuell im Hauptfenster sichtbares Protokoll auswerten und Diagnosebericht erstellen"));
+    m_BtnOpenFile.set_label(_("Log-Datei öffnen..."));
     m_BtnOpenFile.set_tooltip_text(_("Eine externe .log- oder Textdatei zur Diagnose und Fehlersuche auswählen"));
     m_TopBar.append(m_BtnAnalyzeLive);
     m_TopBar.append(m_BtnOpenFile);
@@ -47,6 +49,7 @@ LogAnalyzerDialog::LogAnalyzerDialog(Gtk::Window& parent, LiveLogProvider log_pr
     m_MainBox.append(m_ScrolledWindow);
 
     m_BottomBox.set_halign(Gtk::Align::END);
+    m_BtnClose.set_label(_("Schließen"));
     m_BtnClose.set_tooltip_text(_("Log-Analyse-Dialog schließen"));
     m_BtnClose.signal_clicked().connect([this]() {
         close();
@@ -56,15 +59,13 @@ LogAnalyzerDialog::LogAnalyzerDialog(Gtk::Window& parent, LiveLogProvider log_pr
 
     m_BtnAnalyzeLive.signal_clicked().connect([this]() {
         if (m_LogProvider) {
-            // ToDo: Internationalisierung
-            runAnalysis(m_LogProvider(), "Workstation Live-Log");
+            runAnalysis(m_LogProvider(), _("Workstation Live-Log"));
         }
     });
 
     m_BtnOpenFile.signal_clicked().connect([this]() {
         auto file_dialog = Gtk::FileDialog::create();
-        // ToDo: Internationalisierung
-        file_dialog->set_title("Log-Datei auswählen");
+        file_dialog->set_title(_("Log-Datei auswählen"));
         try {
             auto cur_dir = Gio::File::create_for_path(std::filesystem::current_path().string());
             file_dialog->set_initial_folder(cur_dir);
@@ -85,8 +86,7 @@ LogAnalyzerDialog::LogAnalyzerDialog(Gtk::Window& parent, LiveLogProvider log_pr
     });
 
     if (m_LogProvider) {
-        // ToDo: Internationalisierung
-        runAnalysis(m_LogProvider(), "Workstation Live-Log");
+        runAnalysis(m_LogProvider(), _("Workstation Live-Log"));
     }
 }
 

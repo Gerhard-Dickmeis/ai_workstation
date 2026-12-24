@@ -38,8 +38,7 @@ private:
     Gtk::ScrolledWindow m_ScrolledWindow;                   ///< Scroll-Container für die Textansicht.
     Gtk::TextView m_TextView;                               ///< Textansicht zur Darstellung des Lizenztextes.
     Gtk::Box m_BottomBox{Gtk::Orientation::HORIZONTAL, 10};  ///< Unterer Container für Steuerelemente (Buttons).
-    // ToDo: Internationalisierung
-    Gtk::Button m_BtnClose{"Schließen"};                     ///< Schaltfläche zum Schließen des Dialogs.
+    Gtk::Button m_BtnClose;                                 ///< Schaltfläche zum Schließen des Dialogs.
 };
 
 } // namespace gui::dialogs

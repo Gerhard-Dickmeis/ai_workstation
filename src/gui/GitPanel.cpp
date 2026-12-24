@@ -20,6 +20,7 @@
  */
 
 #include "gui/GitPanel.hpp"
+#include "gui/dialogs/MergeBranchDialog.hpp"
 #include "core/LogManager.h"
 #include "core/I18n.h"
 #include "ConfigManager.hpp"
@@ -59,7 +60,7 @@ void GitPanel::setup_ui() {
     m_no_repo_box.set_visible(false);
     append(m_no_repo_box);
 
-    // 1. Branch-Zeile: DropDown + Neuer Branch + Refresh
+    // 1. Branch-Zeile: DropDown + Neuer Branch + Merge + Refresh
     m_branch_dropdown.set_hexpand(true);
     m_branch_dropdown.set_tooltip_text(_("Aktiven Git-Branch auswählen oder wechseln"));
     m_branch_dropdown.property_selected().signal_changed().connect(
@@ -69,11 +70,15 @@ void GitPanel::setup_ui() {
     m_btn_new_branch.set_tooltip_text(_("Neuen Branch erstellen..."));
     m_btn_new_branch.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::on_new_branch_clicked));
 
+    m_btn_merge.set_tooltip_text(_("Branches zusammenführen (Git Merge)..."));
+    m_btn_merge.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::on_merge_clicked));
+
     m_btn_refresh.set_tooltip_text(_("Git-Status aktualisieren"));
     m_btn_refresh.signal_clicked().connect(sigc::mem_fun(*this, &GitPanel::refresh));
 
     m_branch_box.append(m_branch_dropdown);
     m_branch_box.append(m_btn_new_branch);
+    m_branch_box.append(m_btn_merge);
     m_branch_box.append(m_btn_refresh);
     append(m_branch_box);
 
@@ -385,6 +390,10 @@ void GitPanel::fetch() {
     on_fetch_clicked();
 }
 
+void GitPanel::open_merge_dialog() {
+    on_merge_clicked();
+}
+
 void GitPanel::generate_ai_commit_message() {
     if (!m_git_controller.isGitRepo()) {
         m_lbl_status.set_text(_("Kein Git-Repository."));
@@ -498,6 +507,7 @@ void GitPanel::refresh() {
         m_is_updating_branch_dropdown = false;
 
         m_btn_new_branch.set_sensitive(false);
+        m_btn_merge.set_sensitive(false);
         set_remote_buttons_sensitive(false);
         m_lbl_sync_info.set_text("");
         m_btn_stage_all.set_sensitive(false);
@@ -517,6 +527,7 @@ void GitPanel::refresh() {
 
     m_branch_dropdown.set_sensitive(true);
     m_btn_new_branch.set_sensitive(true);
+    m_btn_merge.set_sensitive(true);
     m_btn_ai_msg.set_sensitive(true);
     set_remote_buttons_sensitive(true);
 
@@ -728,6 +739,66 @@ void GitPanel::on_new_branch_clicked() {
     btn_box->append(*btn_ok);
     box->append(*btn_box);
 
+    dialog->present();
+}
+
+void GitPanel::on_merge_clicked() {
+    if (!m_git_controller.isGitRepo()) {
+        m_lbl_status.set_text(_("Kein Git-Repository."));
+        return;
+    }
+
+    auto allBranches = m_git_controller.getBranches();
+    std::vector<std::string> localBranches;
+    for (const auto& b : allBranches) {
+        if (!b.is_remote) {
+            localBranches.push_back(b.name);
+        }
+    }
+
+    if (localBranches.empty()) {
+        localBranches.push_back(m_current_branch_name.empty() ? "main" : m_current_branch_name);
+    }
+
+    Gtk::Window* parent = dynamic_cast<Gtk::Window*>(get_root());
+    if (!parent) return;
+
+    auto dialog = new gui::dialogs::MergeBranchDialog(
+        *parent,
+        localBranches,
+        m_current_branch_name,
+        [this](const std::string& sourceBranch, const std::string& targetBranch) {
+            set_remote_buttons_sensitive(false);
+            m_lbl_status.set_text(_("Führe Git Merge aus..."));
+
+            std::thread([this, sourceBranch, targetBranch]() {
+                std::string out;
+                bool ok = m_git_controller.mergeBranches(sourceBranch, targetBranch, &out);
+                Glib::signal_idle().connect([this, ok, sourceBranch, targetBranch, out]() {
+                    set_remote_buttons_sensitive(true);
+                    if (ok) {
+                        core::LogManager::getInstance().logInfo(
+                            _("Git Merge von '") + sourceBranch + _("' in '") + targetBranch + _("' erfolgreich:\n") + out
+                        );
+                        m_lbl_status.set_text(_("✓ Merge erfolgreich."));
+                    } else {
+                        core::LogManager::getInstance().logWarning(
+                            _("Git Merge von '") + sourceBranch + _("' in '") + targetBranch + _("' fehlgeschlagen:\n") + out
+                        );
+                        m_lbl_status.set_text(_("Fehler bei Merge!"));
+                    }
+                    refresh();
+                    m_signal_git_changed.emit();
+                    return false;
+                });
+            }).detach();
+        }
+    );
+
+    dialog->signal_close_request().connect([dialog]() {
+        delete dialog;
+        return false;
+    }, false);
     dialog->present();
 }
 

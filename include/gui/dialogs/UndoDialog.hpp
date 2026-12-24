@@ -76,15 +76,14 @@ private:
     Gtk::TreeView m_TreeView;
 
     Gtk::Box m_MainBox{Gtk::Orientation::VERTICAL, 10};
-    // ToDo: Internationalisierung
-    Gtk::Label m_HeaderLabel{"Wähle einen Sicherungspunkt aus, zu dem zurückgekehrt werden soll:", Gtk::Align::START};
+    Gtk::Label m_HeaderLabel;
     Gtk::ScrolledWindow m_ScrolledWindow;
-    Gtk::Label m_StatusLabel{"Keine Sicherungspunkte vorhanden.", Gtk::Align::START};
+    Gtk::Label m_StatusLabel;
 
     Gtk::Box m_BottomBox{Gtk::Orientation::HORIZONTAL, 10};
-    Gtk::Button m_BtnDeleteAll{"Alle Sicherungen löschen"};
-    Gtk::Button m_BtnCancel{"Abbrechen"};
-    Gtk::Button m_BtnUndo{"Undo"};
+    Gtk::Button m_BtnDeleteAll;
+    Gtk::Button m_BtnCancel;
+    Gtk::Button m_BtnUndo;
 };
 
 } // namespace gui::dialogs

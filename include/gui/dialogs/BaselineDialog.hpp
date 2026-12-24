@@ -39,13 +39,12 @@ public:
 
 private:
     BaselineCreatedCallback m_Callback;
-    // ToDo: Internationalisierung
     Gtk::Box m_MainBox{Gtk::Orientation::VERTICAL, 10};
-    Gtk::Label m_Label{"Name der Baseline eingeben:", Gtk::Align::START};
+    Gtk::Label m_Label;
     Gtk::Entry m_Entry;
     Gtk::Box m_BtnBox{Gtk::Orientation::HORIZONTAL, 10};
-    Gtk::Button m_BtnCancel{"Abbrechen"};
-    Gtk::Button m_BtnCreate{"Baseline erstellen"};
+    Gtk::Button m_BtnCancel;
+    Gtk::Button m_BtnCreate;
 };
 
 } // namespace gui::dialogs

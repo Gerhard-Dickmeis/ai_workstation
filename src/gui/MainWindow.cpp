@@ -245,6 +245,10 @@ MainWindow::MainWindow() : m_Initializing(true), m_AliveFlag(std::make_shared<bo
         m_LeftNotebook.set_current_page(1);
         m_GitPanel.commit();
     };
+    callbacks.on_git_merge = [this]() {
+        m_LeftNotebook.set_current_page(1);
+        m_GitPanel.open_merge_dialog();
+    };
     callbacks.on_git_push = [this]() {
         m_GitPanel.push();
     };

@@ -54,15 +54,14 @@ private:
 
     Gtk::Box m_MainBox{Gtk::Orientation::VERTICAL, 10};                    ///< Haupt-Container für das vertikale Layout.
     Gtk::Box m_TopBar{Gtk::Orientation::HORIZONTAL, 8};                    ///< Obere Leiste mit Aktionsschaltflächen.
-    // ToDo: Internationalisierung
-    Gtk::Button m_BtnAnalyzeLive{"Aktuelles Workstation-Log analysieren"}; ///< Schaltfläche zur Analyse des aktuellen Logs.
-    Gtk::Button m_BtnOpenFile{"Log-Datei öffnen..."};                      ///< Schaltfläche zum Öffnen einer externen Logdatei via Dateidialog.
+    Gtk::Button m_BtnAnalyzeLive;                                          ///< Schaltfläche zur Analyse des aktuellen Logs.
+    Gtk::Button m_BtnOpenFile;                                             ///< Schaltfläche zum Öffnen einer externen Logdatei via Dateidialog.
 
     Gtk::ScrolledWindow m_ScrolledWindow;                                  ///< Scroll-Container für den Analysebericht.
     Gtk::TextView m_ReportTextView;                                        ///< Textansicht zur formatierten Darstellung des Berichts.
 
     Gtk::Box m_BottomBox{Gtk::Orientation::HORIZONTAL, 10};                ///< Unterer Container für Dialog-Steuerelemente.
-    Gtk::Button m_BtnClose{"Schließen"};                                   ///< Schaltfläche zum Schließen des Dialogs.
+    Gtk::Button m_BtnClose;                                                ///< Schaltfläche zum Schließen des Dialogs.
 };
 
 } // namespace gui::dialogs

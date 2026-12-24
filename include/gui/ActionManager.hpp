@@ -72,6 +72,7 @@ struct ActionCallbacks {
     std::function<void()> on_git_unstage_all;       ///< Callback zum Zurücknehmen aller gestagten Änderungen.
     std::function<void()> on_git_generate_msg;      ///< Callback zur KI-Commit-Message-Generierung.
     std::function<void()> on_git_commit;            ///< Callback zum Erstellen des Commits.
+    std::function<void()> on_git_merge;             ///< Callback zum Ausführen eines Git Merges.
     std::function<void()> on_git_push;              ///< Callback zum Übertragen an das Remote-Repository.
     std::function<void()> on_git_pull;              ///< Callback zum Abrufen und Zusammenführen vom Remote-Repository.
     std::function<void()> on_git_fetch;             ///< Callback zum Aktualisieren der Remote-Branches.
@@ -171,6 +172,7 @@ private:
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitUnstageAll;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitGenerateMsg;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitCommit;
+    Glib::RefPtr<Gio::SimpleAction> m_ActionGitMerge;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitPush;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitPull;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitFetch;

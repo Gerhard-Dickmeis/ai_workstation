@@ -82,6 +82,7 @@ void ActionManager::createActions(Gtk::Window& parentWindow, const ActionCallbac
     m_ActionGitUnstageAll = addSimple("git_unstage_all", callbacks.on_git_unstage_all);
     m_ActionGitGenerateMsg = addSimple("git_generate_msg", callbacks.on_git_generate_msg);
     m_ActionGitCommit = addSimple("git_commit", callbacks.on_git_commit);
+    m_ActionGitMerge = addSimple("git_merge", callbacks.on_git_merge);
     m_ActionGitPush = addSimple("git_push", callbacks.on_git_push);
     m_ActionGitPull = addSimple("git_pull", callbacks.on_git_pull);
     m_ActionGitFetch = addSimple("git_fetch", callbacks.on_git_fetch);
@@ -189,6 +190,7 @@ void ActionManager::buildMenu() {
     submenu_git->append(_("Alle unstagen (-)"), "win.git_unstage_all");
     submenu_git->append(_("KI-Commit-Message...\tCtrl+Alt+M"), "win.git_generate_msg");
     submenu_git->append(_("Commit ausführen\tCtrl+Alt+C"), "win.git_commit");
+    submenu_git->append(_("Branch zusammenführen (Merge)..."), "win.git_merge");
     submenu_git->append(_("Fetch"), "win.git_fetch");
     submenu_git->append(_("Pull (⬇)\tCtrl+Alt+L"), "win.git_pull");
     submenu_git->append(_("Push (⬆)\tCtrl+Alt+P"), "win.git_push");
@@ -236,6 +238,7 @@ void ActionManager::updateGitSensitivities(bool isRepo, bool hasStaged, bool has
     if (m_ActionGitUnstageAll) m_ActionGitUnstageAll->set_enabled(isRepo && hasStaged);
     if (m_ActionGitGenerateMsg) m_ActionGitGenerateMsg->set_enabled(isRepo && (hasStaged || hasChanges));
     if (m_ActionGitCommit) m_ActionGitCommit->set_enabled(isRepo && hasStaged);
+    if (m_ActionGitMerge) m_ActionGitMerge->set_enabled(isRepo);
     if (m_ActionGitPush) m_ActionGitPush->set_enabled(isRepo);
     if (m_ActionGitPull) m_ActionGitPull->set_enabled(isRepo);
     if (m_ActionGitFetch) m_ActionGitFetch->set_enabled(isRepo);
