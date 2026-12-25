@@ -26,22 +26,38 @@
 #include "ConfigManager.hpp"
 #include "IniConfig.hpp"
 #include "core/GeminiClient.hpp"
+#include <glibmm/keyfile.h>
 #include <filesystem>
 #include <iostream>
 #include <thread>
 #include <cstdlib>
+#include <vector>
+
+// Statischer Cache zur Vermeidung redundanter Schreibvorgänge
+static int s_last_width_file = -1;
+static int s_last_width_status = -1;
+static std::vector<int> s_last_order;
 
 namespace gui {
 
 GitPanel::GitPanel(const std::string& repoPath)
     : Gtk::Box(Gtk::Orientation::VERTICAL, 6),
       m_git_controller(repoPath) {
+    m_is_loading_columns = true;
     set_name("GitPanel");
     set_margin(6);
 
     setup_ui();
     setup_tree_columns();
     setup_context_menu();
+
+    load_column_order_from_ini();
+    m_is_loading_columns = false;
+
+    Glib::signal_idle().connect_once([this]() {
+        load_column_order_from_ini();
+    });
+
     refresh();
 }
 
@@ -220,13 +236,134 @@ void GitPanel::setup_ui() {
     m_popover_menu->set_parent(m_tree_view);
 }
 
+std::string GitPanel::get_ini_path() const {
+    std::string repo_path = m_git_controller.getRepoPath();
+    if (!repo_path.empty()) {
+        std::filesystem::path p = std::filesystem::path(repo_path) / "projekt.ini";
+        if (std::filesystem::exists(p)) {
+            return p.string();
+        }
+    }
+    if (std::filesystem::exists("projekt.ini")) {
+        return "projekt.ini";
+    }
+    return ConfigManager::getConfigFile().string();
+}
+
+void GitPanel::save_column_order_to_ini() {
+    if (m_is_loading_columns) return;
+
+    std::string ini_path = get_ini_path();
+
+    auto cols = m_tree_view.get_columns();
+    std::vector<int> order;
+    for (auto* col : cols) {
+        if (col == m_col_file) order.push_back(0);
+        else if (col == m_col_status) order.push_back(1);
+    }
+
+    if (order.empty()) return;
+
+    int w0 = m_col_file ? (m_col_file->get_width() > 10 ? m_col_file->get_width() : m_col_file->get_fixed_width()) : 180;
+    int w1 = m_col_status ? (m_col_status->get_width() > 10 ? m_col_status->get_width() : m_col_status->get_fixed_width()) : 55;
+
+    if (w0 <= 10 && w1 <= 10) return;
+
+    if (order == s_last_order && w0 == s_last_width_file && w1 == s_last_width_status) {
+        return;
+    }
+
+    std::vector<int> widths = {w0, w1};
+
+    try {
+        auto keyfile = Glib::KeyFile::create();
+        if (std::filesystem::exists(ini_path)) {
+            keyfile->load_from_file(ini_path, Glib::KeyFile::Flags::KEEP_COMMENTS | Glib::KeyFile::Flags::KEEP_TRANSLATIONS);
+        }
+        keyfile->set_integer_list("GitPanel", "column_order", order);
+        keyfile->set_integer_list("GitPanel", "column_widths", widths);
+        keyfile->save_to_file(ini_path);
+
+        s_last_order = order;
+        s_last_width_file = w0;
+        s_last_width_status = w1;
+    } catch (const Glib::Error& e) {
+        std::cerr << "[!] GLib-Fehler beim Speichern der GitPanel-Spalten in " << ini_path << ": " << e.what() << std::endl;
+    } catch (const std::exception& e) {
+        std::cerr << "[!] Fehler beim Speichern der GitPanel-Spalten in " << ini_path << ": " << e.what() << std::endl;
+    }
+}
+
+void GitPanel::load_column_order_from_ini() {
+    std::string ini_path = get_ini_path();
+    if (!std::filesystem::exists(ini_path)) return;
+
+    try {
+        auto keyfile = Glib::KeyFile::create();
+        keyfile->load_from_file(ini_path);
+        if (!keyfile->has_group("GitPanel")) {
+            return;
+        }
+
+        m_is_loading_columns = true;
+
+        if (keyfile->has_key("GitPanel", "column_widths")) {
+            std::vector<int> widths = keyfile->get_integer_list("GitPanel", "column_widths");
+            if (widths.size() >= 2) {
+                if (m_col_file && widths[0] > 10) m_col_file->set_fixed_width(widths[0]);
+                if (m_col_status && widths[1] > 10) m_col_status->set_fixed_width(widths[1]);
+            }
+        }
+
+        if (keyfile->has_key("GitPanel", "column_order")) {
+            std::vector<int> order = keyfile->get_integer_list("GitPanel", "column_order");
+            Gtk::TreeViewColumn* prev_col = nullptr;
+            for (int id : order) {
+                Gtk::TreeViewColumn* target_col = nullptr;
+                if (id == 0) target_col = m_col_file;
+                else if (id == 1) target_col = m_col_status;
+
+                if (target_col) {
+                    if (!prev_col) {
+                        m_tree_view.move_column_to_start(*target_col);
+                    } else {
+                        m_tree_view.move_column_after(*target_col, *prev_col);
+                    }
+                    prev_col = target_col;
+                }
+            }
+        }
+
+        auto cols = m_tree_view.get_columns();
+        s_last_order.clear();
+        for (auto* col : cols) {
+            if (col == m_col_file) s_last_order.push_back(0);
+            else if (col == m_col_status) s_last_order.push_back(1);
+        }
+        s_last_width_file = m_col_file ? m_col_file->get_fixed_width() : 180;
+        s_last_width_status = m_col_status ? m_col_status->get_fixed_width() : 55;
+
+        m_is_loading_columns = false;
+    } catch (const Glib::Error& e) {
+        m_is_loading_columns = false;
+        std::cerr << "[!] GLib-Fehler beim Laden der GitPanel-Spalten aus " << ini_path << ": " << e.what() << std::endl;
+    } catch (const std::exception& e) {
+        m_is_loading_columns = false;
+        std::cerr << "[!] Fehler beim Laden der GitPanel-Spalten aus " << ini_path << ": " << e.what() << std::endl;
+    }
+}
+
 void GitPanel::setup_tree_columns() {
     auto renderer_name = Gtk::manage(new Gtk::CellRendererText());
     renderer_name->property_ellipsize() = Pango::EllipsizeMode::END;
     int col_file_idx = m_tree_view.append_column(_("Änderungen"), *renderer_name);
     m_col_file = m_tree_view.get_column(col_file_idx - 1);
     if (m_col_file) {
+        m_col_file->set_sizing(Gtk::TreeViewColumn::Sizing::FIXED);
+        m_col_file->set_reorderable(true);
         m_col_file->set_resizable(true);
+        m_col_file->set_min_width(50);
+        m_col_file->set_fixed_width(180);
         m_col_file->pack_start(*renderer_name, true);
         m_col_file->set_cell_data_func(*renderer_name, [this](Gtk::CellRenderer* cell, const Gtk::TreeModel::const_iterator& iter) {
             if (!iter) return;
@@ -248,6 +385,14 @@ void GitPanel::setup_tree_columns() {
                 text_renderer->property_text() = name;
             }
         });
+
+        m_col_file->property_width().signal_changed().connect([this]() {
+            if (!m_is_loading_columns) {
+                int w = m_col_file->get_width();
+                if (w > 10) m_col_file->set_fixed_width(w);
+                save_column_order_to_ini();
+            }
+        });
     }
 
     auto renderer_status = Gtk::manage(new Gtk::CellRendererText());
@@ -255,8 +400,11 @@ void GitPanel::setup_tree_columns() {
     int col_status_idx = m_tree_view.append_column(_("Status"), *renderer_status);
     m_col_status = m_tree_view.get_column(col_status_idx - 1);
     if (m_col_status) {
-        m_col_status->set_resizable(false);
-        m_col_status->set_fixed_width(45);
+        m_col_status->set_sizing(Gtk::TreeViewColumn::Sizing::FIXED);
+        m_col_status->set_reorderable(true);
+        m_col_status->set_resizable(true);
+        m_col_status->set_min_width(35);
+        m_col_status->set_fixed_width(55);
         m_col_status->pack_start(*renderer_status, false);
         m_col_status->set_cell_data_func(*renderer_status, [this](Gtk::CellRenderer* cell, const Gtk::TreeModel::const_iterator& iter) {
             if (!iter) return;
@@ -290,7 +438,21 @@ void GitPanel::setup_tree_columns() {
                 text_renderer->property_foreground() = "#8E8E8E";
             }
         });
+
+        m_col_status->property_width().signal_changed().connect([this]() {
+            if (!m_is_loading_columns) {
+                int w = m_col_status->get_width();
+                if (w > 10) m_col_status->set_fixed_width(w);
+                save_column_order_to_ini();
+            }
+        });
     }
+
+    m_tree_view.signal_columns_changed().connect([this]() {
+        if (!m_is_loading_columns) {
+            save_column_order_to_ini();
+        }
+    });
 }
 
 void GitPanel::setup_context_menu() {
@@ -352,6 +514,9 @@ void GitPanel::setup_context_menu() {
 
 void GitPanel::set_repo_path(const std::string& repoPath) {
     m_git_controller.setRepoPath(repoPath);
+    m_is_loading_columns = true;
+    load_column_order_from_ini();
+    m_is_loading_columns = false;
     refresh();
 }
 
