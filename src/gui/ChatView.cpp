@@ -618,14 +618,16 @@ void ChatView::set_context_provider(std::function<std::string()> callback) {
 }
 
 bool ChatView::is_allowed_source_file(const std::string& filepath) const {
+    // ToDo umstellen so das ext und filename aus der Konfiguration lesen werden, da das einstellbar sein sollte.
     std::filesystem::path p(filepath);
     std::string filename = p.filename().string();
-    if (filename == "Makefile" || filename == "makefile") {
+    if (filename == "Makefile" || filename == "makefile" ||
+        filename == "Doxyfile" || filename == "doxyfile") {
         return true;
     }
     std::string ext = p.extension().string();
     std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
-    // ToDo hier noch ggfs. aus der Konfiguration lesen, da das einstellbar sein sollte.
+
     return (ext == ".cpp" || ext == ".cc" || ext == ".cxx" ||
             ext == ".h" || ext == ".hpp" || ext == ".hxx" || ext == ".hh" ||
             ext == ".sh" || ext == ".md" || ext == ".po" || ext == ".pot" ||
