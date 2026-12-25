@@ -49,6 +49,7 @@ struct ActionCallbacks {
     std::function<void()> on_wf_loop;          ///< Callback zum Ausführen der automatisierten Workflow-Schleife.
 
     // --- Werkzeug-Aktionen ---
+    std::function<void(bool)> on_tool_toggle_tooltips; ///< Callback zum Umschalten der Tooltips (aktiviert/deaktiviert).
     std::function<void()> on_tool_undo;              ///< Callback zum Öffnen der Undo-Verwaltung.
     std::function<void()> on_tool_baseline;          ///< Callback zum Erstellen einer Baseline.
     std::function<void()> on_tool_shell;             ///< Callback zum Öffnen der integrierten Shell / des Terminals.
@@ -72,11 +73,13 @@ struct ActionCallbacks {
     std::function<void()> on_git_unstage_all;       ///< Callback zum Zurücknehmen aller gestagten Änderungen.
     std::function<void()> on_git_generate_msg;      ///< Callback zur KI-Commit-Message-Generierung.
     std::function<void()> on_git_commit;            ///< Callback zum Erstellen des Commits.
+    std::function<void()> on_git_merge;             ///< Callback zum Ausführen eines Git Merges.
     std::function<void()> on_git_push;              ///< Callback zum Übertragen an das Remote-Repository.
     std::function<void()> on_git_pull;              ///< Callback zum Abrufen und Zusammenführen vom Remote-Repository.
     std::function<void()> on_git_fetch;             ///< Callback zum Aktualisieren der Remote-Branches.
 
     // --- Hilfe-Aktionen ---
+    std::function<void()> on_help_workflow;    ///< Callback zum Öffnen der Workflow- und Artefakt-Hilfe.
     std::function<void()> on_help_about;       ///< Callback zum Öffnen des "Über"-Dialogs.
     std::function<void()> on_help_license;     ///< Callback zur Anzeige der Lizenzinformationen.
     std::function<void()> on_help_settings;    ///< Callback zum Öffnen der Anwendungseinstellungen.
@@ -92,8 +95,9 @@ public:
      * @param parentWindow Referenz auf das Hauptfenster, an dem Aktionen und Shortcuts registriert werden.
      * @param callbacks Struktur mit allen auszuführenden Callback-Funktionen.
      * @param voiceEnabled Gibt an, ob die Sprachsteuerung initial aktiviert ist.
+     * @param tooltipsEnabled Gibt an, ob Tooltips initial aktiviert sind.
      */
-    ActionManager(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled);
+    ActionManager(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled, bool tooltipsEnabled);
 
     /**
      * @brief Liefert das erzeugte Menümodell zurück.
@@ -130,8 +134,14 @@ public:
      */
     void updateGitSensitivities(bool isRepo, bool hasStaged, bool hasChanges);
 
+    /**
+     * @brief Aktualisiert den Zustand der Tooltip-Aktion im Menü.
+     * @param enabled Neuer Zustand der Tooltips.
+     */
+    void setTooltipsEnabled(bool enabled);
+
 private:
-    void createActions(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled);
+    void createActions(Gtk::Window& parentWindow, const ActionCallbacks& callbacks, bool voiceEnabled, bool tooltipsEnabled);
     void setupShortcuts(Gtk::Window& parentWindow);
     void buildMenu();
 
@@ -156,6 +166,7 @@ private:
     Glib::RefPtr<Gio::SimpleAction> m_ActionWfDocumenter;
 
     // Aktionen mit dynamischer Aktivierung (Build & Ausführung & Tools)
+    Glib::RefPtr<Gio::SimpleAction> m_ActionTooltips;
     Glib::RefPtr<Gio::SimpleAction> m_ActionToolUndo;
     Glib::RefPtr<Gio::SimpleAction> m_ActionToolBaseline;
     Glib::RefPtr<Gio::SimpleAction> m_ActionMakeClean;
@@ -171,6 +182,7 @@ private:
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitUnstageAll;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitGenerateMsg;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitCommit;
+    Glib::RefPtr<Gio::SimpleAction> m_ActionGitMerge;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitPush;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitPull;
     Glib::RefPtr<Gio::SimpleAction> m_ActionGitFetch;

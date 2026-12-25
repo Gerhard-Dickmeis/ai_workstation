@@ -126,9 +126,9 @@ private:
     Gtk::TreeView m_TreeView;                                     ///< TreeView-Widget zur Darstellung des Verzeichnisbaums
 
     Gtk::TreeViewColumn* m_ColName = nullptr;                     ///< Spalte 0: Projektstruktur / Name
-    Gtk::TreeViewColumn* m_ColTime = nullptr;                     ///< Spalte 1: Geändert am
-    Gtk::TreeViewColumn* m_ColSize = nullptr;                     ///< Spalte 2: Größe
-    Gtk::TreeViewColumn* m_ColGit = nullptr;                      ///< Spalte 3: Git-Status
+    Gtk::TreeViewColumn* m_ColGit = nullptr;                      ///< Spalte 1: Git-Status
+    Gtk::TreeViewColumn* m_ColTime = nullptr;                     ///< Spalte 2: Geändert am
+    Gtk::TreeViewColumn* m_ColSize = nullptr;                     ///< Spalte 3: Größe
     bool m_IsLoadingColumns = false;                              ///< Verhindert rekursives Speichern beim Laden der Spaltenreihenfolge
 
     std::string m_RootPath;                                       ///< Aktuelles Basisverzeichnis des Datei-Explorers
@@ -151,12 +151,18 @@ private:
     Gtk::Popover m_ContextMenu;                                   ///< Popover-Container für das Kontextmenü
 
     /**
-     * @brief Speichert die aktuelle Spaltenreihenfolge in der projekt.ini.
+     * @brief Ermittelt den vollständigen Pfad zur anzuwendenden projekt.ini Datei.
+     * @return Absoluter oder relativer Dateipfad.
+     */
+    std::string get_ini_path() const;
+
+    /**
+     * @brief Speichert die aktuelle Spaltenreihenfolge und Spaltenbreiten in der projekt.ini.
      */
     void save_column_order_to_ini();
 
     /**
-     * @brief Lädt die Spaltenreihenfolge aus der projekt.ini und wendet sie auf den TreeView an.
+     * @brief Lädt die Spaltenreihenfolge und Spaltenbreiten aus der projekt.ini und wendet sie auf den TreeView an.
      */
     void load_column_order_from_ini();
 

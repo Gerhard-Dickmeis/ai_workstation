@@ -279,6 +279,41 @@ bool GitController::checkoutBranch(const std::string& branchName) {
     return executeCommand("checkout " + escapeShellArg(branchName));
 }
 
+bool GitController::mergeBranches(const std::string& sourceBranch, const std::string& targetBranch, std::string* output) {
+    std::lock_guard<std::recursive_mutex> lock(m_mutex);
+    if (sourceBranch.empty() || targetBranch.empty() || sourceBranch == targetBranch) {
+        if (output) *output = "Quell- und Zielbranch dürfen nicht identisch oder leer sein.";
+        return false;
+    }
+
+    if (!isGitRepo()) {
+        if (output) *output = "Kein Git-Repository vorhanden.";
+        return false;
+    }
+
+    GitStatus st = getStatus();
+    std::string current = st.current_branch;
+
+    // Falls wir noch nicht auf dem targetBranch sind, dorthin wechseln
+    if (current != targetBranch) {
+        std::string checkoutOut;
+        int exitCode = -1;
+        bool checkedOut = executeCommand("checkout " + escapeShellArg(targetBranch), &checkoutOut, &exitCode);
+        if (!checkedOut || exitCode != 0) {
+            if (output) {
+                *output = "Konnte nicht auf Ziel-Branch '" + targetBranch + "' wechseln:\n" + checkoutOut;
+            }
+            return false;
+        }
+    }
+
+    // Nun git merge <sourceBranch> ausführen
+    std::string mergeCmd = "merge " + escapeShellArg(sourceBranch);
+    int mergeCode = -1;
+    bool ok = executeCommand(mergeCmd, output, &mergeCode);
+    return ok && mergeCode == 0;
+}
+
 bool GitController::discardChanges(const std::string& filePath) {
     std::lock_guard<std::recursive_mutex> lock(m_mutex);
     if (filePath.empty()) return false;

@@ -226,4 +226,43 @@ private:
     std::string trim(const std::string& str) const;
 };
 
+// Spezialisierung für bool zur robusten Behandlung von true/false/1/0
+template <>
+inline bool IniConfig::get<bool>(const std::string& section, const std::string& key, const bool& defaultValue) const {
+    std::string val = get(section, key, "");
+    if (val.empty()) return defaultValue;
+    std::string lower = trim(val);
+    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) {
+        return static_cast<char>(::tolower(c));
+    });
+    if (lower == "true" || lower == "1" || lower == "yes" || lower == "on") return true;
+    if (lower == "false" || lower == "0" || lower == "no" || lower == "off") return false;
+    return defaultValue;
+}
+
+template <>
+inline void IniConfig::set<bool>(const std::string& section, const std::string& key, const bool& value) {
+    set(section, key, std::string(value ? "true" : "false"));
+}
+
+template <>
+inline bool IniConfig::getParameter<bool>(const std::string& section, const std::string& key, bool& value) const {
+    std::string val;
+    if (getParameter(section, key, val)) {
+        std::string lower = trim(val);
+        std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) {
+            return static_cast<char>(::tolower(c));
+        });
+        if (lower == "true" || lower == "1" || lower == "yes" || lower == "on") {
+            value = true;
+            return true;
+        }
+        if (lower == "false" || lower == "0" || lower == "no" || lower == "off") {
+            value = false;
+            return true;
+        }
+    }
+    return false;
+}
+
 #endif // INICONFIG_HPP

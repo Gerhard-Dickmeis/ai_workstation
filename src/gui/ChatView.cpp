@@ -19,6 +19,7 @@
 #include <iostream>
 #include <sstream>
 #include <algorithm>
+#include <array>
 
 using json = nlohmann::json;
 
@@ -617,14 +618,16 @@ void ChatView::set_context_provider(std::function<std::string()> callback) {
 }
 
 bool ChatView::is_allowed_source_file(const std::string& filepath) const {
+    // ToDo umstellen so das ext und filename aus der Konfiguration lesen werden, da das einstellbar sein sollte.
     std::filesystem::path p(filepath);
     std::string filename = p.filename().string();
-    if (filename == "Makefile" || filename == "makefile") {
+    if (filename == "Makefile" || filename == "makefile" ||
+        filename == "Doxyfile" || filename == "doxyfile") {
         return true;
     }
     std::string ext = p.extension().string();
     std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
-    // ToDo hier noch ggfs. aus der Konfigutation lesen, da das einstellbar sein sollte.
+
     return (ext == ".cpp" || ext == ".cc" || ext == ".cxx" ||
             ext == ".h" || ext == ".hpp" || ext == ".hxx" || ext == ".hh" ||
             ext == ".sh" || ext == ".md" || ext == ".po" || ext == ".pot" ||
@@ -984,32 +987,37 @@ void ChatView::append_message(const std::string& sender, const std::string& text
 }
 
 void ChatView::setup_drag_and_drop() {
-    auto drop_target = Gtk::DropTarget::create(GDK_TYPE_FILE_LIST, Gdk::DragAction::COPY | Gdk::DragAction::MOVE);
-    drop_target->signal_drop().connect([this](const Glib::ValueBase& value, double, double) -> bool {
-        try {
-            if (!value.gobj()) return false;
-            if (G_VALUE_HOLDS(value.gobj(), GDK_TYPE_FILE_LIST)) {
-                auto file_list = static_cast<GdkFileList*>(g_value_get_boxed(value.gobj()));
-                if (file_list) {
-                    GSList* files = gdk_file_list_get_files(file_list);
-                    for (GSList* l = files; l != nullptr; l = l->next) {
-                        GFile* gfile = G_FILE(l->data);
-                        if (gfile) {
-                            char* path_str = g_file_get_path(gfile);
-                            if (path_str) {
-                                std::string filepath(path_str);
-                                g_free(path_str);
-                                handle_dropped_file(filepath);
+    auto create_target = [this]() {
+        auto drop_target = Gtk::DropTarget::create(GDK_TYPE_FILE_LIST, Gdk::DragAction::COPY | Gdk::DragAction::MOVE);
+        drop_target->signal_drop().connect([this](const Glib::ValueBase& value, double, double) -> bool {
+            try {
+                if (!value.gobj()) return false;
+                if (G_VALUE_HOLDS(value.gobj(), GDK_TYPE_FILE_LIST)) {
+                    auto file_list = static_cast<GdkFileList*>(g_value_get_boxed(value.gobj()));
+                    if (file_list) {
+                        GSList* files = gdk_file_list_get_files(file_list);
+                        for (GSList* l = files; l != nullptr; l = l->next) {
+                            GFile* gfile = G_FILE(l->data);
+                            if (gfile) {
+                                char* path_str = g_file_get_path(gfile);
+                                if (path_str) {
+                                    std::string filepath(path_str);
+                                    g_free(path_str);
+                                    handle_dropped_file(filepath);
+                                }
                             }
                         }
+                        return true;
                     }
-                    return true;
                 }
-            }
-        } catch (...) {}
-        return false;
-    }, false);
-    add_controller(drop_target);
+            } catch (...) {}
+            return false;
+        }, false);
+        return drop_target;
+    };
+
+    add_controller(create_target());
+    m_InputTextView.add_controller(create_target());
 }
 
 void ChatView::handle_dropped_file(const std::string& filepath) {
@@ -1019,13 +1027,14 @@ void ChatView::handle_dropped_file(const std::string& filepath) {
     std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
 
     auto buffer = m_InputTextView.get_buffer();
+    if (!buffer) return;
     std::string current_input = buffer->get_text();
 
-    if (ext == ".cpp" || ext == ".hpp" || ext == ".h" || ext == ".txt" || ext == ".md" || ext == ".ini" || ext == ".log") {
+    if (is_allowed_source_file(filepath)) {
         try {
             std::string content = Glib::file_get_contents(filepath);
             std::string new_input = current_input + (current_input.empty() ? "" : "\n") +
-                                    "--- Datei: " + filename + " ---\n```cpp\n" + content + "\n```\n";
+                                    "--- Datei: " + filename + " ---\n```\n" + content + "\n```\n";
             buffer->set_text(new_input);
             append_message("System", std::string(_("[*] Quell-/Textdatei erfolgreich geladen: ")) + filename);
         } catch (...) {
@@ -1048,12 +1057,10 @@ void ChatView::handle_dropped_file(const std::string& filepath) {
             buffer->set_text(new_input);
             append_message("System", std::string(_("[*] PDF-Inhalt erfolgreich extrahiert und bereitgestellt: ")) + filename);
         } else {
-            buffer->set_text(current_input + (current_input.empty() ? "" : "\n") + "[PDF-Datei: " + filepath + "]");
             append_message("System", std::string(_("[!] Konnte keinen Text aus PDF extrahieren: ")) + filename);
         }
     } else {
-        buffer->set_text(current_input + (current_input.empty() ? "" : "\n") + "[Angehängte Datei: " + filepath + "]");
-        append_message("System", std::string(_("[*] Datei bereitgestellt: ")) + filename);
+        append_message("System", std::string(_("[!] Dateityp nicht unterstützt oder abgelehnt: ")) + filename);
     }
 }
 

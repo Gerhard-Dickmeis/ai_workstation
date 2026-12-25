@@ -1,4 +1,3 @@
-
 /**
  * @file IniConfig_impl.h
  * @brief Template-Implementierungen für IniConfig-Methoden.

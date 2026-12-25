@@ -6,7 +6,7 @@ GIT_BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unkno
 BUILD_TIMESTAMP ?= $(shell date -u +"%Y-%m-%d %H:%M:%S UTC")
 
 PKG_NAME = ai_workstation
-PKG_VERSION = 2.2.6
+PKG_VERSION = 2.3.1
 PKG_RELEASE = 2
 
 BASE_DEFINES = -DAPP_NAME=\"$(PKG_NAME)\" \
@@ -122,10 +122,10 @@ mo:
 
 # Automatisch setup_third_party.sh aufrufen, falls der Ordner fehlt
 third_party:
-	@if [ -f ./setup_third_party.sh ]; then \
+	@if [ -f ./scripts/setup_third_party.sh ]; then \
 		echo "[3RD-PARTY] Starte automatisches Setup über setup_third_party.sh..."; \
-		chmod +x ./setup_third_party.sh; \
-		./setup_third_party.sh; \
+		chmod +x /scripts/setup_third_party.sh; \
+		./scripts/setup_third_party.sh; \
 	else \
 		echo "Fehler: setup_third_party.sh nicht gefunden!"; exit 1; \
 	fi

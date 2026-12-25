@@ -94,6 +94,8 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     m_MainBox.set_margin(12);
     set_child(m_MainBox);
 
+    m_HeaderLabel.set_text(_("Wähle einen Sicherungspunkt aus, zu dem zurückgekehrt werden soll:"));
+    m_HeaderLabel.set_halign(Gtk::Align::START);
     m_MainBox.append(m_HeaderLabel);
 
     m_TreeModel = Gtk::TreeStore::create(m_Columns);
@@ -102,7 +104,7 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     m_TreeView.set_tooltip_text(_("Sicherungspunkte: Zeile auswählen und 'Undo' klicken oder Enter/Doppelklick zum Wiederherstellen"));
 
     auto renderer_time = Gtk::manage(new Gtk::CellRendererText());
-    int col_time_idx = m_TreeView.append_column("Zeitpunkt / Baseline", *renderer_time);
+    int col_time_idx = m_TreeView.append_column(_("Zeitpunkt / Baseline"), *renderer_time);
     auto col_time = m_TreeView.get_column(col_time_idx - 1);
     if (col_time) {
         col_time->set_resizable(true);
@@ -119,7 +121,7 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     }
 
     auto renderer_id = Gtk::manage(new Gtk::CellRendererText());
-    int col_id_idx = m_TreeView.append_column("Sicherungs-ID", *renderer_id);
+    int col_id_idx = m_TreeView.append_column(_("Sicherungs-ID"), *renderer_id);
     auto col_id = m_TreeView.get_column(col_id_idx - 1);
     if (col_id) {
         col_id->set_resizable(true);
@@ -136,7 +138,7 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     }
 
     auto renderer_details = Gtk::manage(new Gtk::CellRendererText());
-    int col_det_idx = m_TreeView.append_column("Inhalt", *renderer_details);
+    int col_det_idx = m_TreeView.append_column(_("Inhalt"), *renderer_details);
     auto col_det = m_TreeView.get_column(col_det_idx - 1);
     if (col_det) {
         col_det->set_resizable(true);
@@ -164,11 +166,14 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     m_ScrolledWindow.set_hexpand(true);
     m_MainBox.append(m_ScrolledWindow);
 
+    m_StatusLabel.set_text(_("Keine Sicherungspunkte vorhanden."));
+    m_StatusLabel.set_halign(Gtk::Align::START);
     m_StatusLabel.set_visible(false);
     m_MainBox.append(m_StatusLabel);
 
     m_BottomBox.set_margin_top(8);
 
+    m_BtnDeleteAll.set_label(_("Alle Sicherungen löschen"));
     m_BtnDeleteAll.add_css_class("destructive-action");
     m_BtnDeleteAll.set_tooltip_text(_("Alle gesicherten Checkpoints unwiderruflich in den Papierkorb verschieben"));
     m_BtnDeleteAll.signal_clicked().connect(sigc::mem_fun(*this, &UndoDialog::onDeleteAllCheckpoints));
@@ -176,15 +181,16 @@ UndoDialog::UndoDialog(Gtk::Window& parent, const std::string& project_dir, Undo
     auto spacer = Gtk::manage(new Gtk::Box());
     spacer->set_hexpand(true);
 
-    m_BtnUndo.set_sensitive(false);
-    m_BtnUndo.add_css_class("suggested-action");
-    m_BtnUndo.set_tooltip_text(_("Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups werden verworfen)"));
-
+    m_BtnCancel.set_label(_("Abbrechen"));
     m_BtnCancel.set_tooltip_text(_("Undo-Dialog schließen ohne Änderungen"));
     m_BtnCancel.signal_clicked().connect([this]() {
         close();
     });
 
+    m_BtnUndo.set_label(_("Undo"));
+    m_BtnUndo.set_sensitive(false);
+    m_BtnUndo.add_css_class("suggested-action");
+    m_BtnUndo.set_tooltip_text(_("Projektstand auf den ausgewählten Checkpoint zurückrollen (neuere Backups werden verworfen)"));
     m_BtnUndo.signal_clicked().connect(sigc::mem_fun(*this, &UndoDialog::executeUndo));
 
     m_BottomBox.append(m_BtnDeleteAll);
@@ -235,7 +241,6 @@ void UndoDialog::loadCheckpoints() {
     });
 
     if (checkpoints.empty()) {
-        // ToDo: Internationalisierung
         m_StatusLabel.set_text(_("Keine Sicherungspunkte (Checkpoints) in .orchestrator/bck vorhanden."));
         m_StatusLabel.set_visible(true);
         m_BtnUndo.set_sensitive(false);

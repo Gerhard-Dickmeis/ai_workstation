@@ -33,11 +33,11 @@
 #include <algorithm>
 #include <cctype>
 
-// Statischer Cache zur Vermeidung von Race Conditions und redundanten Schreibvorgängen
+// Statischer Cache zur Vermeidung von redundanten Schreibvorgängen
 static int s_LastWidthName = -1;
+static int s_LastWidthGit = -1;
 static int s_LastWidthTime = -1;
 static int s_LastWidthSize = -1;
-static int s_LastWidthGit = -1;
 static std::vector<int> s_LastOrder;
 
 /**
@@ -45,6 +45,8 @@ static std::vector<int> s_LastOrder;
  * Initialisiert Spaltenrenderer, Ereignis-Controller für Tastatur, Git-Statusanzeige und Kontextmenüs.
  */
 FileExplorer::FileExplorer() {
+    m_IsLoadingColumns = true;
+
     m_TreeModel = Gtk::TreeStore::create(m_Columns);
     m_TreeView.set_model(m_TreeModel);
     m_TreeView.set_tooltip_text(_("Projektbaum: Doppelklick zum Öffnen, Klick in Spalte 'Git' für Diff, Rechtsklick für Kontextmenü"));
@@ -57,8 +59,11 @@ FileExplorer::FileExplorer() {
     int col_name_idx = m_TreeView.append_column(_("Projektstruktur"), *renderer_name);
     m_ColName = m_TreeView.get_column(col_name_idx - 1);
     if (m_ColName) {
+        m_ColName->set_sizing(Gtk::TreeViewColumn::Sizing::FIXED);
         m_ColName->set_reorderable(true);
         m_ColName->set_resizable(true);
+        m_ColName->set_min_width(50);
+        m_ColName->set_fixed_width(200);
         m_ColName->pack_start(*renderer_name, true);
         m_ColName->set_cell_data_func(*renderer_name, [this](Gtk::CellRenderer* cell, const Gtk::TreeModel::const_iterator& iter) {
             if (!iter) return;
@@ -66,43 +71,48 @@ FileExplorer::FileExplorer() {
             Glib::ustring name = row[m_Columns.m_col_name];
             bool touched = row[m_Columns.m_col_touched];
             bool is_parent = row[m_Columns.m_col_is_parent_link];
+            bool is_file = row[m_Columns.m_col_is_file];
             Glib::ustring git_status = row[m_Columns.m_col_git_status];
             auto text_renderer = dynamic_cast<Gtk::CellRendererText*>(cell);
-            if (text_renderer) {
-                text_renderer->property_text() = name;
-                if (is_parent) {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#4A90E2";
-                } else if (touched) {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#D9534F";
-                } else if (git_status == "M" || git_status == "R") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#E5A50A"; // Gelb/Orange für modifiziert
-                } else if (git_status == "A") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#2ECC71"; // Grün für gestaged/hinzugefügt
-                } else if (git_status == "?" || git_status == "??") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
-                    text_renderer->property_foreground() = "#1ABC9C"; // Cyan/Türkis für ungetrackt
-                } else if (git_status == "D") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
-                    text_renderer->property_foreground() = "#E74C3C"; // Rot für gelöscht
-                } else if (git_status == "U" || git_status == "!") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#E74C3C"; // Rot für Konflikte
-                } else if (git_status == "•") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#E5A50A"; // Ordner mit Änderungen
-                } else {
-                    text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
-                    text_renderer->property_foreground() = "";
-                }
+            if (!text_renderer) return;
+
+            text_renderer->property_text() = name;
+            if (is_parent) {
+                text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
+                text_renderer->property_foreground() = "#4A90E2";
+            } else if (touched) {
+                text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
+                text_renderer->property_foreground() = "#D9534F";
+            } else if (!is_file && git_status == "•") {
+                // Folder, der veränderte Artifakte enthält (auch rekursiv) -> Gelb kennzeichnen
+                text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
+                text_renderer->property_foreground() = "#E5A50A";
+            } else if (is_file && (git_status == "M" || git_status == "R")) {
+                text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
+                text_renderer->property_foreground() = "#E5A50A"; // Gelb/Orange für modifiziert
+            } else if (is_file && git_status == "A") {
+                text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
+                text_renderer->property_foreground() = "#2ECC71"; // Grün für gestaged/hinzugefügt
+            } else if (is_file && (git_status == "?" || git_status == "??")) {
+                text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
+                text_renderer->property_foreground() = "#1ABC9C"; // Cyan/Türkis für ungetrackt
+            } else if (is_file && git_status == "D") {
+                text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
+                text_renderer->property_foreground() = "#E74C3C"; // Rot für gelöscht
+            } else if (is_file && (git_status == "U" || git_status == "!")) {
+                text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
+                text_renderer->property_foreground() = "#E74C3C"; // Rot für Konflikte
+            } else {
+                // Unmodifiziertes Artifakt: Schriftgewicht und Farbe zuverlässig auf Standard zurücksetzen
+                text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
+                text_renderer->property_foreground_set() = false;
             }
         });
 
         m_ColName->property_width().signal_changed().connect([this]() {
             if (!m_IsLoadingColumns) {
+                int w = m_ColName->get_width();
+                if (w > 10) m_ColName->set_fixed_width(w);
                 save_column_order_to_ini();
             }
         });
@@ -114,6 +124,7 @@ FileExplorer::FileExplorer() {
     int col_git_idx = m_TreeView.append_column(_("Git"), *renderer_git);
     m_ColGit = m_TreeView.get_column(col_git_idx - 1);
     if (m_ColGit) {
+        m_ColGit->set_sizing(Gtk::TreeViewColumn::Sizing::FIXED);
         m_ColGit->set_reorderable(true);
         m_ColGit->set_resizable(true);
         m_ColGit->set_min_width(45);
@@ -124,61 +135,66 @@ FileExplorer::FileExplorer() {
             auto row = *iter;
             Glib::ustring status = row[m_Columns.m_col_git_status];
             auto text_renderer = dynamic_cast<Gtk::CellRendererText*>(cell);
-            if (text_renderer) {
-                text_renderer->property_text() = status;
-                if (status == "M" || status == "R") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#E5A50A";
-                } else if (status == "A") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#2ECC71";
-                } else if (status == "?" || status == "??") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
-                    text_renderer->property_foreground() = "#1ABC9C";
-                } else if (status == "D") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
-                    text_renderer->property_foreground() = "#E74C3C";
-                } else if (status == "U" || status == "!") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#E74C3C";
-                } else if (status == "•") {
-                    text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
-                    text_renderer->property_foreground() = "#E5A50A";
-                } else {
-                    text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
-                    text_renderer->property_foreground() = "#8e8e8e";
-                }
+            if (!text_renderer) return;
+
+            text_renderer->property_text() = status;
+            if (status == "M" || status == "R" || status == "•") {
+                text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
+                text_renderer->property_foreground() = "#E5A50A";
+            } else if (status == "A") {
+                text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
+                text_renderer->property_foreground() = "#2ECC71";
+            } else if (status == "?" || status == "??") {
+                text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
+                text_renderer->property_foreground() = "#1ABC9C";
+            } else if (status == "D" || status == "U" || status == "!") {
+                text_renderer->property_weight() = PANGO_WEIGHT_BOLD;
+                text_renderer->property_foreground() = "#E74C3C";
+            } else {
+                text_renderer->property_weight() = PANGO_WEIGHT_NORMAL;
+                text_renderer->property_foreground_set() = false;
             }
         });
 
         m_ColGit->property_width().signal_changed().connect([this]() {
             if (!m_IsLoadingColumns) {
+                int w = m_ColGit->get_width();
+                if (w > 10) m_ColGit->set_fixed_width(w);
                 save_column_order_to_ini();
             }
         });
     }
 
-    // Spalte 2: Änderungsdatum
+    // Spalte 2: Geändert am
     auto renderer_time = Gtk::manage(new Gtk::CellRendererText());
     int col_time_idx = m_TreeView.append_column(_("Geändert am"), *renderer_time);
     m_ColTime = m_TreeView.get_column(col_time_idx - 1);
     if (m_ColTime) {
+        m_ColTime->set_sizing(Gtk::TreeViewColumn::Sizing::FIXED);
         m_ColTime->set_reorderable(true);
         m_ColTime->set_resizable(true);
+        m_ColTime->set_min_width(50);
+        m_ColTime->set_fixed_width(120);
         m_ColTime->pack_start(*renderer_time, false);
         m_ColTime->set_cell_data_func(*renderer_time, [this](Gtk::CellRenderer* cell, const Gtk::TreeModel::const_iterator& iter) {
             if (!iter) return;
             auto row = *iter;
             Glib::ustring time_str = row[m_Columns.m_col_timestamp];
             auto text_renderer = dynamic_cast<Gtk::CellRendererText*>(cell);
-            if (text_renderer) {
-                text_renderer->property_text() = time_str;
+            if (!text_renderer) return;
+
+            text_renderer->property_text() = time_str;
+            if (!time_str.empty()) {
                 text_renderer->property_foreground() = "#8e8e8e";
+            } else {
+                text_renderer->property_foreground_set() = false;
             }
         });
 
         m_ColTime->property_width().signal_changed().connect([this]() {
             if (!m_IsLoadingColumns) {
+                int w = m_ColTime->get_width();
+                if (w > 10) m_ColTime->set_fixed_width(w);
                 save_column_order_to_ini();
             }
         });
@@ -189,22 +205,31 @@ FileExplorer::FileExplorer() {
     int col_size_idx = m_TreeView.append_column(_("Größe"), *renderer_size);
     m_ColSize = m_TreeView.get_column(col_size_idx - 1);
     if (m_ColSize) {
+        m_ColSize->set_sizing(Gtk::TreeViewColumn::Sizing::FIXED);
         m_ColSize->set_reorderable(true);
         m_ColSize->set_resizable(true);
+        m_ColSize->set_min_width(40);
+        m_ColSize->set_fixed_width(80);
         m_ColSize->pack_start(*renderer_size, false);
         m_ColSize->set_cell_data_func(*renderer_size, [this](Gtk::CellRenderer* cell, const Gtk::TreeModel::const_iterator& iter) {
             if (!iter) return;
             auto row = *iter;
             Glib::ustring size_str = row[m_Columns.m_col_size];
             auto text_renderer = dynamic_cast<Gtk::CellRendererText*>(cell);
-            if (text_renderer) {
-                text_renderer->property_text() = size_str;
+            if (!text_renderer) return;
+
+            text_renderer->property_text() = size_str;
+            if (!size_str.empty()) {
                 text_renderer->property_foreground() = "#8e8e8e";
+            } else {
+                text_renderer->property_foreground_set() = false;
             }
         });
 
         m_ColSize->property_width().signal_changed().connect([this]() {
             if (!m_IsLoadingColumns) {
+                int w = m_ColSize->get_width();
+                if (w > 10) m_ColSize->set_fixed_width(w);
                 save_column_order_to_ini();
             }
         });
@@ -229,7 +254,7 @@ FileExplorer::FileExplorer() {
 
     // Rechtsklick-Gesture für das Kontextmenü
     auto right_click_gesture = Gtk::GestureClick::create();
-    right_click_gesture->set_button(3); // Maustaste 3 = Rechtsklick
+    right_click_gesture->set_button(3);
     right_click_gesture->signal_pressed().connect([this](int n_press, double x, double y) {
         on_right_click_gesture(n_press, x, y);
     });
@@ -272,12 +297,17 @@ FileExplorer::FileExplorer() {
     }, false);
     m_TreeView.add_controller(key_controller);
 
-    // Popover einmalig erstellen und als Kind einhängen
     m_PopoverMenu = Gtk::manage(new Gtk::PopoverMenu());
     m_PopoverMenu->set_parent(m_TreeView);
 
     setup_context_menu();
     load_column_order_from_ini();
+    m_IsLoadingColumns = false;
+
+    // Nach dem initialen GTK-Rendering nochmals Breiten sicherstellen
+    Glib::signal_idle().connect_once([this]() {
+        load_column_order_from_ini();
+    });
 }
 
 /**
@@ -291,7 +321,7 @@ FileExplorer::~FileExplorer() {
 }
 
 /**
- * @brief Aktualisiert den Git-Statuscache des Repositories.
+ * @brief Aktualisiert den Git-Statuscache des Repositories und ermittelt modifizierte Ordner rekursiv.
  */
 void FileExplorer::refresh_git_status() {
     m_GitFileStatusMap.clear();
@@ -313,11 +343,15 @@ void FileExplorer::refresh_git_status() {
 
         m_GitFileStatusMap[full_str] = file.status;
 
-        // Alle Elternordner bis m_RootPath als verändert markieren
+        // Alle Elternordner rekursiv bis m_RootPath als verändert markieren
         try {
-            std::filesystem::path parent = full.parent_path().lexically_normal();
             std::filesystem::path root_norm = std::filesystem::path(m_RootPath).lexically_normal();
-            while (!parent.empty() && parent != root_norm && parent.string().find(root_norm.string()) == 0) {
+            std::filesystem::path parent = full.parent_path().lexically_normal();
+            while (!parent.empty() && parent != root_norm) {
+                auto rel = std::filesystem::relative(parent, root_norm);
+                if (rel.empty() || rel.string().rfind("..", 0) == 0) {
+                    break;
+                }
                 m_GitModifiedDirs.insert(parent.string());
                 parent = parent.parent_path().lexically_normal();
             }
@@ -326,12 +360,28 @@ void FileExplorer::refresh_git_status() {
 }
 
 /**
- * @brief Speichert Spaltenreihenfolge und -breiten in der projekt.ini.
+ * @brief Ermittelt den vollständigen Pfad zur anzuwendenden projekt.ini Datei.
+ */
+std::string FileExplorer::get_ini_path() const {
+    if (!m_RootPath.empty()) {
+        std::filesystem::path p = std::filesystem::path(m_RootPath) / "projekt.ini";
+        if (std::filesystem::exists(p)) {
+            return p.string();
+        }
+    }
+    if (std::filesystem::exists("projekt.ini")) {
+        return "projekt.ini";
+    }
+    return ConfigManager::getConfigFile().string();
+}
+
+/**
+ * @brief Speichert Spaltenreihenfolge und Spaltenbreiten sofort in der projekt.ini.
  */
 void FileExplorer::save_column_order_to_ini() {
     if (m_IsLoadingColumns) return;
 
-    std::string ini_path = ConfigManager::getConfigFile().string();
+    std::string ini_path = get_ini_path();
     
     auto cols = m_TreeView.get_columns();
     std::vector<int> order;
@@ -344,10 +394,12 @@ void FileExplorer::save_column_order_to_ini() {
 
     if (order.empty()) return;
 
-    int w0 = m_ColName ? m_ColName->get_width() : 200;
-    int w1 = m_ColGit ? m_ColGit->get_width() : 55;
-    int w2 = m_ColTime ? m_ColTime->get_width() : 120;
-    int w3 = m_ColSize ? m_ColSize->get_width() : 80;
+    int w0 = m_ColName ? (m_ColName->get_width() > 10 ? m_ColName->get_width() : m_ColName->get_fixed_width()) : 200;
+    int w1 = m_ColGit ? (m_ColGit->get_width() > 10 ? m_ColGit->get_width() : m_ColGit->get_fixed_width()) : 55;
+    int w2 = m_ColTime ? (m_ColTime->get_width() > 10 ? m_ColTime->get_width() : m_ColTime->get_fixed_width()) : 120;
+    int w3 = m_ColSize ? (m_ColSize->get_width() > 10 ? m_ColSize->get_width() : m_ColSize->get_fixed_width()) : 80;
+
+    if (w0 <= 10 && w1 <= 10 && w2 <= 10 && w3 <= 10) return;
 
     if (order == s_LastOrder && w0 == s_LastWidthName && w1 == s_LastWidthGit && w2 == s_LastWidthTime && w3 == s_LastWidthSize) {
         return;
@@ -377,10 +429,10 @@ void FileExplorer::save_column_order_to_ini() {
 }
 
 /**
- * @brief Lädt die Spaltenreihenfolge und -breiten aus der projekt.ini und wendet sie an.
+ * @brief Lädt die Spaltenreihenfolge und Spaltenbreiten aus der projekt.ini und wendet sie an.
  */
 void FileExplorer::load_column_order_from_ini() {
-    std::string ini_path = ConfigManager::getConfigFile().string();
+    std::string ini_path = get_ini_path();
     if (!std::filesystem::exists(ini_path)) return;
 
     try {
@@ -394,13 +446,16 @@ void FileExplorer::load_column_order_from_ini() {
 
         if (keyfile->has_key("FileExplorer", "column_widths")) {
             std::vector<int> widths = keyfile->get_integer_list("FileExplorer", "column_widths");
-            if (widths.size() >= 3) {
+            // Schema: Index 0 = Name, Index 1 = Git, Index 2 = Time, Index 3 = Size
+            if (widths.size() >= 4) {
+                if (m_ColName && widths[0] > 10) m_ColName->set_fixed_width(widths[0]);
+                if (m_ColGit && widths[1] > 10) m_ColGit->set_fixed_width(widths[1]);
+                if (m_ColTime && widths[2] > 10) m_ColTime->set_fixed_width(widths[2]);
+                if (m_ColSize && widths[3] > 10) m_ColSize->set_fixed_width(widths[3]);
+            } else if (widths.size() >= 3) {
                 if (m_ColName && widths[0] > 10) m_ColName->set_fixed_width(widths[0]);
                 if (m_ColTime && widths[1] > 10) m_ColTime->set_fixed_width(widths[1]);
                 if (m_ColSize && widths[2] > 10) m_ColSize->set_fixed_width(widths[2]);
-            }
-            if (widths.size() >= 4) {
-                if (m_ColGit && widths[3] > 10) m_ColGit->set_fixed_width(widths[3]);
             }
         }
 
@@ -433,10 +488,10 @@ void FileExplorer::load_column_order_from_ini() {
             else if (col == m_ColTime) s_LastOrder.push_back(2);
             else if (col == m_ColSize) s_LastOrder.push_back(3);
         }
-        s_LastWidthName = m_ColName ? m_ColName->get_width() : 200;
-        s_LastWidthGit = m_ColGit ? m_ColGit->get_width() : 55;
-        s_LastWidthTime = m_ColTime ? m_ColTime->get_width() : 120;
-        s_LastWidthSize = m_ColSize ? m_ColSize->get_width() : 80;
+        s_LastWidthName = m_ColName ? m_ColName->get_fixed_width() : 200;
+        s_LastWidthGit = m_ColGit ? m_ColGit->get_fixed_width() : 55;
+        s_LastWidthTime = m_ColTime ? m_ColTime->get_fixed_width() : 120;
+        s_LastWidthSize = m_ColSize ? m_ColSize->get_fixed_width() : 80;
 
         m_IsLoadingColumns = false;
     } catch (const Glib::Error& e) {
@@ -473,7 +528,10 @@ void FileExplorer::set_root_path(const std::string& path) {
     populate_tree(m_RootPath, Gtk::TreeModel::iterator());
     restore_expanded_state(expanded_paths);
     setup_recursive_monitor(m_RootPath);
+
+    m_IsLoadingColumns = true;
     load_column_order_from_ini();
+    m_IsLoadingColumns = false;
 }
 
 /**
@@ -1029,8 +1087,6 @@ void FileExplorer::on_row_activated(const Gtk::TreeModel::Path& path, Gtk::TreeV
     if (is_parent_link) {
         set_root_path(target_path);
     } else if (is_file) {
-        // Im Fileexplorer Git darf nur der Status angezeigt werden, es dürfen keine Dateien geöffnet werden.
-        // Vorausgesetzt sie gehört zum Git-Repo, nur ein Diff erzeugen und darstellen.
         if (column == m_ColGit) {
             if (m_GitController.isGitRepo()) {
                 try {

@@ -64,11 +64,11 @@ private:
     std::vector<AudioDeviceInfo> m_Devices; ///< Liste der ermittelten Audiogeräte.
 
     Gtk::Box m_MainBox{Gtk::Orientation::VERTICAL, 12};                         ///< Haupt-Container für das vertikale Layout.
-    Gtk::Label m_Label{"Verfügbare Wiedergabegeräte (ALSA):", Gtk::Align::START}; ///< Beschriftung für die Geräteauswahl.
+    Gtk::Label m_Label;                                                        ///< Beschriftung für die Geräteauswahl.
     Gtk::DropDown m_Dropdown;                                                  ///< Dropdown-Auswahlfeld für die Audiogeräte.
     Gtk::Box m_BtnBox{Gtk::Orientation::HORIZONTAL, 10};                       ///< Container für die Aktions-Schaltflächen.
-    Gtk::Button m_BtnCancel{"Abbrechen"};                                      ///< Schaltfläche zum Verwerfen und Schließen.
-    Gtk::Button m_BtnApply{"Übernehmen"};                                      ///< Schaltfläche zur Übernahme der Auswahl.
+    Gtk::Button m_BtnCancel;                                                   ///< Schaltfläche zum Verwerfen und Schließen.
+    Gtk::Button m_BtnApply;                                                    ///< Schaltfläche zur Übernahme der Auswahl.
 };
 
 } // namespace gui::dialogs

@@ -166,6 +166,15 @@ public:
     bool checkoutBranch(const std::string& branchName);
 
     /**
+     * @brief Führt einen Git-Merge von einem Quell-Branch in einen Ziel-Branch aus.
+     * @param sourceBranch Name des Quell-Branches (dessen Änderungen übernommen werden).
+     * @param targetBranch Name des Ziel-Branches (in den zusammengeführt wird).
+     * @param output Optionaler Zeiger zur Aufnahme der Befehlsausgabe.
+     * @return true bei Erfolg, false bei Konflikten oder Fehlern.
+     */
+    bool mergeBranches(const std::string& sourceBranch, const std::string& targetBranch, std::string* output = nullptr);
+
+    /**
      * @brief Verwirft lokale Änderungen einer Datei unwiderruflich ('git restore').
      * @param filePath Relativer Pfad der Datei.
      * @return true bei Erfolg.
