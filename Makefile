@@ -6,7 +6,7 @@ GIT_BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unkno
 BUILD_TIMESTAMP ?= $(shell date -u +"%Y-%m-%d %H:%M:%S UTC")
 
 PKG_NAME = ai_workstation
-PKG_VERSION = 2.3.1
+PKG_VERSION = 2.3.3
 PKG_RELEASE = 2
 
 BASE_DEFINES = -DAPP_NAME=\"$(PKG_NAME)\" \
@@ -56,6 +56,24 @@ INCLUDES = -I$(INC_DIR) \
 COMMON_CXXFLAGS = -std=c++17 -Wall -Wextra -fopenmp $(shell pkg-config --cflags gtkmm-4.0 gtksourceview-5 libcurl) $(INCLUDES) $(BASE_DEFINES)
 CXXFLAGS ?= $(COMMON_CXXFLAGS) $(BUILD_OPT) $(BUILD_TYPE_FLAG)
 
+# Quelldateien trennscharf erfassen (inklusive Dialog-Unterverzeichnis)
+SRC_SRCS = $(wildcard $(SRC_DIR)/*.cpp)
+GUI_SRCS = $(wildcard $(GUI_SRC_DIR)/*.cpp) $(wildcard $(GUI_SRC_DIR)/dialogs/*.cpp)
+CORE_SRCS = $(wildcard $(CORE_SRC_DIR)/*.cpp)
+VOICE_SRC_DIR_SRCS = $(wildcard $(VOICE_SRC_DIR)/*.cpp)
+
+# Header-Dateien erfassen
+HEADER_SRCS = $(wildcard $(INC_DIR)/*.hpp) \
+              $(wildcard $(INC_DIR)/*.h) \
+              $(wildcard $(INC_DIR)/gui/*.hpp) \
+              $(wildcard $(INC_DIR)/gui/dialogs/*.hpp) \
+              $(wildcard $(INC_DIR)/core/*.hpp) \
+              $(wildcard $(INC_DIR)/core/*.h) \
+              $(wildcard $(INC_DIR)/voice/*.hpp)
+
+# Alle Quellen für die Internationalisierung
+POT_SRCS = $(SRC_SRCS) $(GUI_SRCS) $(CORE_SRCS) $(VOICE_SRC_DIR_SRCS) $(HEADER_SRCS)
+
 # i18n Konfiguration
 POT_FILE = $(PO_DIR)/$(PKG_NAME).pot
 LINGUAS_FILE = $(PO_DIR)/LINGUAS
@@ -73,12 +91,6 @@ LDFLAGS = $(shell pkg-config --libs gtkmm-4.0 gtksourceview-5 libcurl) -lclang -
 # Paket-Metadaten für Fedora
 RPMBUILD_DIR = $(BUILD_DIR)/rpmbuild
 
-# Quelldateien trennscharf erfassen (inklusive Dialog-Unterverzeichnis)
-SRC_SRCS = $(wildcard $(SRC_DIR)/*.cpp)
-GUI_SRCS = $(wildcard $(GUI_SRC_DIR)/*.cpp) $(wildcard $(GUI_SRC_DIR)/dialogs/*.cpp)
-CORE_SRCS = $(wildcard $(CORE_SRC_DIR)/*.cpp)
-VOICE_SRC_DIR_SRCS = $(wildcard $(VOICE_SRC_DIR)/*.cpp)
-
 # Objektdateien sauber aufteilen
 OBJS = $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SRC_SRCS)) \
        $(patsubst $(GUI_SRC_DIR)/%.cpp,$(BUILD_DIR)/gui/%.o,$(GUI_SRCS)) \
@@ -94,8 +106,11 @@ touch-buildinfo:
 	@touch $(SRC_DIR)/BuildInfo.cpp
 
 # GNU gettext Targets
+# POTFILES.in wird dynamisch aus allen .cpp und .hpp Dateien erstellt
 pot:
 	@mkdir -p $(PO_DIR)
+	@echo "[I18N] Generiere $(PO_DIR)/POTFILES.in aus Quelldateien..."
+	@printf "%s\n" $(sort $(POT_SRCS)) > $(PO_DIR)/POTFILES.in
 	@echo "[I18N] Extrahiere Strings nach $(POT_FILE)..."
 	@xgettext --from-code=UTF-8 -k_ -kN_ --package-name=$(PKG_NAME) --package-version=$(PKG_VERSION) \
 		-f $(PO_DIR)/POTFILES.in -o $(POT_FILE)
@@ -124,7 +139,7 @@ mo:
 third_party:
 	@if [ -f ./scripts/setup_third_party.sh ]; then \
 		echo "[3RD-PARTY] Starte automatisches Setup über setup_third_party.sh..."; \
-		chmod +x /scripts/setup_third_party.sh; \
+		chmod +x ./scripts/setup_third_party.sh; \
 		./scripts/setup_third_party.sh; \
 	else \
 		echo "Fehler: setup_third_party.sh nicht gefunden!"; exit 1; \
@@ -350,19 +365,7 @@ srpm: | $(BIN_DIR)
 	@echo "[*] SRPM-Paket erfolgreich erstellt in $(BIN_DIR)/"
 
 # Dokumentation und Code-Dumps
-DOC_FILES = Makefile \
-            $(wildcard include/*.hpp) \
-            $(wildcard include/*.h) \
-            $(wildcard include/gui/*.hpp) \
-            $(wildcard include/gui/dialogs/*.hpp) \
-            $(wildcard include/core/*.hpp) \
-            $(wildcard include/core/*.h) \
-            $(wildcard include/voice/*.hpp) \
-            $(wildcard src/*.cpp) \
-            $(wildcard src/gui/*.cpp) \
-            $(wildcard src/gui/dialogs/*.cpp) \
-            $(wildcard src/core/*.cpp) \
-            $(wildcard src/voice/*.cpp)
+DOC_FILES = Makefile $(HEADER_SRCS) $(SRC_SRCS) $(GUI_SRCS) $(CORE_SRCS) $(VOICE_SRC_DIR_SRCS)
 
 pdf: project_code_dump.pdf
 

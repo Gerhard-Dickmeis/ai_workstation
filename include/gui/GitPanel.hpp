@@ -173,6 +173,10 @@ private:
     void on_push_clicked();
     void set_remote_buttons_sensitive(bool sensitive);
 
+    std::string get_ini_path() const;
+    void save_column_order_to_ini();
+    void load_column_order_from_ini();
+
     core::GitController m_git_controller;
     ModelColumns m_columns;
     Glib::RefPtr<Gtk::TreeStore> m_tree_model;
@@ -210,6 +214,7 @@ private:
     Gtk::TreeView m_tree_view;
     Gtk::TreeViewColumn* m_col_file{nullptr};
     Gtk::TreeViewColumn* m_col_status{nullptr};
+    bool m_is_loading_columns{false};
 
     // UI-Elemente: Commit-Bereich
     Gtk::Box m_commit_box{Gtk::Orientation::VERTICAL, 4};

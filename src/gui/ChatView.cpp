@@ -37,6 +37,19 @@ std::string trim_horizontal(const std::string& s) {
     return s.substr(start, end - start + 1);
 }
 
+std::vector<std::string> split_csv(const std::string& csv) {
+    std::vector<std::string> result;
+    std::stringstream ss(csv);
+    std::string item;
+    while (std::getline(ss, item, ',')) {
+        std::string trimmed = trim_horizontal(item);
+        if (!trimmed.empty()) {
+            result.push_back(trimmed);
+        }
+    }
+    return result;
+}
+
 bool str_ends_with(const std::string& str, const std::string& suffix) {
     if (suffix.size() > str.size()) return false;
     return str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0;
@@ -618,20 +631,57 @@ void ChatView::set_context_provider(std::function<std::string()> callback) {
 }
 
 bool ChatView::is_allowed_source_file(const std::string& filepath) const {
-    // ToDo umstellen so das ext und filename aus der Konfiguration lesen werden, da das einstellbar sein sollte.
+    const std::string defaultExts = ".cpp,.cc,.cxx,.h,.hpp,.hxx,.hh,.sh,.md,.po,.pot,.txt";
+    const std::string defaultFiles = "Makefile,makefile,Doxyfile,doxyfile";
+
+    std::string allowedExtsStr = defaultExts;
+    std::string allowedFilesStr = defaultFiles;
+
+
+    auto iniPath = ConfigManager::getConfigFile();
+    IniConfig cfg;
+    if (cfg.load(iniPath.string())) {
+        if (cfg.get("ChatView", "AllowedExt", "").empty())
+        {
+            cfg.set("ChatView", "AllowedExt", defaultExts);
+            cfg.save(iniPath.string());
+        }
+        allowedExtsStr = cfg.get("ChatView", "AllowedExt", defaultExts);
+
+        if (cfg.get("ChatView", "AllowedFiles", "").empty())
+        {
+            cfg.set("ChatView", "AllowedFiles", defaultFiles);
+            cfg.save(iniPath.string());
+        }
+        allowedFilesStr = cfg.get("ChatView", "AllowedFiles", defaultFiles);
+    }
+
+
+
     std::filesystem::path p(filepath);
     std::string filename = p.filename().string();
-    if (filename == "Makefile" || filename == "makefile" ||
-        filename == "Doxyfile" || filename == "doxyfile") {
-        return true;
-    }
     std::string ext = p.extension().string();
     std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
 
-    return (ext == ".cpp" || ext == ".cc" || ext == ".cxx" ||
-            ext == ".h" || ext == ".hpp" || ext == ".hxx" || ext == ".hh" ||
-            ext == ".sh" || ext == ".md" || ext == ".po" || ext == ".pot" ||
-            ext == ".txt");
+    auto allowedFiles = split_csv(allowedFilesStr);
+    for (const auto& allowedFile : allowedFiles) {
+        if (filename == allowedFile) {
+            return true;
+        }
+    }
+
+    auto allowedExts = split_csv(allowedExtsStr);
+    for (auto allowedExt : allowedExts) {
+        std::transform(allowedExt.begin(), allowedExt.end(), allowedExt.begin(), ::tolower);
+        if (!allowedExt.empty() && allowedExt.front() != '.') {
+            allowedExt = "." + allowedExt;
+        }
+        if (ext == allowedExt) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 void ChatView::on_rollback_clicked() {
