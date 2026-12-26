@@ -132,7 +132,7 @@ ai_workstation/
 └── Doxyfile                 # Doxygen-Konfiguration
 ```
 
-# 5. Aussichten
+# Aussichten
 
 Das System ist mittlerweile recht ausgereift und es wäre jetzt schön das auch noch auf Windows zu übertragen.
 Anbei liegt eine Datei `Portierung_auf_Windows.md`, in der ein entsprechender Migrationspfad ausgearbeitet ist.
