@@ -130,7 +130,7 @@ ai_workstation/
 └── Doxyfile                 # Doxygen configuration
 ```
 
-## 5. Outlook
+## Outlook
 
 The system is now quite mature, and it would be great to port it to Windows as well.
 Attached is the file `Porting_to_Windows.md`, which outlines a corresponding migration path.
