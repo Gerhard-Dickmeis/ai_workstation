@@ -131,3 +131,12 @@ ai_workstation/
 ├── setup_third_party.sh     # Kopieren und Übersetzen der Sprachmodule
 └── Doxyfile                 # Doxygen-Konfiguration
 ```
+
+# 5. Aussichten
+
+Das System ist mittlerweile recht ausgereift und es wäre jetzt schön das auch noch auf Windows zu übertragen.
+Anbei liegt eine Datei `Portierung_auf_Windows.md`, in der ein entsprechender Migrationspfad ausgearbeitet ist.
+Wer Lust hat, kann sich vielleicht daran einmal versuchen.
+Das müsste komplett und recht mühelos mit der Workstation machbar sein.
+
+Viel Erfolg und Spass dabei!
