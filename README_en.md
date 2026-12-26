@@ -129,3 +129,12 @@ ai_workstation/
 ├── setup_third_party.sh     # Get and compile the speach modules
 └── Doxyfile                 # Doxygen configuration
 ```
+
+## 5. Outlook
+
+The system is now quite mature, and it would be great to port it to Windows as well.
+Attached is the file `Porting_to_Windows.md`, which outlines a corresponding migration path.
+If you feel like it, feel free to give it a try!
+This should be completely and fairly effortlessly doable using the workstation itself.
+
+Good luck and have fun!
