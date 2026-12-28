@@ -30,6 +30,8 @@ Constructive feedback and exchange are welcome—however, please understand that
 
 The system was developed on a Fedora 45 machine.
 Porting to operating systems other than Linux is currently not planned.
+Although: see 'Outlook' below. Maybe someone is interested...
+
 
 - C++ Compiler (e.g. `g++` or `clang++`)
 - `make`

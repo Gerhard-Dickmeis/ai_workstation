@@ -31,6 +31,8 @@ Konstruktiver Austausch ist willkommen – bitte habt aber Verständnis, dass ic
 Das System ist auf einem Fedora 45 Rechner erstellt worden.
 Eine Portierung auf andere Betriebssysteme als Linux ist momentan nicht vorgesehen.
 
+Obwohl: Siehe unten bei Aussichten. Vielleicht hat ja jemand Interesse...
+
 - C++ Compiler (z. B. `g++` oder `clang++`)
 - `make`
 - Optional: [Doxygen](https://doxygen.nl) zur Generierung der Code-Dokumentation
