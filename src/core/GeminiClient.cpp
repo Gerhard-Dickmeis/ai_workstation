@@ -56,7 +56,24 @@ namespace {
  * @param timeoutSeconds Timeout in Sekunden.
  */
 GeminiClient::GeminiClient(const std::string& modelId, bool useLlama, const std::string& llamaEndpoint, long timeoutSeconds)
-    : modelId(modelId), useLlama_(useLlama), llamaEndpoint_(llamaEndpoint), timeoutSeconds_(timeoutSeconds) {
+    : modelId(modelId), useLlama_(useLlama), llamaEndpoint_(llamaEndpoint), timeoutSeconds_(timeoutSeconds),
+      temperature_(0.2) { // Standard-Temperatur auf 0.2 gesetzt
+}
+
+/**
+ * @brief Getter für die Temperatur.
+ * @return Aktuelle Temperatur als double.
+ */
+double GeminiClient::getTemperature() const {
+    return temperature_;
+}
+
+/**
+ * @brief Setter für die Temperatur.
+ * @param temperature Neue Temperatur als double.
+ */
+void GeminiClient::setTemperature(double temperature) {
+    temperature_ = temperature;
 }
 
 /**
@@ -166,7 +183,8 @@ std::string GeminiClient::generateContent(const std::vector<ChatMessage>& histor
         payload = {
             {"model", modelId.empty() ? "llama3" : modelId},
             {"messages", messages},
-            {"stream", false}
+            {"stream", false},
+            {"temperature", temperature_} // Temperatur hier anwenden
         };
     } else {
         std::string apiKey = getApiKey();
@@ -188,7 +206,11 @@ std::string GeminiClient::generateContent(const std::vector<ChatMessage>& histor
             });
         }
         payload["contents"] = contents;
+        payload["generationConfig"] = {
+            {"temperature", temperature_} // Temperatur hier anwenden
+        };
     }
 
     return executeCurlRequest(url, payload.dump());
 }
+
